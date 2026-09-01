@@ -21,6 +21,13 @@ It turns out almost everything from trial division to the Chinese Remainder Theo
 
 All ten tools live in [`tools/`](tools/) and are fully self-contained — open any of them directly in a browser, no build step, no server.
 
+A command-line Python port of the newest tool lives in [`python/factor_peel.py`](python/factor_peel.py) — same peeling algorithm, no browser required:
+
+```bash
+python python/factor_peel.py 180        # full step-by-step narration
+python python/factor_peel.py 997 -q     # -q / --quiet: just the factorization
+```
+
 ## Why slope 1 is the whole story
 
 `x mod T` is normally written `x − T·⌊x/T⌋`. Plotted against `x`, it's a straight line of slope 1 that resets to 0 every `T` units — a tooth. Two consequences drive the entire project:
