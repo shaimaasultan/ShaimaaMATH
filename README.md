@@ -2,7 +2,7 @@
 
 A small family of interactive tools that grew out of a single GeoGebra experiment: what happens if you draw `x mod T` as a literal sawtooth — a "tooth" of width `T`, slope 1, resetting to zero — and then start asking real number-theory questions by *looking* at it instead of computing it?
 
-It turns out almost everything from trial division to the Chinese Remainder Theorem — and even the question of when `mod` itself can be undone — falls out of one fact: **every tooth has slope exactly 1, always.** That single constraint is the throughline for all nine tools below.
+It turns out almost everything from trial division to the Chinese Remainder Theorem — and even the question of when `mod` itself can be undone — falls out of one fact: **every tooth has slope exactly 1, always.** That single constraint is the throughline for all ten tools below.
 
 ## The tools
 
@@ -17,8 +17,9 @@ It turns out almost everything from trial division to the Chinese Remainder Theo
 | [`tools/wheel-count.html`](tools/wheel-count.html) | Exact prime counting via wheel factorization — no scanning, just `full_periods × density + remainder`. |
 | [`tools/crt-gears.html`](tools/crt-gears.html) | The full Chinese Remainder Theorem: each gear targets its own remainder, not just zero. |
 | [`tools/fold-ratio.html`](tools/fold-ratio.html) | Generalizes mod and the original construction into one dial `m = K/P`. Below `m=2` it's lossy, at exactly `m=2` it's a perfect bijection, above it stays injective but opens gaps. |
+| [`tools/factor-peel.html`](tools/factor-peel.html) | Trial division run to completion: the moment a tooth-width tiles cleanly, peel it off and shrink the segment, re-testing the same `T` until only a prime remains. |
 
-All nine tools live in [`tools/`](tools/) and are fully self-contained — open any of them directly in a browser, no build step, no server.
+All ten tools live in [`tools/`](tools/) and are fully self-contained — open any of them directly in a browser, no build step, no server.
 
 ## Why slope 1 is the whole story
 
@@ -30,6 +31,12 @@ All nine tools live in [`tools/`](tools/) and are fully self-contained — open 
 ## From one number to a whole sieve
 
 The first four tools all ask "does `T` divide `N`?" from different angles — fixed `N` vs. fixed `T`, stepped vs. continuous, anchored at 0 vs. an arbitrary window. Sieve Combs turns that into the Sieve of Eratosthenes by fixing several *prime* `T`s and sweeping `N` upward. Wheel Count pushes it one step further: because the sieve's pattern repeats *exactly* every `LCM(primes)`, counting survivors becomes closed-form arithmetic — `⌊N/period⌋ × density + (a direct check of whatever's left over)` — provably exact as long as `N` stays under the square of the next prime you haven't included yet.
+
+## From primality test to full factorization
+
+Sawtooth Sieve stops at one question: does a single `T` tile `[0, N]` cleanly? `factor-peel.html` keeps asking it. The moment some `T` tiles cleanly, that's a factor — peel it off by shrinking the segment to `N/T`, then go straight back to testing that *same* `T` again, since a prime factor can appear more than once (`180 = 2×2×3×3×5`, not just `2×3×5`). Only advance to `T+1` when the current `T` leaves a leftover sliver.
+
+The stopping rule gets sharper with every peel, not just applied once: stop trying new `T` the moment `T² >` whatever's currently left. That's the same `√N` boundary from Sawtooth Sieve, but recomputed fresh at each layer — after peeling off a factor, the remaining number is smaller, so the cutoff for the *next* candidate `T` shrinks right along with it. Whatever's left when the loop ends has no divisor of its own below its square root, which makes it prime by definition — the last factor, found without any further testing.
 
 ## Gear alignment and the subset-LCM ladder
 

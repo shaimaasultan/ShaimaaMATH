@@ -1,0 +1,482 @@
+<meta charset="UTF-8">
+<title>Factor Peel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+
+<style>
+  :root{
+    --bg:#EDEFEA;
+    --surface:#F8F8F3;
+    --ink:#26313A;
+    --ink-soft:#5B6670;
+    --line:#CBCEC2;
+    --brass:#B8863B;
+    --brass-soft:rgba(184,134,59,.14);
+    --rust:#B4502E;
+    --rust-soft:rgba(180,80,46,.13);
+    --verdigris:#4C7A6E;
+    --verdigris-soft:rgba(76,122,110,.14);
+    --on-accent:#221703;
+    --shadow:rgba(38,49,58,.10);
+
+    --font-display:'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif;
+    --font-body:'IBM Plex Sans', system-ui, sans-serif;
+    --font-mono:'IBM Plex Mono', 'Courier New', monospace;
+  }
+
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#15191B; --surface:#1F2528; --ink:#E9E9DE; --ink-soft:#98A1A5; --line:#394045;
+      --brass:#DBA658; --brass-soft:rgba(219,166,88,.16);
+      --rust:#E38158; --rust-soft:rgba(227,129,88,.16);
+      --verdigris:#74B7A2; --verdigris-soft:rgba(116,183,162,.16);
+      --on-accent:#1A1000;
+      --shadow:rgba(0,0,0,.4);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#15191B; --surface:#1F2528; --ink:#E9E9DE; --ink-soft:#98A1A5; --line:#394045;
+    --brass:#DBA658; --brass-soft:rgba(219,166,88,.16);
+    --rust:#E38158; --rust-soft:rgba(227,129,88,.16);
+    --verdigris:#74B7A2; --verdigris-soft:rgba(116,183,162,.16);
+    --on-accent:#1A1000;
+    --shadow:rgba(0,0,0,.4);
+  }
+
+  *{ box-sizing:border-box; }
+  html{ background:var(--bg); }
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--font-body);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{ font-family:var(--font-mono); font-variant-numeric:tabular-nums; }
+
+  .page{ max-width:1080px; margin:0 auto; padding:3.2rem 1.5rem 5rem; }
+
+  .topbar{ display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1.6rem; }
+  .theme-toggle{ display:flex; border:1px solid var(--line); border-radius:2px; overflow:hidden; flex-shrink:0; }
+  .theme-btn{
+    font-family:var(--font-mono); font-size:.68rem; letter-spacing:.06em; text-transform:uppercase;
+    padding:.4em .75em; border:none; border-right:1px solid var(--line);
+    background:var(--surface); color:var(--ink-soft); cursor:pointer;
+    transition:background .15s ease, color .15s ease;
+  }
+  .theme-btn:last-child{ border-right:none; }
+  .theme-btn:hover{ color:var(--ink); }
+  .theme-btn:focus-visible{ outline:2px solid var(--brass); outline-offset:-2px; }
+  .theme-btn.active{ background:var(--brass); color:var(--on-accent); }
+
+  .intro{ max-width:740px; margin:0 0 2.4rem; animation:rise .5s ease both; }
+  .eyebrow{ font-family:var(--font-mono); font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; color:var(--brass); margin:0 0 .8rem; }
+  .companion-note{ font-family:var(--font-mono); font-size:.72rem; letter-spacing:.02em; color:var(--ink-soft); margin:-.4rem 0 1.2rem; }
+  h1{ font-family:var(--font-display); font-weight:700; font-size:clamp(2.1rem, 4.6vw, 3rem); letter-spacing:-.01em; text-wrap:balance; margin:0 0 1rem; color:var(--ink); }
+  .lede{ font-size:1.05rem; color:var(--ink-soft); max-width:68ch; margin:0; }
+  .lede em{ font-style:normal; color:var(--ink); }
+  .lede .mono{ color:var(--ink); font-size:.95em; }
+
+  .rail{
+    display:flex; flex-wrap:wrap; align-items:center; gap:1rem 1.6rem;
+    padding:1.1rem 1.4rem; background:var(--surface); border:1px solid var(--line);
+    border-radius:3px; box-shadow:0 1px 2px var(--shadow); margin:2rem 0 1.6rem;
+  }
+  .rail.tight{ margin-top:-0.8rem; }
+  .field{ display:flex; align-items:center; gap:.5rem; }
+  .field label{ font-family:var(--font-mono); font-size:.78rem; color:var(--ink-soft); }
+  .field input[type="number"]{
+    font-family:var(--font-mono); font-size:.95rem; width:6em; padding:.4em .55em;
+    border:1px solid var(--line); background:var(--bg); color:var(--ink); border-radius:2px;
+  }
+  .field input:focus-visible{ outline:2px solid var(--brass); outline-offset:1px; }
+
+  .presets{ display:flex; gap:.5rem; flex-wrap:wrap; }
+  .btn{
+    font-family:var(--font-display); font-weight:600; font-size:.8rem; letter-spacing:.02em;
+    border:1px solid var(--line); background:var(--bg); color:var(--ink);
+    padding:.45em .85em; border-radius:2px; cursor:pointer;
+    transition:background .15s ease, border-color .15s ease;
+  }
+  .btn:hover{ border-color:var(--ink-soft); }
+  .btn:focus-visible{ outline:2px solid var(--brass); outline-offset:2px; }
+  .btn:disabled{ opacity:.4; cursor:not-allowed; }
+  .btn-primary{ background:var(--brass); border-color:var(--brass); color:var(--on-accent); }
+  .btn-primary:hover{ border-color:var(--brass); }
+
+  .playback{ display:flex; align-items:center; gap:.6rem; flex-wrap:wrap; }
+  .scrubber{ display:flex; align-items:center; gap:.7rem; flex:1 1 260px; }
+  input[type="range"]{
+    flex:1 1 auto; appearance:none; -webkit-appearance:none; height:3px;
+    background:var(--line); border-radius:2px; outline:none;
+  }
+  input[type="range"]::-webkit-slider-thumb{
+    appearance:none; -webkit-appearance:none; width:16px; height:16px; border-radius:50%;
+    background:var(--brass); border:2px solid var(--surface); box-shadow:0 0 0 1px var(--brass); cursor:pointer;
+  }
+  input[type="range"]::-moz-range-thumb{
+    width:14px; height:14px; border-radius:50%; background:var(--brass);
+    border:2px solid var(--surface); box-shadow:0 0 0 1px var(--brass); cursor:pointer;
+  }
+  input[type="range"]:focus-visible{ outline:2px solid var(--brass); outline-offset:3px; }
+
+  .results{ display:grid; grid-template-columns:repeat(4, 1fr); gap:.9rem; margin-bottom:1.6rem; }
+  .stat-card{
+    background:var(--surface); border:1px solid var(--line); border-radius:3px;
+    box-shadow:0 1px 2px var(--shadow); padding:.85rem .8rem; text-align:center;
+  }
+  .stat-label{ font-family:var(--font-mono); font-size:.64rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); margin:0 0 .3rem; }
+  .stat-value{ font-size:1.25rem; font-weight:700; font-family:var(--font-display); color:var(--ink); }
+  .stat-value.rust{ color:var(--rust); }
+  .stat-value.verdigris{ color:var(--verdigris); }
+
+  .panel{
+    background:var(--surface); border:1px solid var(--line); border-radius:3px;
+    box-shadow:0 1px 2px var(--shadow); padding:1.2rem 1.3rem; margin-bottom:1.6rem;
+  }
+  .panel h2{ font-family:var(--font-display); font-size:1rem; font-weight:600; margin:0 0 .8rem; color:var(--ink); }
+  .panel p{ margin:0 0 .8rem; font-size:.9rem; color:var(--ink-soft); }
+  .panel p:last-child{ margin-bottom:0; }
+  .panel .mono{ color:var(--ink); }
+
+  .step-narration{
+    font-size:.98rem; padding:.8rem 1rem; border-radius:2px; margin-bottom:1rem;
+    background:var(--bg); border:1px solid var(--line);
+  }
+  .step-narration.found{ background:var(--verdigris-soft); border-color:transparent; color:var(--verdigris); }
+  .step-narration.miss{ background:var(--rust-soft); border-color:transparent; color:var(--rust); }
+  .step-narration strong{ font-weight:700; }
+  .step-narration .mono{ color:inherit; }
+
+  .diagram-scroll{ overflow-x:auto; }
+  .diagram-scroll svg{ display:block; width:100%; height:auto; min-width:520px; }
+  .axis-label{ font-family:var(--font-mono); font-size:11px; fill:var(--ink-soft); }
+
+  .factor-chain{ display:flex; flex-wrap:wrap; align-items:center; gap:.4rem; font-family:var(--font-mono); font-size:1.15rem; margin-bottom:.4rem; }
+  .factor-chain .op{ color:var(--ink-soft); }
+  .chip{
+    padding:.25em .6em; border-radius:2px; background:var(--brass-soft); color:var(--ink);
+    border:1px solid transparent; transition:opacity .2s ease;
+  }
+  .chip.pending{ opacity:.3; background:transparent; border:1px dashed var(--line); color:var(--ink-soft); }
+  .chip.remainder{ background:var(--rust-soft); color:var(--rust); }
+
+  .exponent-form{ font-family:var(--font-mono); font-size:1.05rem; margin-top:.6rem; color:var(--ink-soft); }
+  .exponent-form .mono{ color:var(--ink); }
+
+  @keyframes rise{ from{ opacity:0; transform:translateY(6px);} to{ opacity:1; transform:translateY(0);} }
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; }
+  }
+
+  .credit{
+    margin-top:3rem; padding-top:1.2rem; border-top:1px solid var(--line);
+    font-family:var(--font-mono); font-size:.76rem; color:var(--ink-soft); text-align:center;
+  }
+  .credit strong{ color:var(--ink); font-weight:600; }
+
+  @media (max-width:760px){ .results{ grid-template-columns:repeat(2,1fr); } }
+</style>
+
+<div class="page">
+
+  <div class="topbar">
+    <p class="eyebrow">Trial division, peeled one layer at a time</p>
+    <div class="theme-toggle" role="group" aria-label="Theme">
+      <button type="button" class="theme-btn" data-theme-choice="system">Auto</button>
+      <button type="button" class="theme-btn" data-theme-choice="light">Light</button>
+      <button type="button" class="theme-btn" data-theme-choice="dark">Dark</button>
+    </div>
+  </div>
+
+  <header class="intro">
+    <h1>Factor Peel</h1>
+    <p class="companion-note">companion to Sawtooth Sieve — same tooth-tiling test, run to completion instead of stopped at one T</p>
+    <p class="lede">
+      Sawtooth Sieve packs teeth of width <span class="mono">T</span> into a segment of length <span class="mono">N</span> and asks whether
+      one tiles cleanly. Factor Peel asks the same question, over and over: the moment a <span class="mono">T</span> tiles, peel it off —
+      shrink the segment to <span class="mono">N/T</span> — and go straight back to testing the <em>same</em> <span class="mono">T</span> again,
+      since a prime factor can repeat. Stop trying new <span class="mono">T</span> once <span class="mono">T² &gt;</span> whatever's left —
+      by then nothing smaller could still divide it, so what remains is prime by itself.
+    </p>
+  </header>
+
+  <section class="rail" aria-label="Controls">
+    <div class="field"><label for="nInput">N</label><input id="nInput" type="number" min="2" max="300" value="180" /></div>
+    <div class="presets">
+      <button class="btn" data-preset="180">180 — many factors</button>
+      <button class="btn" data-preset="256">256 — power of 2</button>
+      <button class="btn" data-preset="221">221 — semiprime</button>
+      <button class="btn" data-preset="197">197 — prime</button>
+    </div>
+  </section>
+
+  <section class="rail tight" aria-label="Playback">
+    <div class="playback">
+      <button class="btn" id="resetBtn">⟲ Reset</button>
+      <button class="btn" id="stepBackBtn">◂ Step</button>
+      <button class="btn btn-primary" id="playBtn">▶ Play</button>
+      <button class="btn" id="stepFwdBtn">Step ▸</button>
+    </div>
+    <div class="scrubber">
+      <span class="mono" id="scrubLabel">0 / 0</span>
+      <input id="scrubber" type="range" min="0" max="0" step="1" value="0" />
+    </div>
+  </section>
+
+  <section class="results" id="statCards" aria-label="Factoring statistics"></section>
+
+  <div class="panel">
+    <div class="step-narration" id="narration"></div>
+    <div class="diagram-scroll" id="diagramHost"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Factorization so far</h2>
+    <div class="factor-chain" id="factorChain"></div>
+    <div class="exponent-form" id="exponentForm"></div>
+  </div>
+
+  <div class="panel">
+    <p>
+      Each peel gets its <em>own</em> boundary: after dividing out a factor, the remaining number is smaller, so the square-root cutoff for
+      testing new candidate <span class="mono">T</span>'s shrinks along with it — exactly the same <span class="mono">√N</span> argument from
+      Sawtooth Sieve, just re-applied fresh at every layer instead of computed once. That's the whole difference between "is N prime?" and
+      "what are N's prime factors?" — one test, run to exhaustion, with the boundary recomputed each time something gets peeled off.
+    </p>
+  </div>
+
+  <footer class="credit">Author: <strong>Shaimaa Said Soltan</strong> · Built with Claude</footer>
+
+</div>
+
+<script>
+(function(){
+  var PLOT_W = 900, PLOT_H = 90, LABEL_PAD = 6;
+
+  function factorPeelSteps(N){
+    var steps = [];
+    var n = N;
+    var T = 2;
+    while (T * T <= n){
+      var q = Math.floor(n / T);
+      var r = n - q * T;
+      if (r === 0){
+        steps.push({ T: T, before: n, after: n / T, q: q, r: r, found: true });
+        n = n / T;
+      } else {
+        steps.push({ T: T, before: n, after: n, q: q, r: r, found: false });
+        T++;
+      }
+    }
+    if (n > 1){
+      steps.push({ T: null, before: n, after: n, q: null, r: null, found: true, primeRemainder: true });
+    }
+    return steps;
+  }
+
+  function teethSVG(n, T, found, primeRemainder){
+    var xScale = PLOT_W / Math.max(n, 1);
+    var q = primeRemainder ? 0 : Math.floor(n / T);
+    var r = primeRemainder ? 0 : n - q * T;
+    var d = 'M0 ' + PLOT_H;
+    var i;
+    var toothT = primeRemainder ? n : T;
+    var fullTeeth = primeRemainder ? 0 : q;
+    for (i = 0; i < fullTeeth; i++){
+      var x0 = i * toothT * xScale, x1 = (i + 1) * toothT * xScale;
+      d += ' L' + x0.toFixed(2) + ' 0 L' + x1.toFixed(2) + ' ' + PLOT_H;
+    }
+    var sliverStroke = 'var(--ink-soft)';
+    var sliverWidth = '1.5';
+    var sliverFill = 'none';
+    if (primeRemainder){
+      sliverStroke = 'var(--rust)'; sliverWidth = '2'; sliverFill = 'var(--rust-soft)';
+    } else if (found){
+      sliverStroke = 'var(--verdigris)'; sliverWidth = '2';
+    } else if (r > 0){
+      sliverStroke = 'var(--rust)'; sliverWidth = '2'; sliverFill = 'var(--rust-soft)';
+    }
+    var svg = '<svg viewBox="-10 -14 ' + (PLOT_W + 20) + ' ' + (PLOT_H + 30) + '" role="img" aria-hidden="true">';
+    if (primeRemainder){
+      var xEndP = n * xScale;
+      svg += '<path d="M0 ' + PLOT_H + ' L' + xEndP.toFixed(2) + ' 0" fill="none" stroke="' + sliverStroke + '" stroke-width="' + sliverWidth + '" stroke-linejoin="round"/>';
+      svg += '<path d="M0 ' + PLOT_H + ' L' + xEndP.toFixed(2) + ' 0 L' + xEndP.toFixed(2) + ' ' + PLOT_H + ' Z" fill="' + sliverFill + '"/>';
+    } else {
+      svg += '<path d="' + d + '" fill="none" stroke="' + sliverStroke + '" stroke-width="' + sliverWidth + '" stroke-linejoin="round"/>';
+      if (r > 0){
+        var xStart = q * T * xScale, xEnd = n * xScale;
+        var yAtStart = PLOT_H, slope = -1 * xScale;
+        var yAtEnd = PLOT_H - (xEnd - xStart);
+        svg += '<path d="M' + xStart.toFixed(2) + ' ' + PLOT_H + ' L' + xEnd.toFixed(2) + ' ' + Math.max(yAtEnd,0).toFixed(2) + ' L' + xEnd.toFixed(2) + ' ' + PLOT_H + ' Z" fill="var(--rust-soft)"/>';
+      }
+    }
+    svg += '<line x1="0" y1="' + PLOT_H + '" x2="' + PLOT_W + '" y2="' + PLOT_H + '" stroke="var(--line)" stroke-width="1"/>';
+    svg += '<text x="0" y="' + (PLOT_H + 20) + '" class="axis-label">0</text>';
+    svg += '<text x="' + (PLOT_W - 4) + '" y="' + (PLOT_H + 20) + '" text-anchor="end" class="axis-label">' + n + '</text>';
+    svg += '</svg>';
+    return svg;
+  }
+
+  var state = { N: 180, steps: [], idx: 0, playing: false, timer: null };
+
+  function fmtExponents(factors){
+    if (factors.length === 0) return '1 (no prime factors)';
+    var counts = [];
+    factors.forEach(function(f){
+      var last = counts[counts.length - 1];
+      if (last && last.p === f) last.e++;
+      else counts.push({ p: f, e: 1 });
+    });
+    return counts.map(function(c){ return c.e > 1 ? c.p + '<sup>' + c.e + '</sup>' : String(c.p); }).join(' × ');
+  }
+
+  function factorsUpTo(steps, idx){
+    var factors = [];
+    for (var i = 0; i < idx; i++){
+      var s = steps[i];
+      if (s.found) factors.push(s.primeRemainder ? s.before : s.T);
+    }
+    return factors;
+  }
+
+  function render(){
+    var steps = state.steps, idx = state.idx, N = state.N;
+    document.getElementById('scrubber').max = Math.max(steps.length, 0);
+    document.getElementById('scrubber').value = idx;
+    document.getElementById('scrubLabel').textContent = idx + ' / ' + steps.length;
+    document.getElementById('playBtn').textContent = state.playing ? '⏸ Pause' : '▶ Play';
+    document.getElementById('stepFwdBtn').disabled = idx >= steps.length;
+    document.getElementById('stepBackBtn').disabled = idx <= 0;
+
+    var doneFactors = factorsUpTo(steps, idx);
+    var allFactors = factorsUpTo(steps, steps.length);
+
+    // --- narration + diagram for current step ---
+    var narrBox = document.getElementById('narration');
+    var diagramHost = document.getElementById('diagramHost');
+    if (idx >= steps.length){
+      narrBox.className = 'step-narration found';
+      narrBox.innerHTML = allFactors.length <= 1
+        ? '<strong>' + N + ' is prime</strong> — no divisor ≤ √' + N + ' was found, so it has no factors of its own.'
+        : '<strong>Fully factored.</strong> ' + N + ' = ' + fmtExponents(allFactors) + '.';
+      diagramHost.innerHTML = teethSVG(1, 1, true, false);
+    } else {
+      var s = steps[idx];
+      if (s.primeRemainder){
+        narrBox.className = 'step-narration found';
+        narrBox.innerHTML = 'Remaining <span class="mono">' + s.before + '</span> has no divisor ≤ <span class="mono">√' + s.before + '</span> ' +
+          '(next T would be ' + (Math.floor(Math.sqrt(s.before)) + 1) + ', and ' + (Math.floor(Math.sqrt(s.before)) + 1) + '² > ' + s.before + ') — ' +
+          'so <span class="mono">' + s.before + '</span> is prime. It becomes the last factor.';
+        diagramHost.innerHTML = teethSVG(s.before, s.before, true, true);
+      } else if (s.found){
+        narrBox.className = 'step-narration found';
+        narrBox.innerHTML = 'Testing <span class="mono">T=' + s.T + '</span> against <span class="mono">' + s.before + '</span> → ' +
+          '<span class="mono">' + s.before + ' = ' + s.T + '×' + s.q + ' + 0</span>, tiles cleanly. Peel it off: ' +
+          '<span class="mono">' + s.before + ' → ' + s.after + '</span>. Try <span class="mono">T=' + s.T + '</span> again on what remains.';
+        diagramHost.innerHTML = teethSVG(s.before, s.T, true, false);
+      } else {
+        narrBox.className = 'step-narration miss';
+        narrBox.innerHTML = 'Testing <span class="mono">T=' + s.T + '</span> against <span class="mono">' + s.before + '</span> → ' +
+          '<span class="mono">' + s.before + ' = ' + s.T + '×' + s.q + ' + ' + s.r + '</span>, leftover sliver of ' + s.r + '. Not a factor — try <span class="mono">T=' + (s.T + 1) + '</span>.';
+        diagramHost.innerHTML = teethSVG(s.before, s.T, false, false);
+      }
+    }
+
+    // --- factor chain ---
+    var chainHtml = '<span class="mono">' + N + '</span> <span class="op">=</span> ';
+    if (allFactors.length === 0){
+      chainHtml += '<span class="chip">1</span> <span class="op mono">(no prime factors)</span>';
+    } else {
+      chainHtml += allFactors.map(function(f, i){
+        var revealed = i < doneFactors.length;
+        var isLast = (idx < steps.length && steps[idx] && steps[idx].primeRemainder && i === allFactors.length - 1);
+        var cls = revealed ? 'chip' + (isLast ? ' remainder' : '') : 'chip pending';
+        return (i > 0 ? '<span class="op">×</span>' : '') + '<span class="' + cls + '">' + f + '</span>';
+      }).join(' ');
+    }
+    document.getElementById('factorChain').innerHTML = chainHtml;
+    document.getElementById('exponentForm').innerHTML = doneFactors.length > 0
+      ? 'in exponent form so far: <span class="mono">' + fmtExponents(doneFactors) + '</span>'
+      : '';
+
+    // --- stats ---
+    var trials = 0;
+    for (var i2 = 0; i2 < Math.min(idx, steps.length); i2++){ if (!steps[i2].primeRemainder) trials++; }
+    var distinct = {};
+    doneFactors.forEach(function(f){ distinct[f] = true; });
+    document.getElementById('statCards').innerHTML =
+      '<div class="stat-card"><p class="stat-label">Trial divisions so far</p><p class="stat-value mono">' + trials + '</p></div>' +
+      '<div class="stat-card"><p class="stat-label">Factors found (Ω)</p><p class="stat-value mono">' + doneFactors.length + '</p></div>' +
+      '<div class="stat-card"><p class="stat-label">Distinct primes (ω)</p><p class="stat-value mono">' + Object.keys(distinct).length + '</p></div>' +
+      '<div class="stat-card"><p class="stat-label">Remaining to factor</p><p class="stat-value mono ' + (idx >= steps.length ? 'verdigris' : '') + '">' +
+        (idx < steps.length ? steps[idx].before : 1) + '</p></div>';
+  }
+
+  function setN(N){
+    N = Math.max(2, Math.min(300, Math.round(N)));
+    state.N = N;
+    state.steps = factorPeelSteps(N);
+    state.idx = 0;
+    document.getElementById('nInput').value = N;
+    stopPlaying();
+    render();
+  }
+
+  function stopPlaying(){
+    state.playing = false;
+    if (state.timer){ clearInterval(state.timer); state.timer = null; }
+  }
+
+  function stepForward(){
+    if (state.idx < state.steps.length){ state.idx++; }
+    if (state.idx >= state.steps.length){ stopPlaying(); }
+    render();
+  }
+
+  document.getElementById('nInput').addEventListener('change', function(){
+    var v = parseInt(this.value, 10);
+    if (!isNaN(v)) setN(v);
+  });
+  document.querySelectorAll('[data-preset]').forEach(function(btn){
+    btn.addEventListener('click', function(){ setN(parseInt(btn.getAttribute('data-preset'), 10)); });
+  });
+  document.getElementById('resetBtn').addEventListener('click', function(){ state.idx = 0; stopPlaying(); render(); });
+  document.getElementById('stepFwdBtn').addEventListener('click', function(){ stopPlaying(); stepForward(); });
+  document.getElementById('stepBackBtn').addEventListener('click', function(){ stopPlaying(); if (state.idx > 0){ state.idx--; render(); } });
+  document.getElementById('scrubber').addEventListener('input', function(){ stopPlaying(); state.idx = parseInt(this.value, 10); render(); });
+  document.getElementById('playBtn').addEventListener('click', function(){
+    if (state.playing){ stopPlaying(); render(); return; }
+    if (state.idx >= state.steps.length) state.idx = 0;
+    state.playing = true;
+    state.timer = setInterval(stepForward, 550);
+    render();
+  });
+
+  setN(180);
+
+  // ---------- theme toggle ----------
+  var THEME_KEY = 'factor-peel-theme';
+  var themeBtns = document.querySelectorAll('.theme-btn');
+
+  function applyTheme(choice){
+    if (choice === 'light' || choice === 'dark'){
+      document.documentElement.setAttribute('data-theme', choice);
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+      choice = 'system';
+    }
+    themeBtns.forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-theme-choice') === choice); });
+    try { localStorage.setItem(THEME_KEY, choice); } catch(e){}
+  }
+
+  var savedTheme = 'system';
+  try { savedTheme = localStorage.getItem(THEME_KEY) || 'system'; } catch(e){}
+  applyTheme(savedTheme);
+
+  themeBtns.forEach(function(b){
+    b.addEventListener('click', function(){ applyTheme(b.getAttribute('data-theme-choice')); });
+  });
+})();
+</script>
