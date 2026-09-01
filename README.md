@@ -1,0 +1,61 @@
+# Sawtooth Sieve — Number Theory as Gear Geometry
+
+A small family of interactive tools that grew out of a single GeoGebra experiment: what happens if you draw `x mod T` as a literal sawtooth — a "tooth" of width `T`, slope 1, resetting to zero — and then start asking real number-theory questions by *looking* at it instead of computing it?
+
+It turns out almost everything from trial division to the Chinese Remainder Theorem falls out of one fact: **every tooth has slope exactly 1, always.** That single constraint is the throughline for all eight tools below.
+
+## The tools
+
+| Tool | Idea |
+|---|---|
+| [`sawtooth-sieve.html`](sawtooth-sieve.html) | Trial division as tooth-packing: does a tooth of width `T` tile cleanly into `[0, N]`? Scan `T` from 2 to `√N`. |
+| [`divisor-ramps.html`](divisor-ramps.html) | The same test, but `T` slides continuously instead of stepping — `N mod T` as one static curve. |
+| [`sieve-combs.html`](sieve-combs.html) | Flip which variable is fixed: one comb per small prime, window `N` grows — the Sieve of Eratosthenes, drawn. |
+| [`interval-combs.html`](interval-combs.html) | The window `[M, N]` no longer starts at 0. Does a comb boundary land inside it, and does `T` divide the gap `N−M`? Two different questions. |
+| [`gear-fusion.html`](gear-fusion.html) | Several gears overlaid at once. They fuse into one line exactly at multiples of `LCM(all T)` — the geometric heart of gear/cycle alignment. |
+| [`gear-fusion-teeth.html`](gear-fusion-teeth.html) | The original diagonal-tooth rendering of Gear Fusion, kept alongside the tick-only version for the more direct "parallel or identical" picture. |
+| [`wheel-count.html`](wheel-count.html) | Exact prime counting via wheel factorization — no scanning, just `full_periods × density + remainder`. |
+| [`crt-gears.html`](crt-gears.html) | The full Chinese Remainder Theorem: each gear targets its own remainder, not just zero. |
+
+Open any of them directly in a browser — they're fully self-contained, no build step, no server.
+
+## Why slope 1 is the whole story
+
+`x mod T` is normally written `x − T·⌊x/T⌋`. Plotted against `x`, it's a straight line of slope 1 that resets to 0 every `T` units — a tooth. Two consequences drive the entire project:
+
+1. **A tooth is fully determined by where it resets.** Since the slope never changes, knowing the reset positions (the multiples of `T`) reconstructs the whole curve. The diagram can be reduced to a comb of vertical ticks with zero loss of information — which is exactly how Gear Fusion ended up looking, once that redundancy was noticed and removed.
+2. **Two teeth from different gears are either parallel or identical.** Same slope, different offsets ⇒ the lines never cross. They can only ever be the *same* line, and that happens exactly where both gears reset simultaneously — a common multiple of both periods. This one observation is the geometric proof behind every "gear alignment" result in the project, all the way up to CRT.
+
+## From one number to a whole sieve
+
+The first four tools all ask "does `T` divide `N`?" from different angles — fixed `N` vs. fixed `T`, stepped vs. continuous, anchored at 0 vs. an arbitrary window. Sieve Combs turns that into the Sieve of Eratosthenes by fixing several *prime* `T`s and sweeping `N` upward. Wheel Count pushes it one step further: because the sieve's pattern repeats *exactly* every `LCM(primes)`, counting survivors becomes closed-form arithmetic — `⌊N/period⌋ × density + (a direct check of whatever's left over)` — provably exact as long as `N` stays under the square of the next prime you haven't included yet.
+
+## Gear alignment and the subset-LCM ladder
+
+Gear Fusion overlays several gears and finds where they all reset together — every multiple of `LCM(T₁,…,Tₙ)`. But partial alignments (some gears reset together, not all) aren't coincidence either: every one sits exactly on the LCM of whichever *subset* of gears lines up there. A subset's LCM always divides any larger subset's LCM it sits inside, so a high-tier alignment automatically satisfies every lower tier too — climbing the ladder from pairs, to triples, up to the full set is one mechanism (call it *promotion*), not a new rule at each step.
+
+## The Chinese Remainder Theorem
+
+Gear Fusion's "everyone resets to zero together" is a special case of something more general. The full theorem:
+
+> Given moduli `T₁, …, Tₙ` and target remainders `r₁, …, rₙ`, find `x` such that `x ≡ r₁ (mod T₁)`, `x ≡ r₂ (mod T₂)`, …, `x ≡ rₙ (mod Tₙ)` — all at once.
+
+Geometrically: instead of asking when every gear hits *its own* zero simultaneously, ask when gear 1 sits at height `r₁` *at the same moment* gear 2 sits at height `r₂`, and so on. If the moduli are pairwise coprime, a solution always exists and is unique modulo `LCM(T₁,…,Tₙ)`. If they aren't coprime, a solution exists only when the targets agree wherever the moduli share a factor — otherwise there's no `x` at all.
+
+**Building the solution, one gear at a time.** `crt-gears.html` constructs it directly rather than quoting the closed-form theorem: start with `x ≡ r₁ (mod T₁)`, and fold in each remaining gear by jumping forward until the running candidate also satisfies it — using the exact same `First(M, T)` "next boundary at or after `M`" formula from Interval Combs, just re-applied at a *growing* combined period each step. Concretely, for `x ≡ 2 (mod 3)`, `x ≡ 3 (mod 5)`, `x ≡ 2 (mod 7)`:
+
+```
+Start:            x ≡ 2 (mod 3)              →  candidate = 2,  period = 3
+Add x ≡ 3 (mod 5): First(2−3, 5) + 3 = 8      →  candidate = 8,  period = 15
+Add x ≡ 2 (mod 7): First(8−2, 7) + 2 = 23     →  candidate = 23, period = 105
+```
+
+`x ≡ 23 (mod 105)` is the unique simultaneous solution. Each step is a direct reuse of "find the next multiple of `T` at or after `M`," just shifted by the target remainder and re-run against a period that's grown to include every gear folded in so far.
+
+**Consistency, not just existence.** When two moduli share a common factor `g = gcd(Tᵢ, Tⱼ)`, a shared solution only exists if the two targets agree mod `g` — checked at every step before combining. `x ≡ 2 (mod 4)` and `x ≡ 2 (mod 6)` are consistent (`gcd(4,6)=2` divides `2−2=0`) and combine to `x ≡ 2 (mod 12)`. `x ≡ 1 (mod 4)` and `x ≡ 2 (mod 6)` are not (`gcd(4,6)=2` does not divide `1−2=−1`) — no `x` satisfies both, ever, and the tool says so explicitly rather than guessing.
+
+**First and Last, one level up.** Once the single solution `x₀` and its period `P = LCM(all T)` are known, the general solution set is `{x₀, x₀+P, x₀+2P, …}` — itself just another sawtooth with period `P`. Finding the first or last member of *that* set inside an arbitrary window `[M, N]` reuses `First(M, T)` and `Last(N, T)` again, now with `T = P` and everything shifted by `x₀`: `First(M−x₀, P) + x₀` and `Last(N−x₀, P) + x₀`. The same one formula, composed on itself, answers "where's the boundary" at every level of the whole project — from a single tooth, to a full gear system, to the unique point where an entire set of simultaneous congruences agrees.
+
+---
+
+Author: **Shaimaa Said Soltan** · Built with [Claude](https://claude.ai)
