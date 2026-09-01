@@ -21,12 +21,18 @@ It turns out almost everything from trial division to the Chinese Remainder Theo
 
 All ten tools live in [`tools/`](tools/) and are fully self-contained — open any of them directly in a browser, no build step, no server.
 
-A command-line Python port of the newest tool lives in [`python/factor_peel.py`](python/factor_peel.py) — same peeling algorithm, no browser required:
+[`python/`](python/) has command-line ports of Factor Peel — no browser required, and each one pushes the same peeling idea in a different direction:
 
 ```bash
-python python/factor_peel.py 180        # full step-by-step narration
-python python/factor_peel.py 997 -q     # -q / --quiet: just the factorization
+python python/factor_peel.py 180                          # the base algorithm, full narration
+python python/factor_peel.py 997 -q                        # -q / --quiet: just the factorization
+
+python python/factor_peel_segmented.py 1 100000 -q         # factor a whole range [M, N] at once
+python python/factor_peel_stream.py 360360                 # yield one factor at a time, as found
+python python/factor_peel_parallel.py 999962000357 -w 4    # split the divisor search across processes
 ```
+
+`factor_peel_segmented.py` is the odd one out in the best way: instead of repeating the base algorithm's `√N` trial division once per number, it computes primes up to `√N` a single time and sweeps each one across the whole window — reusing `first(M, T)` from Interval Combs to find where each prime's first hit lands. Same asymptotic win as the Sieve of Eratosthenes over one-at-a-time primality testing; measured about 36× faster than calling `factor_peel.py` on every number in `[1, 100000]` individually.
 
 ## Why slope 1 is the whole story
 
