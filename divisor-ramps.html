@@ -1,0 +1,559 @@
+<meta charset="UTF-8">
+<title>Divisor Ramps</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+
+<style>
+  :root{
+    --bg:#EDEFEA;
+    --surface:#F8F8F3;
+    --ink:#26313A;
+    --ink-soft:#5B6670;
+    --line:#CBCEC2;
+    --brass:#B8863B;
+    --brass-soft:rgba(184,134,59,.14);
+    --rust:#B4502E;
+    --rust-soft:rgba(180,80,46,.13);
+    --verdigris:#4C7A6E;
+    --verdigris-soft:rgba(76,122,110,.14);
+    --on-accent:#221703;
+    --shadow:rgba(38,49,58,.10);
+
+    --font-display:'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif;
+    --font-body:'IBM Plex Sans', system-ui, sans-serif;
+    --font-mono:'IBM Plex Mono', 'Courier New', monospace;
+  }
+
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#15191B; --surface:#1F2528; --ink:#E9E9DE; --ink-soft:#98A1A5; --line:#394045;
+      --brass:#DBA658; --brass-soft:rgba(219,166,88,.16);
+      --rust:#E38158; --rust-soft:rgba(227,129,88,.16);
+      --verdigris:#74B7A2; --verdigris-soft:rgba(116,183,162,.16);
+      --on-accent:#1A1000;
+      --shadow:rgba(0,0,0,.4);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#15191B; --surface:#1F2528; --ink:#E9E9DE; --ink-soft:#98A1A5; --line:#394045;
+    --brass:#DBA658; --brass-soft:rgba(219,166,88,.16);
+    --rust:#E38158; --rust-soft:rgba(227,129,88,.16);
+    --verdigris:#74B7A2; --verdigris-soft:rgba(116,183,162,.16);
+    --on-accent:#1A1000;
+    --shadow:rgba(0,0,0,.4);
+  }
+
+  *{ box-sizing:border-box; }
+  html{ background:var(--bg); }
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--font-body);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{ font-family:var(--font-mono); font-variant-numeric:tabular-nums; }
+
+  .page{
+    max-width:1080px;
+    margin:0 auto;
+    padding:3.2rem 1.5rem 5rem;
+  }
+
+  /* ---------- topbar ---------- */
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem;
+    margin-bottom:1.6rem;
+  }
+  .theme-toggle{
+    display:flex;
+    border:1px solid var(--line);
+    border-radius:2px;
+    overflow:hidden;
+    flex-shrink:0;
+  }
+  .theme-btn{
+    font-family:var(--font-mono);
+    font-size:.68rem;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    padding:.4em .75em;
+    border:none;
+    border-right:1px solid var(--line);
+    background:var(--surface);
+    color:var(--ink-soft);
+    cursor:pointer;
+    transition:background .15s ease, color .15s ease;
+  }
+  .theme-btn:last-child{ border-right:none; }
+  .theme-btn:hover{ color:var(--ink); }
+  .theme-btn:focus-visible{ outline:2px solid var(--brass); outline-offset:-2px; }
+  .theme-btn.active{ background:var(--brass); color:var(--on-accent); }
+
+  /* ---------- intro ---------- */
+  .intro{
+    max-width:700px;
+    margin:0 0 3rem;
+    animation:rise .5s ease both;
+  }
+  .eyebrow{
+    font-family:var(--font-mono);
+    font-size:.72rem;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--brass);
+    margin:0 0 .8rem;
+  }
+  .companion-note{
+    font-family:var(--font-mono);
+    font-size:.72rem;
+    letter-spacing:.02em;
+    color:var(--ink-soft);
+    margin:-.4rem 0 1.2rem;
+  }
+  h1{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:clamp(2.1rem, 4.6vw, 3rem);
+    letter-spacing:-.01em;
+    text-wrap:balance;
+    margin:0 0 1rem;
+    color:var(--ink);
+  }
+  .lede{
+    font-size:1.05rem;
+    color:var(--ink-soft);
+    max-width:62ch;
+    margin:0 0 2rem;
+  }
+  .lede em{ font-style:normal; color:var(--ink); }
+  .lede .mono{ color:var(--ink); font-size:.95em; }
+
+  .hero-example{ margin:0; }
+  .hero-svg{ display:block; width:100%; max-width:460px; height:auto; }
+  .hero-label{ font-family:var(--font-mono); font-size:11.5px; fill:var(--ink-soft); }
+  .hero-label.rust{ fill:var(--rust); }
+  .hero-label.verdigris{ fill:var(--verdigris); }
+  figcaption{
+    font-size:.9rem;
+    color:var(--ink-soft);
+    margin-top:.7rem;
+    max-width:56ch;
+  }
+  figcaption .mono{ color:var(--ink); }
+  figcaption .rust-text{ color:var(--rust); }
+
+  /* ---------- control rail ---------- */
+  .rail{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:1.2rem 2.2rem;
+    padding:1.1rem 1.4rem;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:3px;
+    box-shadow:0 1px 2px var(--shadow);
+    margin-bottom:2.4rem;
+  }
+  .rail-group{ display:flex; align-items:center; gap:.6rem; }
+  .rail-label{
+    font-size:.72rem;
+    letter-spacing:.09em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+  }
+  .rail-note{
+    font-size:.8rem;
+    color:var(--ink-soft);
+  }
+  .btn{
+    font-family:var(--font-display);
+    font-weight:600;
+    font-size:.85rem;
+    letter-spacing:.03em;
+    border:1px solid var(--line);
+    background:var(--bg);
+    color:var(--ink);
+    padding:.5em 1em;
+    border-radius:2px;
+    cursor:pointer;
+    transition:background .15s ease, border-color .15s ease, opacity .15s ease;
+  }
+  .btn:hover:not(:disabled){ border-color:var(--ink-soft); }
+  .btn:focus-visible{ outline:2px solid var(--brass); outline-offset:2px; }
+  .btn-ghost{ background:transparent; }
+
+  .add-group{ margin-left:auto; }
+  #addInput{
+    font-family:var(--font-mono);
+    font-size:.9rem;
+    width:6.5em;
+    padding:.45em .6em;
+    border:1px solid var(--line);
+    background:var(--bg);
+    color:var(--ink);
+    border-radius:2px;
+  }
+  #addInput:focus-visible{ outline:2px solid var(--brass); outline-offset:1px; }
+  .add-error{
+    font-size:.78rem;
+    color:var(--rust);
+    margin-left:.4rem;
+  }
+
+  /* ---------- grid ---------- */
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(255px, 1fr));
+    gap:1.1rem;
+  }
+
+  .card{
+    position:relative;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:3px;
+    padding:1.1rem 1.2rem 1.2rem;
+    box-shadow:0 1px 2px var(--shadow);
+  }
+
+  .card-top{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    margin-bottom:.7rem;
+  }
+  .n-value{ font-size:1.35rem; font-weight:600; }
+  .tag{
+    font-family:var(--font-mono);
+    font-size:.66rem;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    padding:.3em .55em;
+    border-radius:2px;
+    white-space:nowrap;
+  }
+  .tag-composite{ background:var(--rust-soft); color:var(--rust); }
+  .tag-prime{ background:var(--verdigris-soft); color:var(--verdigris); }
+
+  .diagram{ width:100%; }
+  .diagram svg{ display:block; width:100%; height:auto; }
+
+  .data-row{
+    font-size:.82rem;
+    color:var(--ink-soft);
+    margin-top:.6rem;
+  }
+
+  .verdict{ font-size:.86rem; margin-top:.35rem; font-weight:500; }
+  .verdict.composite{ color:var(--rust); }
+  .verdict.prime{ color:var(--verdigris); }
+
+  .remove-btn{
+    position:absolute;
+    top:.6rem;
+    right:.6rem;
+    width:1.4rem;
+    height:1.4rem;
+    border:none;
+    background:transparent;
+    color:var(--ink-soft);
+    font-size:1rem;
+    line-height:1;
+    cursor:pointer;
+    border-radius:2px;
+    opacity:0;
+    transition:opacity .15s ease, color .15s ease, background .15s ease;
+  }
+  .card:hover .remove-btn, .remove-btn:focus-visible{ opacity:1; }
+  .remove-btn:hover{ color:var(--rust); background:var(--rust-soft); }
+  .remove-btn:focus-visible{ outline:2px solid var(--brass); }
+
+  @keyframes rise{ from{ opacity:0; transform:translateY(6px);} to{ opacity:1; transform:translateY(0);} }
+
+  .credit{
+    margin-top:3rem;
+    padding-top:1.2rem;
+    border-top:1px solid var(--line);
+    font-family:var(--font-mono);
+    font-size:.76rem;
+    color:var(--ink-soft);
+    text-align:center;
+  }
+  .credit strong{ color:var(--ink); font-weight:600; }
+
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{
+      animation-duration:.001ms !important;
+      animation-iteration-count:1 !important;
+      transition-duration:.001ms !important;
+    }
+  }
+
+  @media (max-width:560px){
+    .add-group{ margin-left:0; width:100%; }
+    .rail{ gap:1.1rem 1.6rem; }
+  }
+</style>
+
+<div class="page">
+
+  <div class="topbar">
+    <p class="eyebrow">Continuous relaxation</p>
+    <div class="theme-toggle" role="group" aria-label="Theme">
+      <button type="button" class="theme-btn" data-theme-choice="system">Auto</button>
+      <button type="button" class="theme-btn" data-theme-choice="light">Light</button>
+      <button type="button" class="theme-btn" data-theme-choice="dark">Dark</button>
+    </div>
+  </div>
+
+  <header class="intro">
+    <h1>Divisor Ramps</h1>
+    <p class="companion-note">companion to Sawtooth Sieve — same numbers, no scanning</p>
+    <p class="lede">
+      Let <em>T</em> slide continuously from 2 up to <span class="mono">√N</span> instead of testing one whole number at a time.
+      <span class="mono">N mod T</span> becomes a single curve: a cascade of straight ramps, each sloping down to touch zero at
+      <span class="mono">T = N/k</span>. The curve touches zero <em>constantly</em> — that's just its shape. Only a touchdown that lands on a
+      <em>whole-number</em> <em>T</em> is a real divisor. Everything else is scenery.
+    </p>
+
+    <figure class="hero-example" id="heroFigure"></figure>
+  </header>
+
+  <section class="rail" aria-label="Candidates">
+    <span class="rail-note">Every curve below renders instantly — nothing to step through.</span>
+    <div class="rail-group add-group">
+      <label class="rail-label" for="addInput">Add a number</label>
+      <input id="addInput" type="number" min="2" max="200" inputmode="numeric" placeholder="e.g. 143" />
+      <button class="btn btn-ghost" id="addBtn" type="button">Add</button>
+      <span class="add-error" id="addError"></span>
+    </div>
+  </section>
+
+  <section class="grid" id="cardGrid" aria-label="Candidate numbers"></section>
+
+  <footer class="credit">Author: <strong>Shaimaa Said Soltan</strong> · Built with Claude</footer>
+
+</div>
+
+<script>
+(function(){
+  var DEFAULTS = [12, 13, 21, 29, 91, 97];
+  var PLOT_W = 240, PLOT_H = 64;
+
+  var order = [];
+
+  function fmt(x){
+    var v = Math.round(x * 100) / 100;
+    if (Object.is(v, -0)) v = 0;
+    return v.toFixed(2);
+  }
+
+  function computeCurvePoints(N, Tmin, Tmax){
+    var kHi = Math.floor(N / Tmin);
+    var kLo = Math.max(1, Math.floor(N / Tmax));
+    var pts = [];
+    for (var k = kHi; k >= kLo; k--){
+      var natStart = N / (k + 1);
+      var natEnd = N / k;
+      var Ts = Math.max(natStart, Tmin);
+      var Te = Math.min(natEnd, Tmax);
+      if (Te < Ts) continue;
+      var rs = N - k * Ts;
+      var re = N - k * Te;
+      pts.push([Ts, Math.max(rs, 0)]);
+      pts.push([Te, Math.max(re, 0)]);
+    }
+    return pts;
+  }
+
+  function findDivisors(N, Tmin, Tmax){
+    var divs = [];
+    var top = Math.floor(Tmax + 1e-9);
+    for (var T = Tmin; T <= top; T++){
+      if (N % T === 0) divs.push(T);
+    }
+    return divs;
+  }
+
+  function buildDiagram(N, opts){
+    opts = opts || {};
+    var w = opts.w || PLOT_W, h = opts.h || PLOT_H;
+    var padTop = opts.padTop || 4;
+    var Tmin = 2, Tmax = Math.sqrt(N);
+
+    if (Tmax < Tmin){
+      return {
+        svg: '<svg viewBox="0 0 ' + w + ' ' + (h + padTop) + '" role="img" aria-hidden="true">' +
+             '<line x1="0" y1="' + h + '" x2="' + w + '" y2="' + h + '" stroke="var(--line)" stroke-width="1"/></svg>',
+        divisors: [], Tmax: Tmax, tiny: true
+      };
+    }
+
+    var xScale = w / (Tmax - Tmin), yScale = h / Tmax;
+    var pts = computeCurvePoints(N, Tmin, Tmax);
+    var divisors = findDivisors(N, Tmin, Tmax);
+
+    function X(t){ return (t - Tmin) * xScale; }
+    function Y(r){ return h - r * yScale; }
+
+    var d = pts.map(function(p, i){
+      return (i === 0 ? 'M' : 'L') + fmt(X(p[0])) + ' ' + fmt(Y(p[1]));
+    }).join(' ');
+
+    var curveColor = divisors.length ? 'var(--rust)' : 'var(--ink-soft)';
+
+    var svg = '<svg viewBox="0 0 ' + w + ' ' + (h + padTop) + '" role="img" aria-hidden="true">';
+    svg += '<line x1="0" y1="' + h + '" x2="' + w + '" y2="' + h + '" stroke="var(--line)" stroke-width="1"/>';
+
+    var topInt = Math.floor(Tmax + 1e-9);
+    for (var t = Tmin; t <= topInt; t++){
+      svg += '<line x1="' + fmt(X(t)) + '" y1="' + h + '" x2="' + fmt(X(t)) + '" y2="' + fmt(h - h) + '" stroke="var(--line)" stroke-width="1" stroke-dasharray="1 3" opacity="0.6"/>';
+    }
+
+    svg += '<path d="' + d + '" fill="none" stroke="' + curveColor + '" stroke-width="1.75" stroke-linejoin="round"/>';
+
+    if (!divisors.length){
+      var lastX = X(Tmax), lastY = Y(pts.length ? pts[pts.length-1][1] : 0);
+      svg += '<circle cx="' + fmt(lastX) + '" cy="' + fmt(lastY) + '" r="3.2" fill="var(--verdigris)"/>';
+    }
+
+    divisors.forEach(function(t){
+      svg += '<circle cx="' + fmt(X(t)) + '" cy="' + fmt(Y(0)) + '" r="3.6" fill="var(--rust)" stroke="var(--surface)" stroke-width="1.2"/>';
+    });
+
+    svg += '<line x1="' + fmt(X(Tmax)) + '" y1="0" x2="' + fmt(X(Tmax)) + '" y2="' + h + '" stroke="var(--ink-soft)" stroke-width="1" stroke-dasharray="2 2" opacity="0.7"/>';
+
+    svg += '</svg>';
+
+    return { svg: svg, divisors: divisors, Tmax: Tmax, tiny: false };
+  }
+
+  function cardHTML(n){
+    var res = buildDiagram(n);
+    var isComposite = res.divisors.length > 0;
+    var tag = res.tiny ? { cls:'tag-prime', text:'prime' }
+      : isComposite ? { cls:'tag-composite', text:'composite' }
+      : { cls:'tag-prime', text:'prime' };
+
+    var verdict;
+    if (res.tiny){
+      verdict = { cls:'prime', text:'below scan range → prime by definition' };
+    } else if (isComposite){
+      verdict = { cls:'composite', text:'divisors ≤ √' + n + ': ' + res.divisors.join(', ') };
+    } else {
+      verdict = { cls:'prime', text:'curve never touches an integer T on [2, √' + n + '] → prime' };
+    }
+
+    return '' +
+      '<article class="card" data-n="' + n + '">' +
+        '<button class="remove-btn" type="button" data-remove="' + n + '" aria-label="Remove ' + n + '">×</button>' +
+        '<div class="card-top">' +
+          '<span class="n-value mono">N = ' + n + '</span>' +
+          '<span class="tag ' + tag.cls + '">' + tag.text + '</span>' +
+        '</div>' +
+        '<div class="diagram">' + res.svg + '</div>' +
+        '<div class="data-row mono">√' + n + ' ≈ ' + res.Tmax.toFixed(2) + '</div>' +
+        '<div class="verdict ' + verdict.cls + '">' + verdict.text + '</div>' +
+      '</article>';
+  }
+
+  function renderGrid(){
+    cardGrid.innerHTML = order.map(cardHTML).join('');
+  }
+
+  function buildHero(){
+    var N = 20;
+    var res = buildDiagram(N, { w: 400, h: 110, padTop: 4 });
+    var Tmax = res.Tmax, Tmin = 2;
+    var xScale = 400 / (Tmax - Tmin), yScale = 110 / Tmax;
+    function X(t){ return (t - Tmin) * xScale; }
+    function Y(r){ return 110 - r * yScale; }
+
+    var labels = '';
+    res.divisors.forEach(function(t){
+      var lx = X(t), ly = Y(0);
+      labels += '<text x="' + fmt(lx) + '" y="' + fmt(ly + 16) + '" text-anchor="middle" class="hero-label rust">T=' + t + '</text>';
+    });
+    labels += '<text x="' + fmt(X(Tmax)) + '" y="-8" text-anchor="end" class="hero-label">√20 ≈ ' + Tmax.toFixed(2) + '</text>';
+    labels += '<line x1="' + fmt(X(3)) + '" y1="-2" x2="' + fmt(X(3)) + '" y2="' + fmt(Y(2) - 2) + '" stroke="var(--ink-soft)" stroke-width="1" stroke-dasharray="1 3"/>';
+    labels += '<text x="' + fmt(X(3)) + '" y="-8" text-anchor="middle" class="hero-label">T=3 (mid-ramp, r=2 — not a divisor)</text>';
+
+    var svgOpen = res.svg.replace('<svg viewBox="0 0 400 114"', '<svg class="hero-svg" viewBox="-24 -26 448 150"');
+    var full = svgOpen.slice(0, -6) + labels + '</svg>';
+
+    heroFigure.innerHTML = full +
+      '<figcaption>20 mod T as T slides from 2 to √20. The curve touches zero at every ramp’s edge — but only ' +
+      '<span class="rust-text mono">T=2</span> and <span class="rust-text mono">T=4</span> land on whole numbers, so those are the real divisors ' +
+      '(20 = 2×10 = 4×5). At <span class="mono">T=3</span> the curve is mid-descent, <span class="mono">r=2</span> — a near miss, not a factor.</figcaption>';
+  }
+
+  var heroFigure = document.getElementById('heroFigure');
+  var cardGrid = document.getElementById('cardGrid');
+  var addInput = document.getElementById('addInput');
+  var addBtn = document.getElementById('addBtn');
+  var addError = document.getElementById('addError');
+
+  function tryAdd(){
+    addError.textContent = '';
+    var raw = addInput.value.trim();
+    var n = parseInt(raw, 10);
+    if (!raw || isNaN(n) || n < 2 || n > 200 || String(n) !== raw){
+      addError.textContent = 'Whole number, 2–200';
+      return;
+    }
+    if (order.indexOf(n) !== -1){
+      addError.textContent = 'Already on the board';
+      return;
+    }
+    order.push(n);
+    addInput.value = '';
+    renderGrid();
+  }
+  addBtn.addEventListener('click', tryAdd);
+  addInput.addEventListener('keydown', function(e){ if (e.key === 'Enter') tryAdd(); });
+
+  cardGrid.addEventListener('click', function(e){
+    var btn = e.target.closest('[data-remove]');
+    if (!btn) return;
+    var n = parseInt(btn.getAttribute('data-remove'), 10);
+    var idx = order.indexOf(n);
+    if (idx !== -1) order.splice(idx, 1);
+    renderGrid();
+  });
+
+  DEFAULTS.forEach(function(n){ order.push(n); });
+  buildHero();
+  renderGrid();
+
+  // ---------- theme toggle ----------
+  var THEME_KEY = 'divisor-ramps-theme';
+  var themeBtns = document.querySelectorAll('.theme-btn');
+
+  function applyTheme(choice){
+    if (choice === 'light' || choice === 'dark'){
+      document.documentElement.setAttribute('data-theme', choice);
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+      choice = 'system';
+    }
+    themeBtns.forEach(function(b){
+      b.classList.toggle('active', b.getAttribute('data-theme-choice') === choice);
+    });
+    try { localStorage.setItem(THEME_KEY, choice); } catch(e){}
+  }
+
+  var savedTheme = 'system';
+  try { savedTheme = localStorage.getItem(THEME_KEY) || 'system'; } catch(e){}
+  applyTheme(savedTheme);
+
+  themeBtns.forEach(function(b){
+    b.addEventListener('click', function(){ applyTheme(b.getAttribute('data-theme-choice')); });
+  });
+})();
+</script>

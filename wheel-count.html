@@ -1,0 +1,593 @@
+<meta charset="UTF-8">
+<title>Wheel Count</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+
+<style>
+  :root{
+    --bg:#EDEFEA;
+    --surface:#F8F8F3;
+    --ink:#26313A;
+    --ink-soft:#5B6670;
+    --line:#CBCEC2;
+    --brass:#B8863B;
+    --brass-soft:rgba(184,134,59,.14);
+    --rust:#B4502E;
+    --rust-soft:rgba(180,80,46,.13);
+    --verdigris:#4C7A6E;
+    --verdigris-soft:rgba(76,122,110,.14);
+    --on-accent:#221703;
+    --shadow:rgba(38,49,58,.10);
+
+    --font-display:'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif;
+    --font-body:'IBM Plex Sans', system-ui, sans-serif;
+    --font-mono:'IBM Plex Mono', 'Courier New', monospace;
+  }
+
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#15191B; --surface:#1F2528; --ink:#E9E9DE; --ink-soft:#98A1A5; --line:#394045;
+      --brass:#DBA658; --brass-soft:rgba(219,166,88,.16);
+      --rust:#E38158; --rust-soft:rgba(227,129,88,.16);
+      --verdigris:#74B7A2; --verdigris-soft:rgba(116,183,162,.16);
+      --on-accent:#1A1000;
+      --shadow:rgba(0,0,0,.4);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#15191B; --surface:#1F2528; --ink:#E9E9DE; --ink-soft:#98A1A5; --line:#394045;
+    --brass:#DBA658; --brass-soft:rgba(219,166,88,.16);
+    --rust:#E38158; --rust-soft:rgba(227,129,88,.16);
+    --verdigris:#74B7A2; --verdigris-soft:rgba(116,183,162,.16);
+    --on-accent:#1A1000;
+    --shadow:rgba(0,0,0,.4);
+  }
+
+  *{ box-sizing:border-box; }
+  html{ background:var(--bg); }
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--font-body);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{ font-family:var(--font-mono); font-variant-numeric:tabular-nums; }
+
+  .page{
+    max-width:1080px;
+    margin:0 auto;
+    padding:3.2rem 1.5rem 5rem;
+  }
+
+  /* ---------- topbar ---------- */
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem;
+    margin-bottom:1.6rem;
+  }
+  .theme-toggle{
+    display:flex;
+    border:1px solid var(--line);
+    border-radius:2px;
+    overflow:hidden;
+    flex-shrink:0;
+  }
+  .theme-btn{
+    font-family:var(--font-mono);
+    font-size:.68rem;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    padding:.4em .75em;
+    border:none;
+    border-right:1px solid var(--line);
+    background:var(--surface);
+    color:var(--ink-soft);
+    cursor:pointer;
+    transition:background .15s ease, color .15s ease;
+  }
+  .theme-btn:last-child{ border-right:none; }
+  .theme-btn:hover{ color:var(--ink); }
+  .theme-btn:focus-visible{ outline:2px solid var(--brass); outline-offset:-2px; }
+  .theme-btn.active{ background:var(--brass); color:var(--on-accent); }
+
+  /* ---------- intro ---------- */
+  .intro{
+    max-width:740px;
+    margin:0 0 2.4rem;
+    animation:rise .5s ease both;
+  }
+  .eyebrow{
+    font-family:var(--font-mono);
+    font-size:.72rem;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--brass);
+    margin:0 0 .8rem;
+  }
+  .companion-note{
+    font-family:var(--font-mono);
+    font-size:.72rem;
+    letter-spacing:.02em;
+    color:var(--ink-soft);
+    margin:-.4rem 0 1.2rem;
+  }
+  h1{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:clamp(2.1rem, 4.6vw, 3rem);
+    letter-spacing:-.01em;
+    text-wrap:balance;
+    margin:0 0 1rem;
+    color:var(--ink);
+  }
+  .lede{
+    font-size:1.05rem;
+    color:var(--ink-soft);
+    max-width:66ch;
+    margin:0;
+  }
+  .lede em{ font-style:normal; color:var(--ink); }
+  .lede .mono{ color:var(--ink); font-size:.95em; }
+
+  /* ---------- control rail ---------- */
+  .rail{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:1rem 1.4rem;
+    padding:1.1rem 1.4rem;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:3px;
+    box-shadow:0 1px 2px var(--shadow);
+    margin:2rem 0 1.6rem;
+  }
+  .gear-chips{ display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; }
+  .gear-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:.4em;
+    font-family:var(--font-mono);
+    font-size:.85rem;
+    font-weight:600;
+    padding:.3em .3em .3em .65em;
+    border-radius:2px;
+    border:1px solid var(--brass);
+    color:var(--brass);
+  }
+  .gear-chip button{
+    border:none;
+    background:transparent;
+    color:inherit;
+    opacity:.6;
+    cursor:pointer;
+    font-size:1em;
+    line-height:1;
+    padding:.15em .3em;
+    border-radius:2px;
+  }
+  .gear-chip button:hover{ opacity:1; background:var(--rust-soft); color:var(--rust); }
+  .gear-chip button:focus-visible{ outline:2px solid var(--brass); }
+
+  .add-field, .n-field{ display:flex; align-items:center; gap:.5rem; }
+  .add-field label, .n-field label{
+    font-family:var(--font-mono);
+    font-size:.78rem;
+    color:var(--ink-soft);
+  }
+  .add-field input, .n-field input{
+    font-family:var(--font-mono);
+    font-size:.95rem;
+    width:5em;
+    padding:.4em .55em;
+    border:1px solid var(--line);
+    background:var(--bg);
+    color:var(--ink);
+    border-radius:2px;
+  }
+  .n-field input{ width:7em; }
+  .add-field input:focus-visible, .n-field input:focus-visible{ outline:2px solid var(--brass); outline-offset:1px; }
+
+  .presets{ display:flex; gap:.5rem; flex-wrap:wrap; }
+  .btn{
+    font-family:var(--font-display);
+    font-weight:600;
+    font-size:.8rem;
+    letter-spacing:.02em;
+    border:1px solid var(--line);
+    background:var(--bg);
+    color:var(--ink);
+    padding:.45em .85em;
+    border-radius:2px;
+    cursor:pointer;
+    transition:background .15s ease, border-color .15s ease;
+  }
+  .btn:hover{ border-color:var(--ink-soft); }
+  .btn:focus-visible{ outline:2px solid var(--brass); outline-offset:2px; }
+  .btn-ghost{ background:transparent; }
+  .rail-error{ font-size:.8rem; color:var(--rust); width:100%; }
+
+  /* ---------- stat cards ---------- */
+  .results{
+    display:grid;
+    grid-template-columns:repeat(5, 1fr);
+    gap:.9rem;
+    margin-bottom:1.6rem;
+  }
+  .stat-card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:3px;
+    box-shadow:0 1px 2px var(--shadow);
+    padding:.8rem .7rem;
+    text-align:center;
+  }
+  .stat-label{
+    font-family:var(--font-mono);
+    font-size:.64rem;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin:0 0 .3rem;
+  }
+  .stat-value{ font-size:1.25rem; font-weight:700; font-family:var(--font-display); color:var(--ink); }
+
+  /* ---------- breakdown ---------- */
+  .panel{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:3px;
+    box-shadow:0 1px 2px var(--shadow);
+    padding:1.2rem 1.3rem;
+    margin-bottom:1.6rem;
+  }
+  .panel h2{
+    font-family:var(--font-display);
+    font-size:1rem;
+    font-weight:600;
+    margin:0 0 .8rem;
+    color:var(--ink);
+  }
+  .steps{ display:flex; flex-direction:column; gap:.5rem; }
+  .step{
+    display:flex;
+    justify-content:space-between;
+    gap:1rem;
+    font-size:.88rem;
+    padding:.45rem .6rem;
+    background:var(--bg);
+    border:1px solid var(--line);
+    border-radius:2px;
+    flex-wrap:wrap;
+  }
+  .step-label{ color:var(--ink-soft); }
+  .step-value{ font-family:var(--font-mono); color:var(--ink); font-weight:600; }
+  .step.total{ border-color:var(--brass); background:var(--brass-soft); }
+  .step.total .step-label{ color:var(--ink); font-weight:600; }
+  .step.total .step-value{ color:var(--brass); font-size:1rem; }
+
+  .verify-row{
+    display:flex;
+    gap:1rem;
+    flex-wrap:wrap;
+    align-items:center;
+    margin-top:1rem;
+    padding-top:1rem;
+    border-top:1px dashed var(--line);
+  }
+  .verify-box{
+    flex:1 1 160px;
+    text-align:center;
+    padding:.7rem;
+    border-radius:2px;
+    border:1px solid var(--line);
+    background:var(--bg);
+  }
+  .verify-box .stat-label{ margin-bottom:.25rem; }
+  .verify-box .stat-value{ font-size:1.4rem; }
+  .verdict{
+    flex:1 1 220px;
+    font-size:.88rem;
+    padding:.7rem .9rem;
+    border-radius:2px;
+  }
+  .verdict.match{ background:var(--verdigris-soft); color:var(--verdigris); }
+  .verdict.mismatch{ background:var(--rust-soft); color:var(--rust); }
+  .verdict strong{ font-weight:700; }
+
+  /* ---------- comb visual ---------- */
+  .diagram-scroll{ overflow-x:auto; }
+  .diagram-scroll svg{ display:block; width:100%; height:auto; min-width:520px; }
+  .axis-label{ font-family:var(--font-mono); font-size:11px; fill:var(--ink-soft); }
+
+  @keyframes rise{ from{ opacity:0; transform:translateY(6px);} to{ opacity:1; transform:translateY(0);} }
+
+  .credit{
+    margin-top:3rem;
+    padding-top:1.2rem;
+    border-top:1px solid var(--line);
+    font-family:var(--font-mono);
+    font-size:.76rem;
+    color:var(--ink-soft);
+    text-align:center;
+  }
+  .credit strong{ color:var(--ink); font-weight:600; }
+
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{
+      animation-duration:.001ms !important;
+      animation-iteration-count:1 !important;
+      transition-duration:.001ms !important;
+    }
+  }
+
+  @media (max-width:760px){
+    .results{ grid-template-columns:repeat(2,1fr); }
+  }
+</style>
+
+<div class="page">
+
+  <div class="topbar">
+    <p class="eyebrow">Exact counts, not estimates</p>
+    <div class="theme-toggle" role="group" aria-label="Theme">
+      <button type="button" class="theme-btn" data-theme-choice="system">Auto</button>
+      <button type="button" class="theme-btn" data-theme-choice="light">Light</button>
+      <button type="button" class="theme-btn" data-theme-choice="dark">Dark</button>
+    </div>
+  </div>
+
+  <header class="intro">
+    <h1>Wheel Count</h1>
+    <p class="companion-note">companion to Sawtooth Sieve, Sieve Combs &amp; Gear Fusion — the wheel's exact-count guarantee, checked</p>
+    <p class="lede">
+      A wheel built from prime gears repeats <em>exactly</em> every <span class="mono">LCM(gears)</span> — so counting survivors up to
+      <span class="mono">N</span> is arithmetic, not estimation: full periods × survivors-per-period, plus a direct check of whatever's left over.
+      That count equals <span class="mono">π(N)</span> — the exact prime count — for as long as <span class="mono">N</span> stays under the square
+      of the next prime you haven't added yet. Cross that line and a composite slips through; add the next gear and the guarantee extends.
+    </p>
+  </header>
+
+  <section class="rail" aria-label="Wheel controls">
+    <div class="gear-chips" id="gearChips"></div>
+    <div class="add-field">
+      <label for="addInput">add prime gear</label>
+      <input id="addInput" type="number" min="2" max="97" placeholder="e.g. 11" />
+      <button class="btn btn-ghost" id="addBtn" type="button">Add</button>
+    </div>
+    <div class="n-field">
+      <label for="nInput">count up to N</label>
+      <input id="nInput" type="number" min="2" max="200000" value="100" />
+    </div>
+    <div class="rail-error" id="railError"></div>
+  </section>
+
+  <section class="rail" aria-label="Presets" style="margin-top:-0.8rem;">
+    <div class="presets">
+      <button class="btn" data-preset="2,3,5,7;100">2,3,5,7 · N=100 (exact)</button>
+      <button class="btn" data-preset="2,3,5,7;150">2,3,5,7 · N=150 (crossed 11²)</button>
+      <button class="btn" data-preset="2,3,5,7,11;150">+11 · N=150 (exact again)</button>
+      <button class="btn" data-preset="2,3;25">2,3 · N=25 (right at the edge)</button>
+    </div>
+  </section>
+
+  <section class="results" id="statCards" aria-label="Wheel statistics"></section>
+
+  <div class="panel">
+    <h2>Exact count, step by step</h2>
+    <div class="steps" id="steps"></div>
+    <div class="verify-row" id="verifyRow"></div>
+  </div>
+
+  <div class="panel">
+    <h2>One period of the wheel</h2>
+    <div class="diagram-scroll" id="diagramHost"></div>
+  </div>
+
+  <footer class="credit">Author: <strong>Shaimaa Said Soltan</strong> · Built with Claude</footer>
+
+</div>
+
+<script>
+(function(){
+  var gears = [2, 3, 5, 7];
+
+  function isPrime(n){
+    if (n < 2) return false;
+    for (var i = 2; i * i <= n; i++){ if (n % i === 0) return false; }
+    return true;
+  }
+  function gcd2(a, b){ while (b){ var t = b; b = a % b; a = t; } return a; }
+  function lcm2(a, b){ return a / gcd2(a, b) * b; }
+  function lcmAll(arr){ return arr.reduce(lcm2); }
+  function nextPrimeAfter(arr){
+    var m = Math.max.apply(null, arr), c = m + 1;
+    while (!isPrime(c)) c++;
+    return c;
+  }
+  function piExactSieve(N){
+    if (N < 2) return 0;
+    var sieve = new Uint8Array(N + 1);
+    var count = 0;
+    for (var i = 2; i <= N; i++){
+      if (!sieve[i]){
+        count++;
+        for (var j = i * 2; j <= N; j += i) sieve[j] = 1;
+      }
+    }
+    return count;
+  }
+  function countInRangeCongruent(lo, hi, residue, period){
+    if (hi < lo) return 0;
+    var firstX = lo + ((residue - lo) % period + period) % period;
+    if (firstX > hi) return 0;
+    return Math.floor((hi - firstX) / period) + 1;
+  }
+
+  function render(){
+    var railError = document.getElementById('railError');
+    railError.textContent = '';
+
+    document.getElementById('gearChips').innerHTML = gears.map(function(T){
+      return '<span class="gear-chip">T=' + T +
+        '<button type="button" data-remove="' + T + '" aria-label="Remove gear T=' + T + '">×</button></span>';
+    }).join('');
+
+    if (gears.length < 1){ railError.textContent = 'Add at least one prime gear.'; return; }
+
+    var N = parseInt(document.getElementById('nInput').value, 10);
+    if (isNaN(N) || N < 2){ railError.textContent = 'N must be at least 2.'; return; }
+    if (N > 200000){ railError.textContent = 'Keep N to 200,000 or less for a snappy check.'; return; }
+
+    var sortedGears = gears.slice().sort(function(a,b){ return a-b; });
+    var period = lcmAll(sortedGears);
+    var gmax = Math.max.apply(null, sortedGears);
+    var survivorResidues = [];
+    for (var r = 0; r < period; r++){
+      if (sortedGears.every(function(T){ return r % T !== 0; })) survivorResidues.push(r);
+    }
+    var density = survivorResidues.length / period;
+    var next = nextPrimeAfter(sortedGears);
+    var boundary = next * next;
+
+    // exact wheel-based prime count
+    var wheelCount, fullPeriods = 0, fromFull = 0, remainderCount = 0, base = sortedGears.length;
+    if (N < gmax){
+      wheelCount = 0;
+      for (var i = 2; i <= N; i++) if (isPrime(i)) wheelCount++;
+    } else {
+      fullPeriods = Math.floor((N - gmax) / period);
+      fromFull = fullPeriods * survivorResidues.length;
+      var consumedUpTo = gmax + fullPeriods * period;
+      survivorResidues.forEach(function(res){
+        if (countInRangeCongruent(consumedUpTo + 1, N, res, period) > 0) remainderCount++;
+      });
+      wheelCount = base + fromFull + remainderCount;
+    }
+
+    var trueCount = piExactSieve(N);
+    var withinBoundary = N < boundary;
+
+    document.getElementById('statCards').innerHTML =
+      '<div class="stat-card"><p class="stat-label">Period (LCM)</p><p class="stat-value mono">' + period + '</p></div>' +
+      '<div class="stat-card"><p class="stat-label">Survivors/period</p><p class="stat-value mono">' + survivorResidues.length + '</p></div>' +
+      '<div class="stat-card"><p class="stat-label">Density</p><p class="stat-value mono">' + (density*100).toFixed(1) + '%</p></div>' +
+      '<div class="stat-card"><p class="stat-label">Next unused prime</p><p class="stat-value mono">' + next + '</p></div>' +
+      '<div class="stat-card"><p class="stat-label">Exact up to</p><p class="stat-value mono">&lt;' + boundary + '</p></div>';
+
+    var stepsHTML = '';
+    if (N < gmax){
+      stepsHTML += '<div class="step"><span class="step-label">N is below the smallest gear — counted directly</span><span class="step-value">' + wheelCount + '</span></div>';
+    } else {
+      stepsHTML +=
+        '<div class="step"><span class="step-label">Base: the gears themselves (' + sortedGears.join(', ') + ') are prime</span><span class="step-value">' + base + '</span></div>' +
+        '<div class="step"><span class="step-label">Full periods in (' + gmax + ', ' + N + '] = ⌊(' + N + '−' + gmax + ')/' + period + '⌋ = ' + fullPeriods + '</span><span class="step-value">' + fullPeriods + ' × ' + survivorResidues.length + ' = ' + fromFull + '</span></div>' +
+        '<div class="step"><span class="step-label">Remainder checked directly</span><span class="step-value">' + remainderCount + '</span></div>' +
+        '<div class="step total"><span class="step-label">Exact count</span><span class="step-value">' + base + ' + ' + fromFull + ' + ' + remainderCount + ' = ' + wheelCount + '</span></div>';
+    }
+    document.getElementById('steps').innerHTML = stepsHTML;
+
+    var match = wheelCount === trueCount;
+    var verdictHTML;
+    if (match){
+      verdictHTML = '<span class="mono">' + wheelCount + ' = ' + trueCount + '</span> — exact match. N=' + N + ' is still under ' + boundary +
+        ', so every survivor the wheel counted really is prime.';
+    } else {
+      verdictHTML = '<span class="mono">' + wheelCount + ' ≠ ' + trueCount + '</span> (off by ' + (wheelCount-trueCount) + '). N=' + N + ' has reached or passed ' +
+        boundary + ' = ' + next + '² — a composite like ' + next + '×' + next + ' now survives the wheel without actually being prime. Add ' + next +
+        ' as a gear to push the exact boundary out to ' + (nextPrimeAfter(sortedGears.concat([next]))*nextPrimeAfter(sortedGears.concat([next]))) + '.';
+    }
+
+    document.getElementById('verifyRow').innerHTML =
+      '<div class="verify-box"><p class="stat-label">Wheel formula</p><p class="stat-value mono">' + wheelCount + '</p></div>' +
+      '<div class="verify-box"><p class="stat-label">π(' + N + ') — sieved directly</p><p class="stat-value mono">' + trueCount + '</p></div>' +
+      '<div class="verdict ' + (match ? 'match' : 'mismatch') + '"><strong>' + (match ? 'MATCH' : 'DIVERGED') + '</strong> — ' + verdictHTML + '</div>';
+
+    // one-period comb visual
+    var plotW = 900, rowH = 50;
+    var xScale = plotW / period;
+    var d = '';
+    survivorResidues.forEach(function(res){
+      var x = res * xScale;
+      d += '<line x1="' + x.toFixed(2) + '" y1="0" x2="' + x.toFixed(2) + '" y2="' + rowH + '" stroke="var(--brass)" stroke-width="1.6"/>';
+    });
+    var svg = '<svg viewBox="-10 -18 ' + (plotW+20) + ' ' + (rowH+34) + '" role="img" aria-hidden="true">' +
+      '<line x1="0" y1="' + rowH + '" x2="' + plotW + '" y2="' + rowH + '" stroke="var(--line)" stroke-width="1"/>' +
+      d +
+      '<text x="0" y="' + (rowH+16) + '" class="axis-label">0</text>' +
+      '<text x="' + plotW + '" y="' + (rowH+16) + '" text-anchor="end" class="axis-label">' + period + ' (repeats from here)</text>' +
+      '</svg>';
+    document.getElementById('diagramHost').innerHTML = svg;
+  }
+
+  var addInput = document.getElementById('addInput');
+  var addBtn = document.getElementById('addBtn');
+  var nInput = document.getElementById('nInput');
+
+  function addGear(T){
+    var railError = document.getElementById('railError');
+    if (isNaN(T) || T < 2){ railError.textContent = 'Enter a whole number, 2 or greater.'; return; }
+    if (!isPrime(T)){ railError.textContent = T + ' is not prime — Wheel Count needs prime gears for the exact-match guarantee to hold.'; return; }
+    if (gears.indexOf(T) !== -1){ railError.textContent = 'That gear is already on the wheel.'; return; }
+    gears.push(T);
+    render();
+  }
+
+  addBtn.addEventListener('click', function(){
+    var T = parseInt(addInput.value, 10);
+    addGear(T);
+    addInput.value = '';
+  });
+  addInput.addEventListener('keydown', function(e){ if (e.key === 'Enter') addBtn.click(); });
+  nInput.addEventListener('input', render);
+
+  document.getElementById('gearChips').addEventListener('click', function(e){
+    var btn = e.target.closest('[data-remove]');
+    if (!btn) return;
+    var T = parseInt(btn.getAttribute('data-remove'), 10);
+    var idx = gears.indexOf(T);
+    if (idx !== -1) gears.splice(idx, 1);
+    render();
+  });
+
+  document.querySelectorAll('[data-preset]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var parts = btn.getAttribute('data-preset').split(';');
+      gears = parts[0].split(',').map(function(s){ return parseInt(s, 10); });
+      nInput.value = parts[1];
+      render();
+    });
+  });
+
+  render();
+
+  // ---------- theme toggle ----------
+  var THEME_KEY = 'wheel-count-theme';
+  var themeBtns = document.querySelectorAll('.theme-btn');
+
+  function applyTheme(choice){
+    if (choice === 'light' || choice === 'dark'){
+      document.documentElement.setAttribute('data-theme', choice);
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+      choice = 'system';
+    }
+    themeBtns.forEach(function(b){
+      b.classList.toggle('active', b.getAttribute('data-theme-choice') === choice);
+    });
+    try { localStorage.setItem(THEME_KEY, choice); } catch(e){}
+  }
+
+  var savedTheme = 'system';
+  try { savedTheme = localStorage.getItem(THEME_KEY) || 'system'; } catch(e){}
+  applyTheme(savedTheme);
+
+  themeBtns.forEach(function(b){
+    b.addEventListener('click', function(){ applyTheme(b.getAttribute('data-theme-choice')); });
+  });
+})();
+</script>

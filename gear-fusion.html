@@ -1,0 +1,605 @@
+<meta charset="UTF-8">
+<title>Gear Fusion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+
+<style>
+  :root{
+    --bg:#EDEFEA;
+    --surface:#F8F8F3;
+    --ink:#26313A;
+    --ink-soft:#5B6670;
+    --line:#CBCEC2;
+    --brass:#B8863B;
+    --brass-soft:rgba(184,134,59,.14);
+    --rust:#B4502E;
+    --rust-soft:rgba(180,80,46,.13);
+    --verdigris:#4C7A6E;
+    --verdigris-soft:rgba(76,122,110,.14);
+    --steel:#4F6D8C;
+    --steel-soft:rgba(79,109,140,.14);
+    --amethyst:#7A5C8C;
+    --amethyst-soft:rgba(122,92,140,.14);
+    --on-accent:#221703;
+    --shadow:rgba(38,49,58,.10);
+
+    --font-display:'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif;
+    --font-body:'IBM Plex Sans', system-ui, sans-serif;
+    --font-mono:'IBM Plex Mono', 'Courier New', monospace;
+  }
+
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#15191B; --surface:#1F2528; --ink:#E9E9DE; --ink-soft:#98A1A5; --line:#394045;
+      --brass:#DBA658; --brass-soft:rgba(219,166,88,.16);
+      --rust:#E38158; --rust-soft:rgba(227,129,88,.16);
+      --verdigris:#74B7A2; --verdigris-soft:rgba(116,183,162,.16);
+      --steel:#7DA0C4; --steel-soft:rgba(125,160,196,.16);
+      --amethyst:#B98FD1; --amethyst-soft:rgba(185,143,209,.16);
+      --on-accent:#1A1000;
+      --shadow:rgba(0,0,0,.4);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#15191B; --surface:#1F2528; --ink:#E9E9DE; --ink-soft:#98A1A5; --line:#394045;
+    --brass:#DBA658; --brass-soft:rgba(219,166,88,.16);
+    --rust:#E38158; --rust-soft:rgba(227,129,88,.16);
+    --verdigris:#74B7A2; --verdigris-soft:rgba(116,183,162,.16);
+    --steel:#7DA0C4; --steel-soft:rgba(125,160,196,.16);
+    --amethyst:#B98FD1; --amethyst-soft:rgba(185,143,209,.16);
+    --on-accent:#1A1000;
+    --shadow:rgba(0,0,0,.4);
+  }
+
+  *{ box-sizing:border-box; }
+  html{ background:var(--bg); }
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--font-body);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{ font-family:var(--font-mono); font-variant-numeric:tabular-nums; }
+
+  .page{
+    max-width:1080px;
+    margin:0 auto;
+    padding:3.2rem 1.5rem 5rem;
+  }
+
+  /* ---------- topbar ---------- */
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem;
+    margin-bottom:1.6rem;
+  }
+  .theme-toggle{
+    display:flex;
+    border:1px solid var(--line);
+    border-radius:2px;
+    overflow:hidden;
+    flex-shrink:0;
+  }
+  .theme-btn{
+    font-family:var(--font-mono);
+    font-size:.68rem;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    padding:.4em .75em;
+    border:none;
+    border-right:1px solid var(--line);
+    background:var(--surface);
+    color:var(--ink-soft);
+    cursor:pointer;
+    transition:background .15s ease, color .15s ease;
+  }
+  .theme-btn:last-child{ border-right:none; }
+  .theme-btn:hover{ color:var(--ink); }
+  .theme-btn:focus-visible{ outline:2px solid var(--brass); outline-offset:-2px; }
+  .theme-btn.active{ background:var(--brass); color:var(--on-accent); }
+
+  /* ---------- intro ---------- */
+  .intro{
+    max-width:740px;
+    margin:0 0 2.4rem;
+    animation:rise .5s ease both;
+  }
+  .eyebrow{
+    font-family:var(--font-mono);
+    font-size:.72rem;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--brass);
+    margin:0 0 .8rem;
+  }
+  .companion-note{
+    font-family:var(--font-mono);
+    font-size:.72rem;
+    letter-spacing:.02em;
+    color:var(--ink-soft);
+    margin:-.4rem 0 1.2rem;
+  }
+  h1{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:clamp(2.1rem, 4.6vw, 3rem);
+    letter-spacing:-.01em;
+    text-wrap:balance;
+    margin:0 0 1rem;
+    color:var(--ink);
+  }
+  .lede{
+    font-size:1.05rem;
+    color:var(--ink-soft);
+    max-width:66ch;
+    margin:0;
+  }
+  .lede em{ font-style:normal; color:var(--ink); }
+  .lede .mono{ color:var(--ink); font-size:.95em; }
+  .lede .swatch{ font-weight:600; }
+  .lede .swatch.fused{ color:var(--rust); }
+
+  /* ---------- control rail ---------- */
+  .rail{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:1rem 1.4rem;
+    padding:1.1rem 1.4rem;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:3px;
+    box-shadow:0 1px 2px var(--shadow);
+    margin:2rem 0 1.6rem;
+  }
+  .gear-chips{ display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; }
+  .gear-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:.4em;
+    font-family:var(--font-mono);
+    font-size:.85rem;
+    font-weight:600;
+    padding:.3em .3em .3em .65em;
+    border-radius:2px;
+    border:1px solid var(--line);
+  }
+  .gear-chip .dot{ width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+  .gear-chip button{
+    border:none;
+    background:transparent;
+    color:inherit;
+    opacity:.6;
+    cursor:pointer;
+    font-size:1em;
+    line-height:1;
+    padding:.15em .3em;
+    border-radius:2px;
+  }
+  .gear-chip button:hover{ opacity:1; background:var(--rust-soft); color:var(--rust); }
+  .gear-chip button:focus-visible{ outline:2px solid var(--brass); }
+
+  .add-field{ display:flex; align-items:center; gap:.5rem; }
+  .add-field label{
+    font-family:var(--font-mono);
+    font-size:.78rem;
+    color:var(--ink-soft);
+  }
+  .add-field input{
+    font-family:var(--font-mono);
+    font-size:.95rem;
+    width:4.5em;
+    padding:.4em .55em;
+    border:1px solid var(--line);
+    background:var(--bg);
+    color:var(--ink);
+    border-radius:2px;
+  }
+  .add-field input:focus-visible{ outline:2px solid var(--brass); outline-offset:1px; }
+
+  .presets{ display:flex; gap:.5rem; flex-wrap:wrap; margin-left:auto; }
+  .btn{
+    font-family:var(--font-display);
+    font-weight:600;
+    font-size:.8rem;
+    letter-spacing:.02em;
+    border:1px solid var(--line);
+    background:var(--bg);
+    color:var(--ink);
+    padding:.45em .85em;
+    border-radius:2px;
+    cursor:pointer;
+    transition:background .15s ease, border-color .15s ease;
+  }
+  .btn:hover{ border-color:var(--ink-soft); }
+  .btn:focus-visible{ outline:2px solid var(--brass); outline-offset:2px; }
+  .btn-ghost{ background:transparent; }
+  .rail-error{ font-size:.8rem; color:var(--rust); width:100%; }
+
+  /* ---------- diagram ---------- */
+  .panel{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:3px;
+    box-shadow:0 1px 2px var(--shadow);
+    padding:1.2rem 1.2rem 1.4rem;
+    margin-bottom:1.6rem;
+    overflow-x:auto;
+  }
+  .diagram-scroll{ min-width:560px; }
+  .diagram-scroll svg{ display:block; width:100%; height:auto; }
+  .axis-label{ font-family:var(--font-mono); font-size:11px; fill:var(--ink-soft); }
+  .axis-label.rust{ fill:var(--rust); font-weight:600; }
+  .legend{ display:flex; gap:1.4rem; flex-wrap:wrap; margin-bottom:.8rem; font-family:var(--font-mono); font-size:.78rem; }
+  .legend span{ display:inline-flex; align-items:center; gap:.4em; color:var(--ink-soft); }
+  .legend i{ width:14px; height:2.5px; display:inline-block; border-radius:2px; }
+
+  /* ---------- results ---------- */
+  .results{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:1rem;
+    margin-bottom:1.6rem;
+  }
+  .stat-card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:3px;
+    box-shadow:0 1px 2px var(--shadow);
+    padding:.9rem 1rem;
+    text-align:center;
+  }
+  .stat-label{
+    font-family:var(--font-mono);
+    font-size:.68rem;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin:0 0 .35rem;
+  }
+  .stat-value{ font-size:1.5rem; font-weight:700; font-family:var(--font-display); color:var(--ink); }
+
+  .synthesis{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:3px;
+    box-shadow:0 1px 2px var(--shadow);
+    padding:1.1rem 1.3rem;
+    font-size:.92rem;
+    color:var(--ink-soft);
+  }
+  .synthesis p{ margin:0 0 .8rem; }
+  .synthesis p:last-child{ margin-bottom:0; }
+  .synthesis .mono{ color:var(--ink); }
+  .synthesis strong{ color:var(--rust); font-weight:600; }
+  .tier-list{
+    display:flex;
+    flex-direction:column;
+    gap:.4rem;
+    background:var(--bg);
+    border:1px solid var(--line);
+    border-radius:2px;
+    padding:.8rem 1rem;
+    margin:0 0 .8rem;
+  }
+  .tier-row{ display:flex; gap:.8rem; align-items:baseline; flex-wrap:wrap; }
+  .tier-label{
+    font-family:var(--font-mono);
+    font-size:.68rem;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--brass);
+    min-width:4.5em;
+    flex-shrink:0;
+  }
+  .tier-values{ font-size:.85rem; color:var(--ink); }
+
+  @keyframes rise{ from{ opacity:0; transform:translateY(6px);} to{ opacity:1; transform:translateY(0);} }
+
+  .credit{
+    margin-top:3rem;
+    padding-top:1.2rem;
+    border-top:1px solid var(--line);
+    font-family:var(--font-mono);
+    font-size:.76rem;
+    color:var(--ink-soft);
+    text-align:center;
+  }
+  .credit strong{ color:var(--ink); font-weight:600; }
+
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{
+      animation-duration:.001ms !important;
+      animation-iteration-count:1 !important;
+      transition-duration:.001ms !important;
+    }
+  }
+
+  @media (max-width:640px){
+    .results{ grid-template-columns:1fr; }
+    .presets{ margin-left:0; width:100%; }
+  }
+</style>
+
+<div class="page">
+
+  <div class="topbar">
+    <p class="eyebrow">Two or more gears, one line</p>
+    <div class="theme-toggle" role="group" aria-label="Theme">
+      <button type="button" class="theme-btn" data-theme-choice="system">Auto</button>
+      <button type="button" class="theme-btn" data-theme-choice="light">Light</button>
+      <button type="button" class="theme-btn" data-theme-choice="dark">Dark</button>
+    </div>
+  </div>
+
+  <header class="intro">
+    <h1>Gear Fusion</h1>
+    <p class="companion-note">companion to Sawtooth Sieve, Divisor Ramps, Sieve Combs &amp; Interval Combs — any number of combs, overlaid. See also Gear Fusion Teeth, the earlier diagonal-tooth view, kept side by side with this one.</p>
+    <p class="lede">
+      Every tooth has slope 1, always — so the diagonal between two resets carries no information the reset positions didn't already give you.
+      A gear reduces losslessly to a comb of vertical ticks at its multiples. Two gears align exactly where their ticks land on the same spot;
+      <span class="swatch fused mono">all of them fuse</span> exactly where <em>every</em> tick stacks — multiples of <span class="mono">LCM(T1,…,Tn)</span>.
+      Dropping the diagonal doesn't just simplify the picture — it exposes something the zigzag hid: <em>partial</em> alignments, where only some
+      of the gears share a tick. These aren't scattered by chance either — every one sits exactly on the LCM of whichever smaller subset of gears
+      lines up there: a pair, a triple, and so on, up to <span class="mono">LCM(T1,…,Tn)</span> itself for the full set.
+    </p>
+  </header>
+
+  <section class="rail" aria-label="Gear controls">
+    <div class="gear-chips" id="gearChips"></div>
+    <div class="add-field">
+      <label for="addInput">add gear T</label>
+      <input id="addInput" type="number" min="2" max="60" placeholder="e.g. 11" />
+      <button class="btn btn-ghost" id="addBtn" type="button">Add</button>
+    </div>
+    <div class="presets">
+      <button class="btn" data-preset="5,7">5 &amp; 7</button>
+      <button class="btn" data-preset="3,9">3 &amp; 9</button>
+      <button class="btn" data-preset="3,4,5">3, 4 &amp; 5</button>
+      <button class="btn" data-preset="2,3,5,7">2, 3, 5 &amp; 7</button>
+    </div>
+    <div class="rail-error" id="railError"></div>
+  </section>
+
+  <section class="results" id="statCards" aria-label="Gear statistics"></section>
+
+  <div class="panel">
+    <div class="legend" id="legend"></div>
+    <div class="diagram-scroll" id="diagramHost"></div>
+  </div>
+
+  <div class="synthesis" id="synthesis"></div>
+
+  <footer class="credit">Author: <strong>Shaimaa Said Soltan</strong> · Built with Claude</footer>
+
+</div>
+
+<script>
+(function(){
+  var PLOT_W = 900;
+  var TICK_H = 22, ROW_GAP = 16;
+  var ROW_SPACING = TICK_H + ROW_GAP;
+  var TOP_PAD = 26, BOTTOM_PAD = 30, LABEL_W = 40;
+  var MAX_GEARS = 4;
+  var COLORS = ['brass', 'verdigris', 'steel', 'amethyst'];
+
+  var gears = [5, 7];
+
+  function fmt(x){
+    var v = Math.round(x * 100) / 100;
+    if (Object.is(v, -0)) v = 0;
+    return v.toFixed(2);
+  }
+  function gcd2(a, b){ while (b){ var t = b; b = a % b; a = t; } return a; }
+  function lcm2(a, b){ return a / gcd2(a, b) * b; }
+  function gcdAll(arr){ return arr.reduce(gcd2); }
+  function lcmAll(arr){ return arr.reduce(lcm2); }
+
+  function combinations(arr, k){
+    var res = [];
+    (function helper(start, combo){
+      if (combo.length === k){ res.push(combo.slice()); return; }
+      for (var i = start; i < arr.length; i++){
+        combo.push(arr[i]);
+        helper(i + 1, combo);
+        combo.pop();
+      }
+    })(0, []);
+    return res;
+  }
+
+  function render(){
+    var railError = document.getElementById('railError');
+    railError.textContent = '';
+
+    document.getElementById('gearChips').innerHTML = gears.map(function(T, i){
+      var c = COLORS[i % COLORS.length];
+      return '<span class="gear-chip" style="border-color:var(--' + c + ')">' +
+        '<span class="dot" style="background:var(--' + c + ')"></span>T=' + T +
+        '<button type="button" data-remove-index="' + i + '" aria-label="Remove gear T=' + T + '">×</button>' +
+        '</span>';
+    }).join('');
+
+    if (gears.length < 2){ railError.textContent = 'Add at least two gears.'; document.getElementById('diagramHost').innerHTML = ''; document.getElementById('statCards').innerHTML=''; document.getElementById('synthesis').innerHTML=''; return; }
+
+    var G = gcdAll(gears), L = lcmAll(gears);
+    var rangeEnd = Math.min(2 * L, 4000);
+    var xScale = PLOT_W / rangeEnd;
+    var n = gears.length;
+
+    // every tick position -> which gear-indices land there
+    var countMap = {};
+    gears.forEach(function(T, i){
+      for (var k = 0; k * T <= rangeEnd; k++){
+        var x = k * T;
+        (countMap[x] = countMap[x] || []).push(i);
+      }
+    });
+
+    var rowsTop = TOP_PAD, rowsBottom = TOP_PAD + (n - 1) * ROW_SPACING + TICK_H;
+
+    // guide lines first (behind the ticks), weakest to strongest so full-fusion draws on top
+    var partialGuides = '', fullGuides = '', fullMarks = '';
+    Object.keys(countMap).sort(function(a,b){ return a - b; }).forEach(function(xs){
+      var x = +xs, idxs = countMap[xs];
+      if (idxs.length < 2) return;
+      var sx = x * xScale;
+      var full = idxs.length === n;
+      if (full){
+        fullGuides += '<line x1="' + fmt(sx) + '" y1="' + (rowsTop - 8) + '" x2="' + fmt(sx) + '" y2="' + (rowsBottom + 8) +
+          '" stroke="var(--rust)" stroke-width="2.2"/>';
+        fullMarks += '<text x="' + fmt(sx) + '" y="' + (rowsTop - 12) + '" text-anchor="middle" class="axis-label rust">' + x + '</text>';
+      } else {
+        partialGuides += '<line x1="' + fmt(sx) + '" y1="' + rowsTop + '" x2="' + fmt(sx) + '" y2="' + rowsBottom +
+          '" stroke="var(--rust)" stroke-width="1" opacity="0.32"/>';
+      }
+    });
+
+    var rows = '';
+    gears.forEach(function(T, i){
+      var c = COLORS[i % COLORS.length];
+      var y = TOP_PAD + i * ROW_SPACING;
+      rows += '<text x="0" y="' + (y + TICK_H / 2 + 4) + '" class="axis-label">T=' + T + '</text>';
+      rows += '<line x1="' + LABEL_W + '" y1="' + (y + TICK_H) + '" x2="' + (LABEL_W + PLOT_W) + '" y2="' + (y + TICK_H) + '" stroke="var(--line)" stroke-width="1"/>';
+      for (var k = 0; k * T <= rangeEnd; k++){
+        var sx = LABEL_W + (k * T) * xScale;
+        rows += '<line x1="' + fmt(sx) + '" y1="' + y + '" x2="' + fmt(sx) + '" y2="' + (y + TICK_H) + '" stroke="var(--' + c + ')" stroke-width="2"/>';
+      }
+    });
+
+    var totalW = LABEL_W + PLOT_W + 20;
+    var totalH = rowsBottom + BOTTOM_PAD;
+    var svg = '<svg viewBox="-10 -26 ' + totalW + ' ' + (totalH + 26) + '" role="img" aria-hidden="true">';
+    svg += '<g transform="translate(' + LABEL_W + ',0)">' + partialGuides + fullGuides + fullMarks + '</g>';
+    svg += rows;
+    svg += '<text x="' + LABEL_W + '" y="' + (totalH + 12) + '" class="axis-label">0</text>';
+    svg += '<text x="' + (LABEL_W + PLOT_W) + '" y="' + (totalH + 12) + '" text-anchor="end" class="axis-label">' + rangeEnd + '</text>';
+    svg += '</svg>';
+
+    document.getElementById('diagramHost').innerHTML = svg;
+
+    document.getElementById('legend').innerHTML = gears.map(function(T, i){
+      var c = COLORS[i % COLORS.length];
+      return '<span><i style="background:var(--' + c + ')"></i>T=' + T + '</span>';
+    }).join('') +
+      '<span><i style="background:var(--rust)"></i>all gears aligned</span>' +
+      '<span><i style="background:var(--rust);opacity:.35"></i>partial alignment</span>';
+
+    var partialCount = 0, fullCount = 0;
+    Object.keys(countMap).forEach(function(xs){
+      var idxs = countMap[xs];
+      if (idxs.length >= 2){ if (idxs.length === n) fullCount++; else partialCount++; }
+    });
+
+    var gearList = gears.join(', ');
+    document.getElementById('statCards').innerHTML =
+      '<div class="stat-card"><p class="stat-label">GCD(all)</p><p class="stat-value mono">' + G + '</p></div>' +
+      '<div class="stat-card"><p class="stat-label">LCM(all)</p><p class="stat-value mono">' + L + '</p></div>' +
+      '<div class="stat-card"><p class="stat-label">partial alignments</p><p class="stat-value mono">' + partialCount + '</p></div>';
+
+    var tierRows = '';
+    for (var k = 2; k <= n; k++){
+      var combos = combinations(gears, k);
+      var label = (k === n) ? ('all ' + n) : (k === 2 ? 'pairs' : (k === 3 ? 'triples' : k + '-way'));
+      var items = combos.map(function(c){ return 'LCM(' + c.join(',') + ')=' + lcmAll(c); }).join(', ');
+      tierRows += '<div class="tier-row"><span class="tier-label">' + label + '</span><span class="tier-values mono">' + items + '</span></div>';
+    }
+
+    var firstPair = combinations(gears, 2)[0];
+    var firstPairL = lcmAll(firstPair);
+    var exampleK = Math.max(2, Math.floor(gears.reduce(function(a,b){return a+b;},0) / firstPair.length) + 1);
+    while (gears.some(function(T){ return firstPair.indexOf(T) === -1 && (exampleK * firstPairL) % T === 0; })){ exampleK++; }
+
+    var introLine = (n === 2)
+      ? ('With only two gears there is no rung below "all of them" — <span class="mono">T1</span> and <span class="mono">T2</span> are either both ' +
+         'aligned, at every multiple of their LCM, or neither is. Add a third gear and an intermediate rung opens up.')
+      : ('Partial alignments are not coincidence — every one sits exactly on the LCM of some smaller <em>subset</em> of the gears. Here is the full ' +
+         'ladder, from pairs up to all ' + n + ' at once:');
+
+    var kNote = (n === 2) ? '' :
+      '<p>Every value in that ladder is just the smallest example — every multiple of it counts too. <span class="mono">K·LCM(' + firstPair.join(',') + ')</span> ' +
+      'realigns ' + firstPair.join(' and ') + ' for any whole <span class="mono">K</span>, not only <span class="mono">K=1</span>: take ' +
+      '<span class="mono">K=' + exampleK + '</span> and <span class="mono">' + exampleK + '×' + firstPairL + '=' + (exampleK * firstPairL) + '</span> lines them up ' +
+      'again just as surely as <span class="mono">' + firstPairL + '</span> itself does — right up until a <span class="mono">K</span> comes along where some other ' +
+      'gear also happens to divide the product. That is not an exception to the rule; it is the rule catching a bigger subset at that particular <span class="mono">K</span>, ' +
+      '<strong>promoting</strong> the tick to the next rung up.</p>';
+
+    document.getElementById('synthesis').innerHTML =
+      '<p>' + introLine + '</p>' +
+      kNote +
+      '<div class="tier-list">' + tierRows + '</div>' +
+      '<p>Promotion is the whole mechanism, at every scale, all the way to the top: a pair\'s multiple gets promoted to a triple the instant a third gear ' +
+      'also divides it, a triple gets promoted further the instant the next gear joins in, and so on. The <span class="mono">' + partialCount + '</span> partial ' +
+      'ticks in this window are exactly the multiples that never got promoted all the way; full alignment — every ' + n + ' gears at once, every ' +
+      '<span class="mono">' + L + '</span> units — is what\'s left once every rung has been climbed. None of this needed the diagonal: since slope is always ' +
+      'exactly 1, a gear\'s tick positions determine its entire curve, so the ticks alone already carried every bit of this structure.</p>';
+  }
+
+  var addInput = document.getElementById('addInput');
+  var addBtn = document.getElementById('addBtn');
+  var railError = document.getElementById('railError');
+
+  function addGear(T){
+    if (isNaN(T) || T < 2 || T > 60){ railError.textContent = 'Gear width must be a whole number, 2–60.'; return; }
+    if (gears.indexOf(T) !== -1){ railError.textContent = 'That gear is already on the board.'; return; }
+    if (gears.length >= MAX_GEARS){ railError.textContent = 'Up to ' + MAX_GEARS + ' gears at a time keeps the overlay readable.'; return; }
+    gears.push(T);
+    render();
+  }
+
+  addBtn.addEventListener('click', function(){
+    var T = parseInt(addInput.value, 10);
+    addGear(T);
+    addInput.value = '';
+  });
+  addInput.addEventListener('keydown', function(e){
+    if (e.key === 'Enter'){ addBtn.click(); }
+  });
+
+  document.getElementById('gearChips').addEventListener('click', function(e){
+    var btn = e.target.closest('[data-remove-index]');
+    if (!btn) return;
+    var idx = parseInt(btn.getAttribute('data-remove-index'), 10);
+    gears.splice(idx, 1);
+    render();
+  });
+
+  document.querySelectorAll('[data-preset]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      gears = btn.getAttribute('data-preset').split(',').map(function(s){ return parseInt(s, 10); });
+      render();
+    });
+  });
+
+  render();
+
+  // ---------- theme toggle ----------
+  var THEME_KEY = 'gear-fusion-theme';
+  var themeBtns = document.querySelectorAll('.theme-btn');
+
+  function applyTheme(choice){
+    if (choice === 'light' || choice === 'dark'){
+      document.documentElement.setAttribute('data-theme', choice);
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+      choice = 'system';
+    }
+    themeBtns.forEach(function(b){
+      b.classList.toggle('active', b.getAttribute('data-theme-choice') === choice);
+    });
+    try { localStorage.setItem(THEME_KEY, choice); } catch(e){}
+  }
+
+  var savedTheme = 'system';
+  try { savedTheme = localStorage.getItem(THEME_KEY) || 'system'; } catch(e){}
+  applyTheme(savedTheme);
+
+  themeBtns.forEach(function(b){
+    b.addEventListener('click', function(){ applyTheme(b.getAttribute('data-theme-choice')); });
+  });
+})();
+</script>

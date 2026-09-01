@@ -1,0 +1,461 @@
+<meta charset="UTF-8">
+<title>Sieve Combs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+
+<style>
+  :root{
+    --bg:#EDEFEA;
+    --surface:#F8F8F3;
+    --ink:#26313A;
+    --ink-soft:#5B6670;
+    --line:#CBCEC2;
+    --brass:#B8863B;
+    --brass-soft:rgba(184,134,59,.14);
+    --rust:#B4502E;
+    --rust-soft:rgba(180,80,46,.13);
+    --verdigris:#4C7A6E;
+    --verdigris-soft:rgba(76,122,110,.14);
+    --on-accent:#221703;
+    --shadow:rgba(38,49,58,.10);
+
+    --font-display:'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif;
+    --font-body:'IBM Plex Sans', system-ui, sans-serif;
+    --font-mono:'IBM Plex Mono', 'Courier New', monospace;
+  }
+
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#15191B; --surface:#1F2528; --ink:#E9E9DE; --ink-soft:#98A1A5; --line:#394045;
+      --brass:#DBA658; --brass-soft:rgba(219,166,88,.16);
+      --rust:#E38158; --rust-soft:rgba(227,129,88,.16);
+      --verdigris:#74B7A2; --verdigris-soft:rgba(116,183,162,.16);
+      --on-accent:#1A1000;
+      --shadow:rgba(0,0,0,.4);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#15191B; --surface:#1F2528; --ink:#E9E9DE; --ink-soft:#98A1A5; --line:#394045;
+    --brass:#DBA658; --brass-soft:rgba(219,166,88,.16);
+    --rust:#E38158; --rust-soft:rgba(227,129,88,.16);
+    --verdigris:#74B7A2; --verdigris-soft:rgba(116,183,162,.16);
+    --on-accent:#1A1000;
+    --shadow:rgba(0,0,0,.4);
+  }
+
+  *{ box-sizing:border-box; }
+  html{ background:var(--bg); }
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--font-body);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{ font-family:var(--font-mono); font-variant-numeric:tabular-nums; }
+
+  .page{
+    max-width:1080px;
+    margin:0 auto;
+    padding:3.2rem 1.5rem 5rem;
+  }
+
+  /* ---------- topbar ---------- */
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem;
+    margin-bottom:1.6rem;
+  }
+  .theme-toggle{
+    display:flex;
+    border:1px solid var(--line);
+    border-radius:2px;
+    overflow:hidden;
+    flex-shrink:0;
+  }
+  .theme-btn{
+    font-family:var(--font-mono);
+    font-size:.68rem;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    padding:.4em .75em;
+    border:none;
+    border-right:1px solid var(--line);
+    background:var(--surface);
+    color:var(--ink-soft);
+    cursor:pointer;
+    transition:background .15s ease, color .15s ease;
+  }
+  .theme-btn:last-child{ border-right:none; }
+  .theme-btn:hover{ color:var(--ink); }
+  .theme-btn:focus-visible{ outline:2px solid var(--brass); outline-offset:-2px; }
+  .theme-btn.active{ background:var(--brass); color:var(--on-accent); }
+
+  /* ---------- intro ---------- */
+  .intro{
+    max-width:720px;
+    margin:0 0 2.6rem;
+    animation:rise .5s ease both;
+  }
+  .eyebrow{
+    font-family:var(--font-mono);
+    font-size:.72rem;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--brass);
+    margin:0 0 .8rem;
+  }
+  .companion-note{
+    font-family:var(--font-mono);
+    font-size:.72rem;
+    letter-spacing:.02em;
+    color:var(--ink-soft);
+    margin:-.4rem 0 1.2rem;
+  }
+  h1{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:clamp(2.1rem, 4.6vw, 3rem);
+    letter-spacing:-.01em;
+    text-wrap:balance;
+    margin:0 0 1rem;
+    color:var(--ink);
+  }
+  .lede{
+    font-size:1.05rem;
+    color:var(--ink-soft);
+    max-width:64ch;
+    margin:0;
+  }
+  .lede em{ font-style:normal; color:var(--ink); }
+  .lede .mono{ color:var(--ink); font-size:.95em; }
+
+  /* ---------- control rail ---------- */
+  .rail{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:1rem 2rem;
+    padding:1.1rem 1.4rem;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:3px;
+    box-shadow:0 1px 2px var(--shadow);
+    margin-bottom:1.6rem;
+  }
+  .rail-group{ display:flex; align-items:center; gap:.7rem; flex:1 1 auto; min-width:260px; }
+  .rail-label{
+    font-size:.72rem;
+    letter-spacing:.09em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    white-space:nowrap;
+  }
+  .n-readout{
+    font-size:1.1rem;
+    font-weight:600;
+    color:var(--ink);
+    min-width:4.2ch;
+  }
+  input[type="range"]{
+    flex:1 1 auto;
+    appearance:none;
+    -webkit-appearance:none;
+    height:3px;
+    background:var(--line);
+    border-radius:2px;
+    outline:none;
+  }
+  input[type="range"]::-webkit-slider-thumb{
+    appearance:none;
+    -webkit-appearance:none;
+    width:16px; height:16px;
+    border-radius:50%;
+    background:var(--brass);
+    border:2px solid var(--surface);
+    box-shadow:0 0 0 1px var(--brass);
+    cursor:pointer;
+  }
+  input[type="range"]::-moz-range-thumb{
+    width:14px; height:14px;
+    border-radius:50%;
+    background:var(--brass);
+    border:2px solid var(--surface);
+    box-shadow:0 0 0 1px var(--brass);
+    cursor:pointer;
+  }
+  input[type="range"]:focus-visible{ outline:2px solid var(--brass); outline-offset:3px; }
+  .comb-note{
+    font-size:.8rem;
+    color:var(--ink-soft);
+  }
+  .comb-note .mono{ color:var(--brass); }
+
+  /* ---------- diagram panel ---------- */
+  .panel{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:3px;
+    box-shadow:0 1px 2px var(--shadow);
+    padding:1.2rem 1.2rem 1.4rem;
+    margin-bottom:1.6rem;
+    overflow-x:auto;
+  }
+  .diagram-scroll{ min-width:560px; }
+  .diagram-scroll svg{ display:block; width:100%; height:auto; }
+  .row-label{ font-family:var(--font-mono); font-size:11px; fill:var(--ink-soft); }
+  .row-label.summary{ fill:var(--ink); font-weight:600; }
+
+  /* ---------- results ---------- */
+  .results{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:3px;
+    box-shadow:0 1px 2px var(--shadow);
+    padding:1.1rem 1.3rem;
+  }
+  .results-head{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:1rem;
+    margin-bottom:.6rem;
+    flex-wrap:wrap;
+  }
+  .results-title{
+    font-family:var(--font-display);
+    font-weight:600;
+    font-size:1rem;
+    color:var(--verdigris);
+  }
+  .results-count{ font-size:.82rem; color:var(--ink-soft); }
+  .prime-list{
+    font-family:var(--font-mono);
+    font-size:.86rem;
+    line-height:1.9;
+    color:var(--ink);
+    word-break:break-word;
+  }
+  .prime-list span{
+    display:inline-block;
+    background:var(--verdigris-soft);
+    color:var(--verdigris);
+    border-radius:2px;
+    padding:.1em .45em;
+    margin:0 .2em .2em 0;
+  }
+
+  @keyframes rise{ from{ opacity:0; transform:translateY(6px);} to{ opacity:1; transform:translateY(0);} }
+
+  .credit{
+    margin-top:3rem;
+    padding-top:1.2rem;
+    border-top:1px solid var(--line);
+    font-family:var(--font-mono);
+    font-size:.76rem;
+    color:var(--ink-soft);
+    text-align:center;
+  }
+  .credit strong{ color:var(--ink); font-weight:600; }
+
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{
+      animation-duration:.001ms !important;
+      animation-iteration-count:1 !important;
+      transition-duration:.001ms !important;
+    }
+  }
+
+  @media (max-width:560px){
+    .rail{ flex-direction:column; align-items:stretch; }
+    .rail-group{ min-width:0; }
+  }
+</style>
+
+<div class="page">
+
+  <div class="topbar">
+    <p class="eyebrow">Fixed combs, growing window</p>
+    <div class="theme-toggle" role="group" aria-label="Theme">
+      <button type="button" class="theme-btn" data-theme-choice="system">Auto</button>
+      <button type="button" class="theme-btn" data-theme-choice="light">Light</button>
+      <button type="button" class="theme-btn" data-theme-choice="dark">Dark</button>
+    </div>
+  </div>
+
+  <header class="intro">
+    <h1>Sieve Combs</h1>
+    <p class="companion-note">companion to Sawtooth Sieve &amp; Divisor Ramps — same zero-touch idea, flipped</p>
+    <p class="lede">
+      Fix the tooth width <em>T</em> and let the window <em>N</em> grow instead. Each comb below has one unchanging tooth size —
+      <span class="mono">T=2</span>, <span class="mono">T=3</span>, <span class="mono">T=5</span>… — stamped identically across the whole line, touching zero at
+      every multiple of <em>T</em>. Stack one comb per prime up to <span class="mono">√N</span>, and whatever position <em>no</em> comb ever touches is prime —
+      this is the Sieve of Eratosthenes, drawn as teeth.
+    </p>
+  </header>
+
+  <section class="rail" aria-label="Window control">
+    <div class="rail-group">
+      <span class="rail-label">Window&nbsp;N&nbsp;≤</span>
+      <input id="nSlider" type="range" min="20" max="500" step="1" value="100" />
+      <span class="n-readout mono" id="nReadout">100</span>
+    </div>
+    <span class="comb-note" id="combNote"></span>
+  </section>
+
+  <div class="panel">
+    <div class="diagram-scroll" id="diagramHost"></div>
+  </div>
+
+  <div class="results">
+    <div class="results-head">
+      <span class="results-title">Primes that survived every comb</span>
+      <span class="results-count mono" id="resultsCount"></span>
+    </div>
+    <div class="prime-list" id="primeList"></div>
+  </div>
+
+  <footer class="credit">Author: <strong>Shaimaa Said Soltan</strong> · Built with Claude</footer>
+
+</div>
+
+<script>
+(function(){
+  var PLOT_W = 900;
+  var ROW_H = 40, ROW_GAP = 10;
+  var SUMMARY_H = 22;
+  var LABEL_W = 46;
+
+  function fmt(x){
+    var v = Math.round(x * 100) / 100;
+    if (Object.is(v, -0)) v = 0;
+    return v.toFixed(2);
+  }
+
+  function isPrime(n){
+    if (n < 2) return false;
+    for (var i = 2; i * i <= n; i++){ if (n % i === 0) return false; }
+    return true;
+  }
+  function primesUpTo(limit){
+    var out = [];
+    for (var i = 2; i <= limit; i++){ if (isPrime(i)) out.push(i); }
+    return out;
+  }
+
+  function rowTeethPath(T, maxN, xScale, rowH){
+    var yScale = rowH / T;
+    var d = 'M0 ' + rowH;
+    var k = 0;
+    while (k * T < maxN){
+      var x0 = k * T, x1 = Math.min((k + 1) * T, maxN);
+      var h = x1 - x0;
+      d += ' L' + fmt(x0 * xScale) + ' ' + rowH + ' L' + fmt(x1 * xScale) + ' ' + fmt(rowH - h * yScale);
+      k++;
+    }
+    return d;
+  }
+
+  function buildDiagram(maxN){
+    var combLimit = Math.floor(Math.sqrt(maxN));
+    var combs = primesUpTo(combLimit);
+    if (!combs.length) combs = [2];
+
+    var plotW = PLOT_W - LABEL_W;
+    var xScale = plotW / maxN;
+
+    var totalH = combs.length * (ROW_H + ROW_GAP) + SUMMARY_H + ROW_GAP + 18;
+    var svg = '<svg viewBox="0 0 ' + PLOT_W + ' ' + totalH + '" role="img" aria-hidden="true">';
+
+    var y = 0;
+    combs.forEach(function(T){
+      svg += '<g transform="translate(' + LABEL_W + ',' + y + ')">';
+      svg += '<line x1="0" y1="' + ROW_H + '" x2="' + plotW + '" y2="' + ROW_H + '" stroke="var(--line)" stroke-width="1"/>';
+      svg += '<path d="' + rowTeethPath(T, maxN, xScale, ROW_H) + '" fill="none" stroke="var(--brass)" stroke-width="1.5" stroke-linejoin="round"/>';
+      var k = 1;
+      while (k * T <= maxN){
+        svg += '<circle cx="' + fmt(k * T * xScale) + '" cy="' + ROW_H + '" r="2.2" fill="var(--brass)"/>';
+        k++;
+      }
+      svg += '</g>';
+      svg += '<text x="0" y="' + (y + ROW_H / 2 + 4) + '" class="row-label">T=' + T + '</text>';
+      y += ROW_H + ROW_GAP;
+    });
+
+    var primes = [];
+    var barcode = '<g transform="translate(' + LABEL_W + ',' + y + ')">';
+    var w = Math.max(xScale, 1);
+    for (var N = 2; N <= maxN; N++){
+      var caught = false;
+      for (var i = 0; i < combs.length; i++){
+        var T = combs[i];
+        if (T < N && N % T === 0){ caught = true; break; }
+      }
+      var color = caught ? 'var(--rust)' : 'var(--verdigris)';
+      if (!caught) primes.push(N);
+      barcode += '<rect x="' + fmt((N - 1) * xScale) + '" y="0" width="' + fmt(w) + '" height="' + SUMMARY_H + '" fill="' + color + '"/>';
+    }
+    barcode += '</g>';
+    svg += barcode;
+    svg += '<text x="0" y="' + (y + SUMMARY_H / 2 + 4) + '" class="row-label summary">primes</text>';
+    y += SUMMARY_H + 4;
+
+    svg += '<line x1="' + LABEL_W + '" y1="' + y + '" x2="' + PLOT_W + '" y2="' + y + '" stroke="var(--line)" stroke-width="1"/>';
+    [0, Math.round(maxN/2), maxN].forEach(function(tick){
+      var tx = LABEL_W + tick * xScale;
+      svg += '<text x="' + fmt(tx) + '" y="' + (y + 14) + '" text-anchor="middle" class="row-label">' + tick + '</text>';
+    });
+
+    svg += '</svg>';
+    return { svg: svg, combs: combs, primes: primes };
+  }
+
+  var diagramHost = document.getElementById('diagramHost');
+  var combNote = document.getElementById('combNote');
+  var resultsCount = document.getElementById('resultsCount');
+  var primeList = document.getElementById('primeList');
+  var nSlider = document.getElementById('nSlider');
+  var nReadout = document.getElementById('nReadout');
+
+  function render(){
+    var maxN = parseInt(nSlider.value, 10);
+    nReadout.textContent = maxN;
+    var res = buildDiagram(maxN);
+    diagramHost.innerHTML = res.svg;
+    combNote.innerHTML = 'combs auto-selected — primes ≤ √' + maxN + ': <span class="mono">' + res.combs.join(', ') + '</span>';
+    resultsCount.textContent = res.primes.length + ' found';
+    primeList.innerHTML = res.primes.map(function(p){ return '<span>' + p + '</span>'; }).join(' ');
+  }
+
+  nSlider.addEventListener('input', render);
+  render();
+
+  // ---------- theme toggle ----------
+  var THEME_KEY = 'sieve-combs-theme';
+  var themeBtns = document.querySelectorAll('.theme-btn');
+
+  function applyTheme(choice){
+    if (choice === 'light' || choice === 'dark'){
+      document.documentElement.setAttribute('data-theme', choice);
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+      choice = 'system';
+    }
+    themeBtns.forEach(function(b){
+      b.classList.toggle('active', b.getAttribute('data-theme-choice') === choice);
+    });
+    try { localStorage.setItem(THEME_KEY, choice); } catch(e){}
+  }
+
+  var savedTheme = 'system';
+  try { savedTheme = localStorage.getItem(THEME_KEY) || 'system'; } catch(e){}
+  applyTheme(savedTheme);
+
+  themeBtns.forEach(function(b){
+    b.addEventListener('click', function(){ applyTheme(b.getAttribute('data-theme-choice')); });
+  });
+})();
+</script>
