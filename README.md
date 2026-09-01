@@ -2,22 +2,23 @@
 
 A small family of interactive tools that grew out of a single GeoGebra experiment: what happens if you draw `x mod T` as a literal sawtooth — a "tooth" of width `T`, slope 1, resetting to zero — and then start asking real number-theory questions by *looking* at it instead of computing it?
 
-It turns out almost everything from trial division to the Chinese Remainder Theorem falls out of one fact: **every tooth has slope exactly 1, always.** That single constraint is the throughline for all eight tools below.
+It turns out almost everything from trial division to the Chinese Remainder Theorem — and even the question of when `mod` itself can be undone — falls out of one fact: **every tooth has slope exactly 1, always.** That single constraint is the throughline for all nine tools below.
 
 ## The tools
 
 | Tool | Idea |
 |---|---|
-| [`sawtooth-sieve.html`](sawtooth-sieve.html) | Trial division as tooth-packing: does a tooth of width `T` tile cleanly into `[0, N]`? Scan `T` from 2 to `√N`. |
-| [`divisor-ramps.html`](divisor-ramps.html) | The same test, but `T` slides continuously instead of stepping — `N mod T` as one static curve. |
-| [`sieve-combs.html`](sieve-combs.html) | Flip which variable is fixed: one comb per small prime, window `N` grows — the Sieve of Eratosthenes, drawn. |
-| [`interval-combs.html`](interval-combs.html) | The window `[M, N]` no longer starts at 0. Does a comb boundary land inside it, and does `T` divide the gap `N−M`? Two different questions. |
-| [`gear-fusion.html`](gear-fusion.html) | Several gears overlaid at once. They fuse into one line exactly at multiples of `LCM(all T)` — the geometric heart of gear/cycle alignment. |
-| [`gear-fusion-teeth.html`](gear-fusion-teeth.html) | The original diagonal-tooth rendering of Gear Fusion, kept alongside the tick-only version for the more direct "parallel or identical" picture. |
-| [`wheel-count.html`](wheel-count.html) | Exact prime counting via wheel factorization — no scanning, just `full_periods × density + remainder`. |
-| [`crt-gears.html`](crt-gears.html) | The full Chinese Remainder Theorem: each gear targets its own remainder, not just zero. |
+| [`tools/sawtooth-sieve.html`](tools/sawtooth-sieve.html) | Trial division as tooth-packing: does a tooth of width `T` tile cleanly into `[0, N]`? Scan `T` from 2 to `√N`. |
+| [`tools/divisor-ramps.html`](tools/divisor-ramps.html) | The same test, but `T` slides continuously instead of stepping — `N mod T` as one static curve. |
+| [`tools/sieve-combs.html`](tools/sieve-combs.html) | Flip which variable is fixed: one comb per small prime, window `N` grows — the Sieve of Eratosthenes, drawn. |
+| [`tools/interval-combs.html`](tools/interval-combs.html) | The window `[M, N]` no longer starts at 0. Does a comb boundary land inside it, and does `T` divide the gap `N−M`? Two different questions. |
+| [`tools/gear-fusion.html`](tools/gear-fusion.html) | Several gears overlaid at once. They fuse into one line exactly at multiples of `LCM(all T)` — the geometric heart of gear/cycle alignment. |
+| [`tools/gear-fusion-teeth.html`](tools/gear-fusion-teeth.html) | The original diagonal-tooth rendering of Gear Fusion, kept alongside the tick-only version for the more direct "parallel or identical" picture. |
+| [`tools/wheel-count.html`](tools/wheel-count.html) | Exact prime counting via wheel factorization — no scanning, just `full_periods × density + remainder`. |
+| [`tools/crt-gears.html`](tools/crt-gears.html) | The full Chinese Remainder Theorem: each gear targets its own remainder, not just zero. |
+| [`tools/fold-ratio.html`](tools/fold-ratio.html) | Generalizes mod and the original construction into one dial `m = K/P`. Below `m=2` it's lossy, at exactly `m=2` it's a perfect bijection, above it stays injective but opens gaps. |
 
-Open any of them directly in a browser — they're fully self-contained, no build step, no server.
+All nine tools live in [`tools/`](tools/) and are fully self-contained — open any of them directly in a browser, no build step, no server.
 
 ## Why slope 1 is the whole story
 
@@ -55,6 +56,21 @@ Add x ≡ 2 (mod 7): First(8−2, 7) + 2 = 23     →  candidate = 23, period = 
 **Consistency, not just existence.** When two moduli share a common factor `g = gcd(Tᵢ, Tⱼ)`, a shared solution only exists if the two targets agree mod `g` — checked at every step before combining. `x ≡ 2 (mod 4)` and `x ≡ 2 (mod 6)` are consistent (`gcd(4,6)=2` divides `2−2=0`) and combine to `x ≡ 2 (mod 12)`. `x ≡ 1 (mod 4)` and `x ≡ 2 (mod 6)` are not (`gcd(4,6)=2` does not divide `1−2=−1`) — no `x` satisfies both, ever, and the tool says so explicitly rather than guessing.
 
 **First and Last, one level up.** Once the single solution `x₀` and its period `P = LCM(all T)` are known, the general solution set is `{x₀, x₀+P, x₀+2P, …}` — itself just another sawtooth with period `P`. Finding the first or last member of *that* set inside an arbitrary window `[M, N]` reuses `First(M, T)` and `Last(N, T)` again, now with `T = P` and everything shifted by `x₀`: `First(M−x₀, P) + x₀` and `Last(N−x₀, P) + x₀`. The same one formula, composed on itself, answers "where's the boundary" at every level of the whole project — from a single tooth, to a full gear system, to the unique point where an entire set of simultaneous congruences agrees.
+
+## The fold ratio: when is mod reversible?
+
+Every tool above treats `x mod T = x − T·⌊x/T⌋` as fixed — the multiplier on `⌊x/T⌋` is always `T` itself. The original GeoGebra construction this whole project started from used a *different* multiplier: `x − 2T·⌊x/T⌋`, a descending staircase instead of a bounded sawtooth. `fold-ratio.html` asks the obvious next question: what if that multiplier is a free parameter?
+
+Write the operation as `f(x; P, K) = x − K·⌊x/P⌋` and the ratio `m = K/P`. Plain mod is `m = 1`. The original construction is `m = 2`. Everything in between and beyond is one continuous dial:
+
+- **`m = 1` (mod):** maximally lossy. Every period folds onto the exact same range — `⌊x/P⌋` changes, but the output range doesn't move at all, so collisions are everywhere.
+- **`0 < m < 2`, `m ≠ 1`:** still lossy. Consecutive periods overlap, just not completely — some outputs are shared by two different inputs, some aren't.
+- **`m = 2` (the original construction):** the exact threshold. Consecutive periods sit exactly edge-to-edge with no overlap and no gap — a perfect bijection onto all of `ℤ`. This is the one point on the whole dial where `mod`-like folding loses nothing.
+- **`m ≤ 0` or `m > 2`:** injective again (no two inputs share an output) but, past `m = 2`, no longer surjective — real integers go unreached, opening gaps.
+
+The threshold falls out of comparing period width to output-shift per period: with `D = K − P`, each period contributes the output range `[n·D, n·D + P)`. Those ranges overlap when `|D| < P` and sit exactly adjacent when `|D| = P` — which is precisely `m = 0`, `m = 2`, or `m = 1` (the degenerate `D = 0` case, total collapse rather than adjacency).
+
+**The inverse, where it exists.** In the injective regime, `n = ⌈−y / D⌉` picks out the unique period a given output `y` could have come from, and `x = y + n·K` recovers the input. This round-trips exactly for `m = 2` (verified across a wide scan — zero mismatches) and for any `m ≥ 2` or `m ≤ 0`. Feed the same formula a `y` from the lossy zone — say `m = 1.2` — and it still returns *an* `x`, just not necessarily the right one: at `P = 10`, both `x = −37` and `x = −49` map to `y = 11`, so no formula, however constructed, could tell which one produced it. The tool shows this directly rather than just asserting it — pick any `x`, and the reverse panel either confirms an exact recovery or shows the mismatch and names the colliding pair.
 
 ---
 

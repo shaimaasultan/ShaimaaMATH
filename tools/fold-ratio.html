@@ -1,0 +1,564 @@
+<meta charset="UTF-8">
+<title>Fold Ratio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+
+<style>
+  :root{
+    --bg:#EDEFEA;
+    --surface:#F8F8F3;
+    --ink:#26313A;
+    --ink-soft:#5B6670;
+    --line:#CBCEC2;
+    --brass:#B8863B;
+    --brass-soft:rgba(184,134,59,.14);
+    --rust:#B4502E;
+    --rust-soft:rgba(180,80,46,.13);
+    --verdigris:#4C7A6E;
+    --verdigris-soft:rgba(76,122,110,.14);
+    --on-accent:#221703;
+    --shadow:rgba(38,49,58,.10);
+
+    --font-display:'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif;
+    --font-body:'IBM Plex Sans', system-ui, sans-serif;
+    --font-mono:'IBM Plex Mono', 'Courier New', monospace;
+  }
+
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#15191B; --surface:#1F2528; --ink:#E9E9DE; --ink-soft:#98A1A5; --line:#394045;
+      --brass:#DBA658; --brass-soft:rgba(219,166,88,.16);
+      --rust:#E38158; --rust-soft:rgba(227,129,88,.16);
+      --verdigris:#74B7A2; --verdigris-soft:rgba(116,183,162,.16);
+      --on-accent:#1A1000;
+      --shadow:rgba(0,0,0,.4);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#15191B; --surface:#1F2528; --ink:#E9E9DE; --ink-soft:#98A1A5; --line:#394045;
+    --brass:#DBA658; --brass-soft:rgba(219,166,88,.16);
+    --rust:#E38158; --rust-soft:rgba(227,129,88,.16);
+    --verdigris:#74B7A2; --verdigris-soft:rgba(116,183,162,.16);
+    --on-accent:#1A1000;
+    --shadow:rgba(0,0,0,.4);
+  }
+
+  *{ box-sizing:border-box; }
+  html{ background:var(--bg); }
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--font-body);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{ font-family:var(--font-mono); font-variant-numeric:tabular-nums; }
+
+  .page{
+    max-width:1080px;
+    margin:0 auto;
+    padding:3.2rem 1.5rem 5rem;
+  }
+
+  /* ---------- topbar ---------- */
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem;
+    margin-bottom:1.6rem;
+  }
+  .theme-toggle{
+    display:flex;
+    border:1px solid var(--line);
+    border-radius:2px;
+    overflow:hidden;
+    flex-shrink:0;
+  }
+  .theme-btn{
+    font-family:var(--font-mono);
+    font-size:.68rem;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    padding:.4em .75em;
+    border:none;
+    border-right:1px solid var(--line);
+    background:var(--surface);
+    color:var(--ink-soft);
+    cursor:pointer;
+    transition:background .15s ease, color .15s ease;
+  }
+  .theme-btn:last-child{ border-right:none; }
+  .theme-btn:hover{ color:var(--ink); }
+  .theme-btn:focus-visible{ outline:2px solid var(--brass); outline-offset:-2px; }
+  .theme-btn.active{ background:var(--brass); color:var(--on-accent); }
+
+  /* ---------- intro ---------- */
+  .intro{
+    max-width:740px;
+    margin:0 0 2.4rem;
+    animation:rise .5s ease both;
+  }
+  .eyebrow{
+    font-family:var(--font-mono);
+    font-size:.72rem;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--brass);
+    margin:0 0 .8rem;
+  }
+  .companion-note{
+    font-family:var(--font-mono);
+    font-size:.72rem;
+    letter-spacing:.02em;
+    color:var(--ink-soft);
+    margin:-.4rem 0 1.2rem;
+  }
+  h1{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:clamp(2.1rem, 4.6vw, 3rem);
+    letter-spacing:-.01em;
+    text-wrap:balance;
+    margin:0 0 1rem;
+    color:var(--ink);
+  }
+  .lede{
+    font-size:1.05rem;
+    color:var(--ink-soft);
+    max-width:68ch;
+    margin:0;
+  }
+  .lede em{ font-style:normal; color:var(--ink); }
+  .lede .mono{ color:var(--ink); font-size:.95em; }
+
+  /* ---------- control rail ---------- */
+  .rail{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:1rem 1.6rem;
+    padding:1.1rem 1.4rem;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:3px;
+    box-shadow:0 1px 2px var(--shadow);
+    margin:2rem 0 1.6rem;
+  }
+  .rail.tight{ margin-top:-0.8rem; }
+  .field{ display:flex; align-items:center; gap:.5rem; }
+  .field label{
+    font-family:var(--font-mono);
+    font-size:.78rem;
+    color:var(--ink-soft);
+  }
+  .field input[type="number"]{
+    font-family:var(--font-mono);
+    font-size:.95rem;
+    width:5em;
+    padding:.4em .55em;
+    border:1px solid var(--line);
+    background:var(--bg);
+    color:var(--ink);
+    border-radius:2px;
+  }
+  .field input:focus-visible{ outline:2px solid var(--brass); outline-offset:1px; }
+
+  .m-slider{ display:flex; align-items:center; gap:.7rem; flex:1 1 320px; }
+  .m-readout{ font-size:1.1rem; font-weight:600; color:var(--ink); min-width:5.5ch; }
+  input[type="range"]{
+    flex:1 1 auto;
+    appearance:none; -webkit-appearance:none;
+    height:3px;
+    background:var(--line);
+    border-radius:2px;
+    outline:none;
+  }
+  input[type="range"]::-webkit-slider-thumb{
+    appearance:none; -webkit-appearance:none;
+    width:16px; height:16px; border-radius:50%;
+    background:var(--brass); border:2px solid var(--surface);
+    box-shadow:0 0 0 1px var(--brass);
+    cursor:pointer;
+  }
+  input[type="range"]::-moz-range-thumb{
+    width:14px; height:14px; border-radius:50%;
+    background:var(--brass); border:2px solid var(--surface);
+    box-shadow:0 0 0 1px var(--brass);
+    cursor:pointer;
+  }
+  input[type="range"]:focus-visible{ outline:2px solid var(--brass); outline-offset:3px; }
+
+  .presets{ display:flex; gap:.5rem; flex-wrap:wrap; }
+  .btn{
+    font-family:var(--font-display);
+    font-weight:600;
+    font-size:.8rem;
+    letter-spacing:.02em;
+    border:1px solid var(--line);
+    background:var(--bg);
+    color:var(--ink);
+    padding:.45em .85em;
+    border-radius:2px;
+    cursor:pointer;
+    transition:background .15s ease, border-color .15s ease;
+  }
+  .btn:hover{ border-color:var(--ink-soft); }
+  .btn:focus-visible{ outline:2px solid var(--brass); outline-offset:2px; }
+  .btn-ghost{ background:transparent; }
+
+  /* ---------- stat cards ---------- */
+  .results{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:.9rem;
+    margin-bottom:1.6rem;
+  }
+  .stat-card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:3px;
+    box-shadow:0 1px 2px var(--shadow);
+    padding:.85rem .8rem;
+    text-align:center;
+  }
+  .stat-label{
+    font-family:var(--font-mono);
+    font-size:.64rem;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin:0 0 .3rem;
+  }
+  .stat-value{ font-size:1.25rem; font-weight:700; font-family:var(--font-display); color:var(--ink); }
+  .stat-value.rust{ color:var(--rust); }
+  .stat-value.verdigris{ color:var(--verdigris); }
+
+  /* ---------- panels ---------- */
+  .panel{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:3px;
+    box-shadow:0 1px 2px var(--shadow);
+    padding:1.2rem 1.3rem;
+    margin-bottom:1.6rem;
+  }
+  .panel h2{
+    font-family:var(--font-display);
+    font-size:1rem;
+    font-weight:600;
+    margin:0 0 .8rem;
+    color:var(--ink);
+  }
+  .panel p{ margin:0 0 .8rem; font-size:.9rem; color:var(--ink-soft); }
+  .panel p:last-child{ margin-bottom:0; }
+  .panel .mono{ color:var(--ink); }
+
+  .diagram-scroll{ overflow-x:auto; }
+  .diagram-scroll svg{ display:block; width:100%; height:auto; min-width:560px; }
+  .axis-label{ font-family:var(--font-mono); font-size:11px; fill:var(--ink-soft); }
+  .axis-label.rust{ fill:var(--rust); font-weight:600; }
+  .legend{ display:flex; gap:1.2rem; flex-wrap:wrap; margin-bottom:.8rem; font-family:var(--font-mono); font-size:.76rem; }
+  .legend span{ display:inline-flex; align-items:center; gap:.4em; color:var(--ink-soft); }
+  .legend i{ width:14px; height:2.5px; display:inline-block; border-radius:2px; }
+  .legend i.dot{ width:8px; height:8px; border-radius:50%; }
+
+  .reverse-grid{ display:flex; gap:1rem; flex-wrap:wrap; align-items:center; margin-bottom:1rem; }
+  .verdict{
+    padding:.9rem 1rem;
+    border-radius:2px;
+    font-size:.92rem;
+  }
+  .verdict.match{ background:var(--verdigris-soft); color:var(--verdigris); }
+  .verdict.mismatch{ background:var(--rust-soft); color:var(--rust); }
+  .verdict strong{ font-weight:700; }
+  .verdict .mono{ color:inherit; }
+
+  @keyframes rise{ from{ opacity:0; transform:translateY(6px);} to{ opacity:1; transform:translateY(0);} }
+
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{
+      animation-duration:.001ms !important;
+      animation-iteration-count:1 !important;
+      transition-duration:.001ms !important;
+    }
+  }
+
+  .credit{
+    margin-top:3rem;
+    padding-top:1.2rem;
+    border-top:1px solid var(--line);
+    font-family:var(--font-mono);
+    font-size:.76rem;
+    color:var(--ink-soft);
+    text-align:center;
+  }
+  .credit strong{ color:var(--ink); font-weight:600; }
+
+  @media (max-width:760px){
+    .results{ grid-template-columns:repeat(2,1fr); }
+  }
+</style>
+
+<div class="page">
+
+  <div class="topbar">
+    <p class="eyebrow">One dial: lossy or lossless</p>
+    <div class="theme-toggle" role="group" aria-label="Theme">
+      <button type="button" class="theme-btn" data-theme-choice="system">Auto</button>
+      <button type="button" class="theme-btn" data-theme-choice="light">Light</button>
+      <button type="button" class="theme-btn" data-theme-choice="dark">Dark</button>
+    </div>
+  </div>
+
+  <header class="intro">
+    <h1>Fold Ratio</h1>
+    <p class="companion-note">companion to the whole family — plain mod and the original x−2T·floor(x/T) construction, unified into one operation</p>
+    <p class="lede">
+      <span class="mono">f(x; P, K) = x − K·floor(x/P)</span> covers both: plain mod is <span class="mono">K=P</span>, the original descending
+      staircase is <span class="mono">K=2P</span>. Write the ratio as <span class="mono">m = K/P</span> and slide it — <em>m</em> is the whole
+      story. Below <span class="mono">m=2</span> the operation throws information away and can't be reversed; at exactly <span class="mono">m=2</span>
+      it becomes a perfect bijection with a working inverse; above it, injective again but with gaps. Mod sits at the most lossy point there is
+      (<span class="mono">m=1</span>); your construction sits at the exact threshold where loss becomes zero.
+    </p>
+  </header>
+
+  <section class="rail" aria-label="Controls">
+    <div class="field"><label for="pInput">P</label><input id="pInput" type="number" min="2" max="40" value="10" /></div>
+    <div class="m-slider">
+      <label for="mSlider" class="mono">m</label>
+      <input id="mSlider" type="range" min="-0.5" max="3" step="0.05" value="1" />
+      <span class="m-readout mono" id="mReadout">1.00</span>
+    </div>
+  </section>
+
+  <section class="rail tight" aria-label="Presets">
+    <div class="presets">
+      <button class="btn" data-preset="1">m=1 — mod (lossy)</button>
+      <button class="btn" data-preset="1.5">m=1.5 — overlap</button>
+      <button class="btn" data-preset="2">m=2 — yours (bijective)</button>
+      <button class="btn" data-preset="2.5">m=2.5 — gaps</button>
+    </div>
+  </section>
+
+  <section class="results" id="statCards" aria-label="Fold statistics"></section>
+
+  <div class="panel">
+    <div class="legend" id="legend"></div>
+    <div class="diagram-scroll" id="diagramHost"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Reverse: pick x, recover it from y</h2>
+    <div class="reverse-grid">
+      <div class="field"><label for="xInput">x</label><input id="xInput" type="number" value="17" /></div>
+      <span class="mono" id="yShow"></span>
+    </div>
+    <div class="verdict" id="reverseVerdict"></div>
+  </div>
+
+  <div class="panel" id="mathPanel"></div>
+
+  <footer class="credit">Author: <strong>Shaimaa Said Soltan</strong> · Built with Claude</footer>
+
+</div>
+
+<script>
+(function(){
+  var PLOT_W = 900, PLOT_H = 260, LABEL_PAD = 46;
+
+  function fmtNum(x){
+    var v = Math.round(x * 1000) / 1000;
+    if (Object.is(v, -0)) v = 0;
+    return v;
+  }
+  function fmt(x){
+    var v = Math.round(x * 100) / 100;
+    if (Object.is(v, -0)) v = 0;
+    return v.toFixed(2);
+  }
+
+  function f(x, P, m){ var K = m * P; return x - K * Math.floor(x / P); }
+
+  function inverse(y, P, m){
+    var K = m * P, D = K - P;
+    if (D === 0) return null;
+    var n = Math.ceil(-y / D);
+    return y + n * K;
+  }
+
+  function render(){
+    var P = parseInt(document.getElementById('pInput').value, 10);
+    var m = parseFloat(document.getElementById('mSlider').value);
+    document.getElementById('mReadout').textContent = m.toFixed(2);
+    if (isNaN(P) || P < 2) P = 10;
+    if (isNaN(m)) m = 1;
+    var K = m * P;
+
+    var injective = (m >= 2 || m <= 0);
+    var surjective = (m === 2);
+
+    document.getElementById('statCards').innerHTML =
+      '<div class="stat-card"><p class="stat-label">K = m·P</p><p class="stat-value mono">' + fmtNum(K) + '</p></div>' +
+      '<div class="stat-card"><p class="stat-label">Injective</p><p class="stat-value mono ' + (injective?'verdigris':'rust') + '">' + (injective?'Yes':'No') + '</p></div>' +
+      '<div class="stat-card"><p class="stat-label">Surjective (ℤ)</p><p class="stat-value mono ' + (surjective?'verdigris':'rust') + '">' + (surjective?'Yes':(injective?'No — gaps':'—')) + '</p></div>' +
+      '<div class="stat-card"><p class="stat-label">Reversible</p><p class="stat-value mono ' + (injective?'verdigris':'rust') + '">' + (injective?'Yes':'No') + '</p></div>';
+
+    // --- forward curve over a fixed number of periods ---
+    var nPeriods = 6;
+    var xMin = -nPeriods * P, xMax = nPeriods * P;
+
+    var pts = [];
+    for (var n = Math.floor(xMin / P); n * P < xMax; n++){
+      var x0 = Math.max(n * P, xMin), x1 = Math.min((n + 1) * P, xMax);
+      if (x1 <= x0) continue;
+      var base = n * P - K * n;
+      var y0 = base + (x0 - n * P), y1 = base + (x1 - n * P);
+      pts.push([x0, y0]);
+      pts.push([x1, y1]);
+    }
+
+    var yMin = Infinity, yMax = -Infinity;
+    pts.forEach(function(p){ if (p[1] < yMin) yMin = p[1]; if (p[1] > yMax) yMax = p[1]; });
+    if (yMin === yMax){ yMin -= 1; yMax += 1; }
+    var yPad = (yMax - yMin) * 0.08;
+    yMin -= yPad; yMax += yPad;
+
+    var xScale = PLOT_W / (xMax - xMin);
+    var yScale = PLOT_H / (yMax - yMin);
+    function X(x){ return (x - xMin) * xScale; }
+    function Y(y){ return PLOT_H - (y - yMin) * yScale; }
+
+    var d = pts.map(function(p, i){ return (i === 0 ? 'M' : 'L') + fmt(X(p[0])) + ' ' + fmt(Y(p[1])); }).join(' ');
+
+    // --- collision detection: sample integer x, find shared y ---
+    var yMap = {};
+    for (var xi = xMin; xi <= xMax; xi++){
+      var yi = Math.round(f(xi, P, m) * 1000) / 1000;
+      (yMap[yi] = yMap[yi] || []).push(xi);
+    }
+    var collisionMarks = '';
+    var collisionCount = 0;
+    Object.keys(yMap).forEach(function(yk){
+      var xs = yMap[yk];
+      if (xs.length < 2) return;
+      collisionCount++;
+      if (collisionCount > 40) return; // keep the SVG sane
+      var yv = parseFloat(yk);
+      xs.forEach(function(xv){
+        collisionMarks += '<circle cx="' + fmt(X(xv)) + '" cy="' + fmt(Y(yv)) + '" r="3" fill="var(--rust)"/>';
+      });
+    });
+
+    // --- gap detection (only meaningful when injective) ---
+    var gapMarks = '';
+    if (injective){
+      var achieved = Object.keys(yMap).map(function(k){ return Math.round(parseFloat(k)); }).sort(function(a,b){return a-b;});
+      for (var i = 1; i < achieved.length; i++){
+        var gapSize = achieved[i] - achieved[i-1];
+        if (gapSize > 1){
+          var gy0 = achieved[i-1], gy1 = achieved[i];
+          var gxAny = yMap[Object.keys(yMap).find(function(k){ return Math.round(parseFloat(k)) === gy1; })][0];
+          gapMarks += '<rect x="' + fmt(X(gxAny)-2) + '" y="' + fmt(Y(gy1)) + '" width="4" height="' + fmt(Y(gy0)-Y(gy1)) + '" fill="var(--rust)" opacity="0.18"/>';
+        }
+      }
+    }
+
+    var totalW = LABEL_PAD + PLOT_W + 16;
+    var totalH = PLOT_H + 40;
+    var svg = '<svg viewBox="-10 -14 ' + totalW + ' ' + (totalH+14) + '" role="img" aria-hidden="true">';
+    svg += '<g transform="translate(' + LABEL_PAD + ',0)">';
+    svg += '<line x1="0" y1="' + fmt(Y(0)) + '" x2="' + PLOT_W + '" y2="' + fmt(Y(0)) + '" stroke="var(--line)" stroke-width="1" stroke-dasharray="2 3"/>';
+    svg += '<line x1="' + fmt(X(0)) + '" y1="0" x2="' + fmt(X(0)) + '" y2="' + PLOT_H + '" stroke="var(--line)" stroke-width="1" stroke-dasharray="2 3"/>';
+    svg += gapMarks;
+    svg += '<path d="' + d + '" fill="none" stroke="var(--brass)" stroke-width="1.8" stroke-linejoin="round"/>';
+    svg += collisionMarks;
+    svg += '</g>';
+    svg += '<text x="' + LABEL_PAD + '" y="' + (totalH-4) + '" class="axis-label">' + xMin + '</text>';
+    svg += '<text x="' + (LABEL_PAD+PLOT_W) + '" y="' + (totalH-4) + '" text-anchor="end" class="axis-label">' + xMax + '</text>';
+    svg += '<text x="' + LABEL_PAD + '" y="10" class="axis-label">y=' + fmtNum(yMax) + '</text>';
+    svg += '<text x="' + LABEL_PAD + '" y="' + (PLOT_H-2) + '" class="axis-label">y=' + fmtNum(yMin) + '</text>';
+    svg += '</svg>';
+    document.getElementById('diagramHost').innerHTML = svg;
+
+    document.getElementById('legend').innerHTML =
+      '<span><i style="background:var(--brass)"></i>f(x)</span>' +
+      '<span><i class="dot" style="background:var(--rust)"></i>collision (same y, different x)</span>' +
+      (injective ? '<span><i style="background:var(--rust);opacity:.3"></i>gap (unreachable y)</span>' : '');
+
+    // --- reverse panel ---
+    var xVal = parseFloat(document.getElementById('xInput').value);
+    var yShow = document.getElementById('yShow');
+    var verdictBox = document.getElementById('reverseVerdict');
+    if (isNaN(xVal)){
+      yShow.textContent = '';
+      verdictBox.innerHTML = '';
+    } else {
+      var yVal = f(xVal, P, m);
+      yShow.innerHTML = 'f(' + xVal + ') = <strong>' + fmtNum(yVal) + '</strong>';
+      var xBack = inverse(yVal, P, m);
+      if (xBack === null){
+        verdictBox.className = 'verdict mismatch';
+        verdictBox.innerHTML = '<strong>No inverse exists</strong> — at <span class="mono">m=1</span>, D=K−P=0 and the formula divides by zero. ' +
+          'Every period collapses onto the same range, so there is nothing to invert back to.';
+      } else if (Math.abs(xBack - xVal) < 1e-6){
+        verdictBox.className = 'verdict match';
+        verdictBox.innerHTML = '<strong>Recovered exactly</strong> — n=⌈−y/D⌉, x = y + n·K → <span class="mono">' + fmtNum(xBack) + '</span>, matching the original <span class="mono">' + xVal + '</span>.';
+      } else {
+        verdictBox.className = 'verdict mismatch';
+        verdictBox.innerHTML = '<strong>Recovered the wrong x</strong> — the formula returns <span class="mono">' + fmtNum(xBack) + '</span>, not the original ' +
+          '<span class="mono">' + xVal + '</span>. That is what information loss looks like: some other x also maps to y=' + fmtNum(yVal) + ', so there is no way to tell which one you started from.';
+      }
+    }
+
+    document.getElementById('mathPanel').innerHTML =
+      '<h2>The general reverse</h2>' +
+      '<p>With <span class="mono">K=mP</span> and <span class="mono">D=K−P</span>, every period contributes the range ' +
+      '<span class="mono">[n·D, n·D+P)</span> to the output. When <span class="mono">D=0</span> (m=1) every period contributes the ' +
+      '<em>same</em> range — total collapse. When <span class="mono">|D|≥P</span> (m≤0 or m≥2) the ranges never overlap, so given y there is ' +
+      'at most one valid n:</p>' +
+      '<p class="mono">n = ⌈−y / D⌉ &nbsp;&nbsp; x = y + n·K</p>' +
+      '<p>At exactly <span class="mono">m=2</span>, <span class="mono">D=P</span> — the ranges are not just non-overlapping, they are ' +
+      '<em>exactly adjacent</em>, so every integer y is covered with nothing left over. That is the one point on the whole dial where the fold ' +
+      'is completely lossless.</p>';
+  }
+
+  document.getElementById('pInput').addEventListener('input', render);
+  document.getElementById('mSlider').addEventListener('input', render);
+  document.getElementById('xInput').addEventListener('input', render);
+  document.querySelectorAll('[data-preset]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.getElementById('mSlider').value = btn.getAttribute('data-preset');
+      render();
+    });
+  });
+
+  render();
+
+  // ---------- theme toggle ----------
+  var THEME_KEY = 'fold-ratio-theme';
+  var themeBtns = document.querySelectorAll('.theme-btn');
+
+  function applyTheme(choice){
+    if (choice === 'light' || choice === 'dark'){
+      document.documentElement.setAttribute('data-theme', choice);
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+      choice = 'system';
+    }
+    themeBtns.forEach(function(b){
+      b.classList.toggle('active', b.getAttribute('data-theme-choice') === choice);
+    });
+    try { localStorage.setItem(THEME_KEY, choice); } catch(e){}
+  }
+
+  var savedTheme = 'system';
+  try { savedTheme = localStorage.getItem(THEME_KEY) || 'system'; } catch(e){}
+  applyTheme(savedTheme);
+
+  themeBtns.forEach(function(b){
+    b.addEventListener('click', function(){ applyTheme(b.getAttribute('data-theme-choice')); });
+  });
+})();
+</script>
