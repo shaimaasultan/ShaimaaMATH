@@ -2,7 +2,7 @@
 
 A small family of interactive tools that grew out of a single GeoGebra experiment: what happens if you draw `x mod T` as a literal sawtooth — a "tooth" of width `T`, slope 1, resetting to zero — and then start asking real number-theory questions by *looking* at it instead of computing it?
 
-It turns out almost everything from trial division to the Chinese Remainder Theorem — and even the question of when `mod` itself can be undone — falls out of one fact: **every tooth has slope exactly 1, always.** That single constraint is the throughline for all ten tools below.
+It turns out almost everything from trial division to the Chinese Remainder Theorem — and even the question of when `mod` itself can be undone, or why a number's own digits hint at what divides it — falls out of one fact: **every tooth has slope exactly 1, always.** That single constraint is the throughline for all eleven tools below.
 
 ## The tools
 
@@ -18,8 +18,9 @@ It turns out almost everything from trial division to the Chinese Remainder Theo
 | [`tools/crt-gears.html`](tools/crt-gears.html) | The full Chinese Remainder Theorem: each gear targets its own remainder, not just zero. |
 | [`tools/fold-ratio.html`](tools/fold-ratio.html) | Generalizes mod and the original construction into one dial `m = K/P`. Below `m=2` it's lossy, at exactly `m=2` it's a perfect bijection, above it stays injective but opens gaps. |
 | [`tools/factor-peel.html`](tools/factor-peel.html) | Trial division run to completion: the moment a tooth-width tiles cleanly, peel it off and shrink the segment, re-testing the same `T` until only a prime remains. |
+| [`tools/digit-weights.html`](tools/digit-weights.html) | `N mod T` decomposed by place value — each digit carries a fixed weight `10ᵏ mod T`, and sweeping one digit through 0–9 shows exactly which values would make `N` divisible by `T`. |
 
-All ten tools live in [`tools/`](tools/) and are fully self-contained — open any of them directly in a browser, no build step, no server.
+All eleven tools live in [`tools/`](tools/) and are fully self-contained — open any of them directly in a browser, no build step, no server.
 
 [`python/`](python/) has command-line ports of Factor Peel — no browser required, and each one pushes the same peeling idea in a different direction:
 
@@ -91,6 +92,30 @@ Write the operation as `f(x; P, K) = x − K·⌊x/P⌋` and the ratio `m = K/P`
 The threshold falls out of comparing period width to output-shift per period: with `D = K − P`, each period contributes the output range `[n·D, n·D + P)`. Those ranges overlap when `|D| < P` and sit exactly adjacent when `|D| = P` — which is precisely `m = 0`, `m = 2`, or `m = 1` (the degenerate `D = 0` case, total collapse rather than adjacency).
 
 **The inverse, where it exists.** In the injective regime, `n = ⌈−y / D⌉` picks out the unique period a given output `y` could have come from, and `x = y + n·K` recovers the input. This round-trips exactly for `m = 2` (verified across a wide scan — zero mismatches) and for any `m ≥ 2` or `m ≤ 0`. Feed the same formula a `y` from the lossy zone — say `m = 1.2` — and it still returns *an* `x`, just not necessarily the right one: at `P = 10`, both `x = −37` and `x = −49` map to `y = 11`, so no formula, however constructed, could tell which one produced it. The tool shows this directly rather than just asserting it — pick any `x`, and the reverse panel either confirms an exact recovery or shows the mismatch and names the colliding pair.
+
+## Why a number's own digits hint at what divides it
+
+Every tool above computes `N mod T` from `N` as a whole. But `N` in decimal is itself already a sum — `N = Σ dᵢ · 10ⁱ` — and remainders distribute over sums: `N mod T = Σ dᵢ · (10ⁱ mod T)`, all reduced mod `T`. Each digit position carries its own fixed **weight**, `10ⁱ mod T`, completely independent of what digit actually sits there. `digit-weights.html` makes that weight sequence the whole show.
+
+The weights only ever do one of two things:
+
+- **`T` shares a factor with 10:** the weights hit zero and stay there. `10¹ ≡ 0 (mod 2)`, so every digit past the ones place contributes nothing — divisibility by 2 really is just "check the last digit." `10² ≡ 0 (mod 4)` and `(mod 25)`, so those need the last two digits; `10³ ≡ 0 (mod 8)` needs the last three. Every "just look at the last few digits" shortcut anyone's ever taught is this case.
+- **`T` is coprime to 10:** the weights cycle forever with period `ord_T(10)`, the multiplicative order of 10 mod `T`. When that period is 1, every digit gets weight 1 and `N mod T` is just the **digit sum** — which is exactly why that trick works for 3 and 9 (`10 ≡ 1` in both). When the period is 2, weights alternate `1, −1`, giving the **alternating digit sum** rule for 11 (`10 ≡ −1`). Every other coprime `T` (7, 13, 17, …) has its own longer, unnamed weight cycle — the mechanism is identical, it just never got a rule in a textbook.
+
+**One digit's contribution, isolated.** Pick any digit of `N`, hold every *other* digit fixed, and sweep that one digit through 0–9: `N mod T` moves in fixed steps of that digit's weight. For `N = 2736589`, `T = 19`: the third digit from the left is a `3`, sitting at the `10⁴` place, where the weight works out to `10⁴ mod 19 = 6`. Swap that one digit through every other value 0–9 and exactly one of them keeps the number divisible by 19 — the `3` that's already there:
+
+```
+digit → N            N mod 19
+  0   → 2706589        1
+  1   → 2716589         7
+  2   → 2726589        13
+  3   → 2736589         0   ← the digit N actually has
+  4   → 2746589         6
+  5   → 2756589        12
+  ...
+```
+
+That's the honest version of "this digit gives it a divisor": no single digit *creates* divisibility by itself — the other six digits already sum to a fixed residue mod 19, and the one digit at that position is the unique value (here) that cancels it out. Change the digit, change the cancellation, lose the factor. The tool's sweep panel runs this for any digit of any number against any `T`, so that claim is something to check rather than take on faith.
 
 ---
 

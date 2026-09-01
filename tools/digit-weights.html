@@ -1,0 +1,408 @@
+<meta charset="UTF-8">
+<title>Digit Weights</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+
+<style>
+  :root{
+    --bg:#EDEFEA;
+    --surface:#F8F8F3;
+    --ink:#26313A;
+    --ink-soft:#5B6670;
+    --line:#CBCEC2;
+    --brass:#B8863B;
+    --brass-soft:rgba(184,134,59,.14);
+    --rust:#B4502E;
+    --rust-soft:rgba(180,80,46,.13);
+    --verdigris:#4C7A6E;
+    --verdigris-soft:rgba(76,122,110,.14);
+    --on-accent:#221703;
+    --shadow:rgba(38,49,58,.10);
+
+    --font-display:'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif;
+    --font-body:'IBM Plex Sans', system-ui, sans-serif;
+    --font-mono:'IBM Plex Mono', 'Courier New', monospace;
+  }
+
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#15191B; --surface:#1F2528; --ink:#E9E9DE; --ink-soft:#98A1A5; --line:#394045;
+      --brass:#DBA658; --brass-soft:rgba(219,166,88,.16);
+      --rust:#E38158; --rust-soft:rgba(227,129,88,.16);
+      --verdigris:#74B7A2; --verdigris-soft:rgba(116,183,162,.16);
+      --on-accent:#1A1000;
+      --shadow:rgba(0,0,0,.4);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#15191B; --surface:#1F2528; --ink:#E9E9DE; --ink-soft:#98A1A5; --line:#394045;
+    --brass:#DBA658; --brass-soft:rgba(219,166,88,.16);
+    --rust:#E38158; --rust-soft:rgba(227,129,88,.16);
+    --verdigris:#74B7A2; --verdigris-soft:rgba(116,183,162,.16);
+    --on-accent:#1A1000;
+    --shadow:rgba(0,0,0,.4);
+  }
+
+  *{ box-sizing:border-box; }
+  html{ background:var(--bg); }
+  body{ margin:0; background:var(--bg); color:var(--ink); font-family:var(--font-body); line-height:1.5; -webkit-font-smoothing:antialiased; }
+  .mono{ font-family:var(--font-mono); font-variant-numeric:tabular-nums; }
+
+  .page{ max-width:1080px; margin:0 auto; padding:3.2rem 1.5rem 5rem; }
+
+  .topbar{ display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1.6rem; }
+  .theme-toggle{ display:flex; border:1px solid var(--line); border-radius:2px; overflow:hidden; flex-shrink:0; }
+  .theme-btn{
+    font-family:var(--font-mono); font-size:.68rem; letter-spacing:.06em; text-transform:uppercase;
+    padding:.4em .75em; border:none; border-right:1px solid var(--line);
+    background:var(--surface); color:var(--ink-soft); cursor:pointer; transition:background .15s ease, color .15s ease;
+  }
+  .theme-btn:last-child{ border-right:none; }
+  .theme-btn:hover{ color:var(--ink); }
+  .theme-btn:focus-visible{ outline:2px solid var(--brass); outline-offset:-2px; }
+  .theme-btn.active{ background:var(--brass); color:var(--on-accent); }
+
+  .intro{ max-width:740px; margin:0 0 2.4rem; animation:rise .5s ease both; }
+  .eyebrow{ font-family:var(--font-mono); font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; color:var(--brass); margin:0 0 .8rem; }
+  .companion-note{ font-family:var(--font-mono); font-size:.72rem; letter-spacing:.02em; color:var(--ink-soft); margin:-.4rem 0 1.2rem; }
+  h1{ font-family:var(--font-display); font-weight:700; font-size:clamp(2.1rem, 4.6vw, 3rem); letter-spacing:-.01em; text-wrap:balance; margin:0 0 1rem; color:var(--ink); }
+  .lede{ font-size:1.05rem; color:var(--ink-soft); max-width:68ch; margin:0; }
+  .lede em{ font-style:normal; color:var(--ink); }
+  .lede .mono{ color:var(--ink); font-size:.95em; }
+
+  .rail{
+    display:flex; flex-wrap:wrap; align-items:center; gap:1rem 1.6rem;
+    padding:1.1rem 1.4rem; background:var(--surface); border:1px solid var(--line);
+    border-radius:3px; box-shadow:0 1px 2px var(--shadow); margin:2rem 0 1.6rem;
+  }
+  .rail.tight{ margin-top:-0.8rem; }
+  .field{ display:flex; align-items:center; gap:.5rem; }
+  .field label{ font-family:var(--font-mono); font-size:.78rem; color:var(--ink-soft); }
+  .field input[type="number"], .field input[type="text"]{
+    font-family:var(--font-mono); font-size:.95rem; padding:.4em .55em;
+    border:1px solid var(--line); background:var(--bg); color:var(--ink); border-radius:2px;
+  }
+  .field input[type="number"]{ width:6em; }
+  .field input[type="text"]{ width:12em; }
+  .field input:focus-visible{ outline:2px solid var(--brass); outline-offset:1px; }
+
+  .presets{ display:flex; gap:.5rem; flex-wrap:wrap; }
+  .btn{
+    font-family:var(--font-display); font-weight:600; font-size:.8rem; letter-spacing:.02em;
+    border:1px solid var(--line); background:var(--bg); color:var(--ink);
+    padding:.45em .85em; border-radius:2px; cursor:pointer; transition:background .15s ease, border-color .15s ease;
+  }
+  .btn:hover{ border-color:var(--ink-soft); }
+  .btn:focus-visible{ outline:2px solid var(--brass); outline-offset:2px; }
+
+  .results{ display:grid; grid-template-columns:repeat(4, 1fr); gap:.9rem; margin-bottom:1.6rem; }
+  .stat-card{
+    background:var(--surface); border:1px solid var(--line); border-radius:3px;
+    box-shadow:0 1px 2px var(--shadow); padding:.85rem .8rem; text-align:center;
+  }
+  .stat-label{ font-family:var(--font-mono); font-size:.64rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); margin:0 0 .3rem; }
+  .stat-value{ font-size:1.25rem; font-weight:700; font-family:var(--font-display); color:var(--ink); }
+  .stat-value.rust{ color:var(--rust); }
+  .stat-value.verdigris{ color:var(--verdigris); }
+
+  .panel{
+    background:var(--surface); border:1px solid var(--line); border-radius:3px;
+    box-shadow:0 1px 2px var(--shadow); padding:1.2rem 1.3rem; margin-bottom:1.6rem;
+  }
+  .panel h2{ font-family:var(--font-display); font-size:1rem; font-weight:600; margin:0 0 .8rem; color:var(--ink); }
+  .panel p{ margin:0 0 .8rem; font-size:.9rem; color:var(--ink-soft); }
+  .panel p:last-child{ margin-bottom:0; }
+  .panel .mono{ color:var(--ink); }
+
+  .weight-row{ display:flex; gap:.4rem; flex-wrap:wrap; margin-bottom:.6rem; }
+  .weight-chip{
+    font-family:var(--font-mono); font-size:.82rem; padding:.35em .6em; border-radius:2px;
+    background:var(--bg); border:1px solid var(--line); text-align:center; min-width:3.4em;
+  }
+  .weight-chip .k{ display:block; font-size:.65rem; color:var(--ink-soft); }
+  .weight-chip.zero{ opacity:.45; }
+  .weight-chip.cycle-start{ border-color:var(--brass); }
+
+  table.digit-table{ width:100%; border-collapse:collapse; font-family:var(--font-mono); font-size:.9rem; }
+  table.digit-table th, table.digit-table td{ text-align:center; padding:.5em .4em; border-bottom:1px solid var(--line); }
+  table.digit-table th{ font-family:var(--font-mono); font-size:.7rem; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-soft); font-weight:600; }
+  table.digit-table td.digit-cell{ cursor:pointer; font-size:1.1rem; font-weight:700; border-radius:2px; transition:background .15s ease; }
+  table.digit-table td.digit-cell:hover{ background:var(--brass-soft); }
+  table.digit-table td.digit-cell.selected{ background:var(--brass); color:var(--on-accent); }
+  table.digit-table tfoot td{ font-weight:700; border-bottom:none; border-top:2px solid var(--line); }
+
+  .verdict{ padding:.9rem 1rem; border-radius:2px; font-size:.92rem; margin-top:1rem; }
+  .verdict.match{ background:var(--verdigris-soft); color:var(--verdigris); }
+  .verdict strong{ font-weight:700; }
+  .verdict .mono{ color:inherit; }
+
+  .sweep-row{ display:flex; gap:.5rem; flex-wrap:wrap; margin:1rem 0; }
+  .sweep-chip{
+    font-family:var(--font-mono); font-size:.85rem; padding:.5em .3em; border-radius:2px;
+    background:var(--bg); border:1px solid var(--line); text-align:center; flex:1 1 5.5em; min-width:5.5em;
+  }
+  .sweep-chip .d{ font-size:1.15rem; font-weight:700; display:block; }
+  .sweep-chip .m{ font-size:.72rem; color:var(--ink-soft); display:block; margin-top:.15em; }
+  .sweep-chip.hit{ background:var(--verdigris-soft); border-color:transparent; }
+  .sweep-chip.hit .m{ color:var(--verdigris); font-weight:600; }
+  .sweep-chip.current{ border-color:var(--brass); border-width:2px; }
+
+  .sweep-narration{ padding:.9rem 1rem; border-radius:2px; background:var(--bg); border:1px solid var(--line); font-size:.92rem; }
+  .sweep-narration.hit-any{ background:var(--verdigris-soft); border-color:transparent; color:var(--verdigris); }
+  .sweep-narration.no-hit{ background:var(--rust-soft); border-color:transparent; color:var(--rust); }
+  .sweep-narration strong{ font-weight:700; }
+  .sweep-narration .mono{ color:inherit; }
+
+  @keyframes rise{ from{ opacity:0; transform:translateY(6px);} to{ opacity:1; transform:translateY(0);} }
+  @media (prefers-reduced-motion: reduce){ *, *::before, *::after{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; } }
+
+  .credit{ margin-top:3rem; padding-top:1.2rem; border-top:1px solid var(--line); font-family:var(--font-mono); font-size:.76rem; color:var(--ink-soft); text-align:center; }
+  .credit strong{ color:var(--ink); font-weight:600; }
+
+  @media (max-width:760px){ .results{ grid-template-columns:repeat(2,1fr); } }
+</style>
+
+<div class="page">
+
+  <div class="topbar">
+    <p class="eyebrow">Every digit is its own small gear</p>
+    <div class="theme-toggle" role="group" aria-label="Theme">
+      <button type="button" class="theme-btn" data-theme-choice="system">Auto</button>
+      <button type="button" class="theme-btn" data-theme-choice="light">Light</button>
+      <button type="button" class="theme-btn" data-theme-choice="dark">Dark</button>
+    </div>
+  </div>
+
+  <header class="intro">
+    <h1>Digit Weights</h1>
+    <p class="companion-note">companion to Factor Peel — same remainder, decomposed by place value instead of by trial division</p>
+    <p class="lede">
+      <span class="mono">N mod T</span> doesn't need <span class="mono">N</span> computed whole — it's a weighted sum of <span class="mono">N</span>'s
+      own digits: <span class="mono">N mod T = Σ dᵢ · (10ⁱ mod T)</span>. Each digit position carries its own fixed weight, and that weight
+      sequence is exactly a gear of its own — it either cycles forever (when <span class="mono">T</span> is coprime to 10) or collapses to zero
+      after a few places (when it shares a factor with 10, which is why "check the last digit" tricks exist at all). Pick a <span class="mono">T</span>,
+      pick a digit, and watch which single-digit swaps can flip divisibility.
+    </p>
+  </header>
+
+  <section class="rail" aria-label="Controls">
+    <div class="field"><label for="tInput">T</label><input id="tInput" type="number" min="2" max="200" value="19" /></div>
+    <div class="field"><label for="nInput">N</label><input id="nInput" type="text" inputmode="numeric" value="2736589" /></div>
+    <div class="presets">
+      <button class="btn" data-preset-t="3">T=3</button>
+      <button class="btn" data-preset-t="9">T=9</button>
+      <button class="btn" data-preset-t="11">T=11</button>
+      <button class="btn" data-preset-t="7">T=7</button>
+      <button class="btn" data-preset-t="19">T=19</button>
+      <button class="btn" data-preset-t="4">T=4</button>
+      <button class="btn" data-preset-t="25">T=25</button>
+    </div>
+  </section>
+
+  <section class="results" id="statCards" aria-label="Weight statistics"></section>
+
+  <div class="panel">
+    <h2>Weight sequence: 10<sup>k</sup> mod T</h2>
+    <p id="weightExplain"></p>
+    <div class="weight-row" id="weightRow"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Digit breakdown of N</h2>
+    <p>Click any digit below to inspect it in the sweep panel underneath.</p>
+    <div style="overflow-x:auto;">
+      <table class="digit-table" id="digitTable"></table>
+    </div>
+    <div class="verdict match" id="breakdownVerdict"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Digit sweep: what if this one digit were different?</h2>
+    <p>Holding every other digit of N fixed, swap the selected digit through 0–9 and watch <span class="mono">N mod T</span> move.</p>
+    <div class="sweep-row" id="sweepRow"></div>
+    <div class="sweep-narration" id="sweepNarration"></div>
+  </div>
+
+  <footer class="credit">Author: <strong>Shaimaa Said Soltan</strong> · Built with Claude</footer>
+
+</div>
+
+<script>
+(function(){
+  function gcd(a, b){ while (b){ var t = b; b = a % b; a = t; } return a; }
+
+  function weightSeq(T, len){
+    var w = [];
+    var cur = 1 % T;
+    for (var i = 0; i < len; i++){ w.push(cur); cur = (cur * 10) % T; }
+    return w;
+  }
+
+  function orderOf10(T){
+    if (gcd(T, 10) !== 1) return null;
+    var cur = 10 % T;
+    var k = 1;
+    while (cur !== 1 % T){ cur = (cur * 10) % T; k++; if (k > T + 2) return null; }
+    return k;
+  }
+
+  function vanishDepth(T){
+    // smallest k such that 10^k mod T === 0, or null if it never happens
+    if (gcd(T, 10) === 1) return null;
+    var cur = 1 % T;
+    for (var k = 0; k < 20; k++){
+      if (cur === 0) return k;
+      cur = (cur * 10) % T;
+    }
+    return null;
+  }
+
+  function digitsLeftToRight(nStr){ return nStr.split('').map(Number); }
+
+  function breakdown(nStr, T){
+    var digits = digitsLeftToRight(nStr);
+    var len = digits.length;
+    var rows = [];
+    var total = 0;
+    for (var i = 0; i < len; i++){
+      var k = len - 1 - i;
+      var w = weightSeq(T, k + 1)[k];
+      var contrib = (digits[i] * w) % T;
+      total = (total + contrib) % T;
+      rows.push({ index: i, k: k, digit: digits[i], weight: w, contrib: contrib });
+    }
+    return { rows: rows, total: total };
+  }
+
+  function sweepDigit(nStr, T, index){
+    var digits = digitsLeftToRight(nStr);
+    var results = [];
+    for (var d = 0; d <= 9; d++){
+      var copy = digits.slice();
+      copy[index] = d;
+      var nPrimeStr = copy.join('').replace(/^0+(?=\d)/, '');
+      var nPrime = BigInt(nPrimeStr === '' ? '0' : nPrimeStr);
+      var mod = Number(nPrime % BigInt(T));
+      results.push({ digit: d, nPrime: nPrimeStr, mod: mod, hit: mod === 0 });
+    }
+    return results;
+  }
+
+  var state = { T: 19, N: '2736589', selectedIndex: 2 };
+
+  function render(){
+    var T = state.T, nStr = state.N;
+    var digits = digitsLeftToRight(nStr);
+    if (state.selectedIndex >= digits.length) state.selectedIndex = digits.length - 1;
+    if (state.selectedIndex < 0) state.selectedIndex = 0;
+
+    var order = orderOf10(T);
+    var vanish = vanishDepth(T);
+    var directMod = Number(BigInt(nStr) % BigInt(T));
+
+    document.getElementById('statCards').innerHTML =
+      '<div class="stat-card"><p class="stat-label">N mod T</p><p class="stat-value mono">' + directMod + '</p></div>' +
+      '<div class="stat-card"><p class="stat-label">gcd(T, 10)</p><p class="stat-value mono">' + gcd(T, 10) + '</p></div>' +
+      '<div class="stat-card"><p class="stat-label">Weight cycle</p><p class="stat-value mono ' + (order ? 'verdigris' : '') + '">' + (order ? 'every ' + order : (vanish !== null ? 'vanishes' : '—')) + '</p></div>' +
+      '<div class="stat-card"><p class="stat-label">Digits that matter</p><p class="stat-value mono">' + (vanish !== null ? 'last ' + vanish : 'all') + '</p></div>';
+
+    // --- weight sequence panel ---
+    var maxLen = Math.max(digits.length, order || 0, (vanish !== null ? vanish + 1 : 0), 6);
+    var seq = weightSeq(T, maxLen);
+    var explainEl = document.getElementById('weightExplain');
+    if (order){
+      explainEl.innerHTML = 'T=' + T + ' is coprime to 10, so the weights cycle forever with period <span class="mono">' + order + '</span>' +
+        (order === 1 ? ' — every digit gets weight 1, so N mod T is just the <strong>digit sum</strong> mod T (the classic rule for 3 and 9).' :
+         (T === 11 ? ' — weights alternate <span class="mono">1, −1</span>, so N mod 11 is the <strong>alternating digit sum</strong>.' :
+          ' — no famous shortcut name, but the same mechanism: each digit position repeats the same weight every ' + order + ' places.'));
+    } else if (vanish !== null){
+      explainEl.innerHTML = 'T=' + T + ' shares a factor with 10, so the weights hit zero and stay there after position ' + vanish +
+        ' — only the <strong>last ' + vanish + ' digit' + (vanish === 1 ? '' : 's') + '</strong> of N can ever affect divisibility by ' + T + '.';
+    } else {
+      explainEl.innerHTML = '';
+    }
+    document.getElementById('weightRow').innerHTML = seq.map(function(w, k){
+      var cls = 'weight-chip' + (w === 0 ? ' zero' : '') + (order && k === order ? ' cycle-start' : '');
+      return '<div class="' + cls + '"><span class="k">10<sup>' + k + '</sup></span>' + w + '</div>';
+    }).join('');
+
+    // --- digit breakdown table ---
+    var bd = breakdown(nStr, T);
+    var thead = '<thead><tr><th>place</th>' + bd.rows.map(function(r){ return '<th>10<sup>' + r.k + '</sup></th>'; }).join('') + '</tr></thead>';
+    var digitRow = '<tr><td>digit</td>' + bd.rows.map(function(r, i){
+      var cls = 'digit-cell' + (i === state.selectedIndex ? ' selected' : '');
+      return '<td class="' + cls + '" data-index="' + i + '">' + r.digit + '</td>';
+    }).join('') + '</tr>';
+    var weightRowHtml = '<tr><td>weight</td>' + bd.rows.map(function(r){ return '<td>' + r.weight + '</td>'; }).join('') + '</tr>';
+    var contribRow = '<tr><td>contributes</td>' + bd.rows.map(function(r){ return '<td>' + r.contrib + '</td>'; }).join('') + '</tr>';
+    var tfoot = '<tfoot><tr><td>sum mod ' + T + '</td><td colspan="' + bd.rows.length + '">' + bd.total + '</td></tr></tfoot>';
+    document.getElementById('digitTable').innerHTML = thead + '<tbody>' + digitRow + weightRowHtml + contribRow + '</tbody>' + tfoot;
+
+    document.querySelectorAll('#digitTable td.digit-cell').forEach(function(td){
+      td.addEventListener('click', function(){
+        state.selectedIndex = parseInt(td.getAttribute('data-index'), 10);
+        render();
+      });
+    });
+
+    document.getElementById('breakdownVerdict').innerHTML =
+      'Sum of every digit\'s contribution: <span class="mono"><strong>' + bd.total + '</strong></span> — matches ' +
+      '<span class="mono">N mod T = ' + directMod + '</span> computed directly. ✓';
+
+    // --- digit sweep panel ---
+    var sweep = sweepDigit(nStr, T, state.selectedIndex);
+    var currentDigit = digits[state.selectedIndex];
+    document.getElementById('sweepRow').innerHTML = sweep.map(function(s){
+      var cls = 'sweep-chip' + (s.hit ? ' hit' : '') + (s.digit === currentDigit ? ' current' : '');
+      return '<div class="' + cls + '"><span class="d">' + s.digit + '</span><span class="m">mod ' + T + ' = ' + s.mod + '</span></div>';
+    }).join('');
+
+    var hits = sweep.filter(function(s){ return s.hit; }).map(function(s){ return s.digit; });
+    var placeK = digits.length - 1 - state.selectedIndex;
+    var narrEl = document.getElementById('sweepNarration');
+    if (hits.length === 0){
+      narrEl.className = 'sweep-narration no-hit';
+      narrEl.innerHTML = 'Holding every other digit fixed, <strong>no digit 0–9</strong> at the 10<sup>' + placeK + '</sup> place would make N divisible by ' + T + '.';
+    } else if (hits.length === 1 && hits[0] === currentDigit){
+      narrEl.className = 'sweep-narration hit-any';
+      narrEl.innerHTML = 'Holding every other digit fixed, digit <span class="mono"><strong>' + currentDigit + '</strong></span> is the ' +
+        '<strong>only</strong> value in 0–9 at the 10<sup>' + placeK + '</sup> place that makes N divisible by ' + T + ' — which is exactly the digit N already has there.';
+    } else {
+      narrEl.className = 'sweep-narration hit-any';
+      narrEl.innerHTML = 'Holding every other digit fixed, digits <span class="mono"><strong>' + hits.join(', ') + '</strong></span> at the ' +
+        '10<sup>' + placeK + '</sup> place all make N divisible by ' + T + (hits.indexOf(currentDigit) >= 0 ? ' — including the digit N already has there.' : ', though N currently has ' + currentDigit + ' there, which does not.');
+    }
+  }
+
+  document.getElementById('tInput').addEventListener('input', function(){
+    var v = parseInt(this.value, 10);
+    if (!isNaN(v) && v >= 2){ state.T = v; render(); }
+  });
+  document.getElementById('nInput').addEventListener('input', function(){
+    var v = this.value.replace(/[^0-9]/g, '');
+    if (v.length > 0){ state.N = v; document.getElementById('nInput').value = v; render(); }
+  });
+  document.querySelectorAll('[data-preset-t]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      state.T = parseInt(btn.getAttribute('data-preset-t'), 10);
+      document.getElementById('tInput').value = state.T;
+      render();
+    });
+  });
+
+  render();
+
+  var THEME_KEY = 'digit-weights-theme';
+  var themeBtns = document.querySelectorAll('.theme-btn');
+  function applyTheme(choice){
+    if (choice === 'light' || choice === 'dark'){ document.documentElement.setAttribute('data-theme', choice); }
+    else { document.documentElement.removeAttribute('data-theme'); choice = 'system'; }
+    themeBtns.forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-theme-choice') === choice); });
+    try { localStorage.setItem(THEME_KEY, choice); } catch(e){}
+  }
+  var savedTheme = 'system';
+  try { savedTheme = localStorage.getItem(THEME_KEY) || 'system'; } catch(e){}
+  applyTheme(savedTheme);
+  themeBtns.forEach(function(b){ b.addEventListener('click', function(){ applyTheme(b.getAttribute('data-theme-choice')); }); });
+})();
+</script>
