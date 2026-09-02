@@ -2,7 +2,7 @@
 
 A small family of interactive tools that grew out of a single GeoGebra experiment: what happens if you draw `x mod T` as a literal sawtooth — a "tooth" of width `T`, slope 1, resetting to zero — and then start asking real number-theory questions by *looking* at it instead of computing it?
 
-It turns out almost everything from trial division to the Chinese Remainder Theorem — and even the question of when `mod` itself can be undone, or why a number's own digits hint at what divides it — falls out of one fact: **every tooth has slope exactly 1, always.** That single constraint is the throughline for all thirteen tools below.
+It turns out almost everything from trial division to the Chinese Remainder Theorem — and even the question of when `mod` itself can be undone, or why a number's own digits hint at what divides it — falls out of one fact: **every tooth has slope exactly 1, always.** That single constraint is the throughline for all fourteen tools below.
 
 ## The tools
 
@@ -21,8 +21,9 @@ It turns out almost everything from trial division to the Chinese Remainder Theo
 | [`tools/digit-weights.html`](tools/digit-weights.html) | `N mod T` decomposed by place value — each digit carries a fixed weight `10ᵏ mod T`, and sweeping one digit through 0–9 shows exactly which values would make `N` divisible by `T`. |
 | [`tools/repdigit-comb.html`](tools/repdigit-comb.html) | Build a number from one digit repeated `L` times (`55555`, `7777777`, …) and test every divisor up to a bound — `√N` by default, but overridable to stop early or push out to `N/2` and beyond. |
 | [`tools/divisor-comb.html`](tools/divisor-comb.html) | The same bound-parameterized scan, minus the digit-repeat — type any whole number directly (`555555222222`, or anything else) and test its divisors. |
+| [`tools/block-comb.html`](tools/block-comb.html) | Repeat a whole block of digits (not just one) `k` times — `R(k)`, a block-built repunit, divides the result no matter what's in the block, proven live by sweeping every possible block. |
 
-All thirteen tools live in [`tools/`](tools/) and are fully self-contained — open any of them directly in a browser, no build step, no server.
+All fourteen tools live in [`tools/`](tools/) and are fully self-contained — open any of them directly in a browser, no build step, no server.
 
 [`python/`](python/) has command-line ports of Factor Peel — no browser required, and each one pushes the same peeling idea in a different direction:
 
@@ -130,6 +131,16 @@ For numbers with a lot of digits, testing every `T` up to `√N` can mean hundre
 **The bound is a parameter, not a constant.** `√N` is the *complete* range — the minimum needed to guarantee every factor gets found — but it's not the only range worth looking at. Set the bound lower for a quick partial check (any factor found is still real, but failing to find one no longer proves N is prime — the tool says "inconclusive" rather than guessing), or push it out past `√N` — up to `N/2`, or anywhere else — to see further, capped at 2,000,000 candidates so the page stays responsive regardless of what's typed in.
 
 `divisor-comb.html` strips away the one repdigit-specific piece — building `N` from a digit — and leaves everything else: bound, cofactors, the inconclusive-vs-prime distinction, all of it. Type any whole number in directly and it's the exact same scan.
+
+## Repeating a whole block, not just a digit
+
+Started from a concrete observation: `101010, 202020, …, 909090` — any digit, followed by `0`, repeated three times — are all divisible by 3, 7, 13, and 37, regardless of which digit you picked. That's the repunit fact from the section above, one level up: `X0` repeated 3 times is `10X × R₁₀₀(3)`, where `R₁₀₀(k) = (100^k−1)/99` is a repunit built from 2-digit blocks in base 100 instead of single digits in base 10. `R₁₀₀(3) = 10101 = 3×7×13×37`, and since that factor doesn't involve `X` at all, it divides the number no matter what `X` is.
+
+The next question sharpened it: does the block need to end in `0`? No — `X1X1X1 = (10X+1) × 10101` divides by the same four primes for every `X`, because the block's actual *value* never enters into `R₁₀₀(3)`. Checked all 100 possible 2-digit blocks repeated 3 times, not just the two families above: every one of them is divisible by 3, 7, 13, 37, with zero exceptions. The trailing-zero case only looked special because it stacks a *second*, unrelated reason on top — "ends in 0" is the ordinary Digit Weights rule for divisibility by 2 and 5, riding alongside the repeating-block rule rather than replacing it. Since `gcd(10101, 10) = 1`, the two reasons multiply cleanly: `101010`'s 64 divisors are exactly the 16 divisors of `10101` times the 4 divisors of `10`, one for one, with no overlap.
+
+**The same fact, from the digit-weight side.** Digit Weights says `N mod T = Σ dᵢ·(10ⁱ mod T)`. Split a 6-digit `ABABAB` number's positions into "always `A`" (2,4,6) and "always `B`" (1,3,5), and that sum collapses to `N mod T = A·(weight sum at A's positions) + B·(weight sum at B's positions)`. For `T ∈ {3,7,13,37}`, *both* weight sums come out to exactly 0 mod `T` — because they're just `10 × R₁₀₀(3)` and `R₁₀₀(3)` themselves — so `N mod T = 0` regardless of what `A` and `B` actually are. Verified this expanded digit-weight formula against direct computation across every combination of 6 fixed digits, 5 test moduli, and all 10 free-digit values: 300 cases, 0 mismatches. The block-factoring view and the digit-weight view aren't two different facts — they're the same sum, one compressed and one expanded.
+
+`block-comb.html` builds this directly: pick a block width and how many times to repeat it, and it shows `R(k)` — the guaranteed, block-independent factor — fully factored, then layers a specific block on top to show what extra factors *that* block contributes beyond what `R(k)` already promised. A sweep panel proves the independence live: hold the modulus fixed and cycle through every possible block value, and if the modulus divides `R(k)`, every single row lands on remainder 0. Width 1 is exactly Repdigit Comb — a single digit is just a block of width 1.
 
 ---
 

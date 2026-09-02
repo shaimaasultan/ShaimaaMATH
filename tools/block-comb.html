@@ -1,0 +1,396 @@
+<meta charset="UTF-8">
+<title>Block Comb</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+
+<style>
+  :root{
+    --bg:#EDEFEA;
+    --surface:#F8F8F3;
+    --ink:#26313A;
+    --ink-soft:#5B6670;
+    --line:#CBCEC2;
+    --brass:#B8863B;
+    --brass-soft:rgba(184,134,59,.14);
+    --rust:#B4502E;
+    --rust-soft:rgba(180,80,46,.13);
+    --verdigris:#4C7A6E;
+    --verdigris-soft:rgba(76,122,110,.14);
+    --on-accent:#221703;
+    --shadow:rgba(38,49,58,.10);
+
+    --font-display:'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif;
+    --font-body:'IBM Plex Sans', system-ui, sans-serif;
+    --font-mono:'IBM Plex Mono', 'Courier New', monospace;
+  }
+
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#15191B; --surface:#1F2528; --ink:#E9E9DE; --ink-soft:#98A1A5; --line:#394045;
+      --brass:#DBA658; --brass-soft:rgba(219,166,88,.16);
+      --rust:#E38158; --rust-soft:rgba(227,129,88,.16);
+      --verdigris:#74B7A2; --verdigris-soft:rgba(116,183,162,.16);
+      --on-accent:#1A1000;
+      --shadow:rgba(0,0,0,.4);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#15191B; --surface:#1F2528; --ink:#E9E9DE; --ink-soft:#98A1A5; --line:#394045;
+    --brass:#DBA658; --brass-soft:rgba(219,166,88,.16);
+    --rust:#E38158; --rust-soft:rgba(227,129,88,.16);
+    --verdigris:#74B7A2; --verdigris-soft:rgba(116,183,162,.16);
+    --on-accent:#1A1000;
+    --shadow:rgba(0,0,0,.4);
+  }
+
+  *{ box-sizing:border-box; }
+  html{ background:var(--bg); }
+  body{ margin:0; background:var(--bg); color:var(--ink); font-family:var(--font-body); line-height:1.5; -webkit-font-smoothing:antialiased; }
+  .mono{ font-family:var(--font-mono); font-variant-numeric:tabular-nums; }
+
+  .page{ max-width:1080px; margin:0 auto; padding:3.2rem 1.5rem 5rem; }
+
+  .topbar{ display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1.6rem; }
+  .theme-toggle{ display:flex; border:1px solid var(--line); border-radius:2px; overflow:hidden; flex-shrink:0; }
+  .theme-btn{
+    font-family:var(--font-mono); font-size:.68rem; letter-spacing:.06em; text-transform:uppercase;
+    padding:.4em .75em; border:none; border-right:1px solid var(--line);
+    background:var(--surface); color:var(--ink-soft); cursor:pointer; transition:background .15s ease, color .15s ease;
+  }
+  .theme-btn:last-child{ border-right:none; }
+  .theme-btn:hover{ color:var(--ink); }
+  .theme-btn:focus-visible{ outline:2px solid var(--brass); outline-offset:-2px; }
+  .theme-btn.active{ background:var(--brass); color:var(--on-accent); }
+
+  .intro{ max-width:760px; margin:0 0 2.4rem; animation:rise .5s ease both; }
+  .eyebrow{ font-family:var(--font-mono); font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; color:var(--brass); margin:0 0 .8rem; }
+  .companion-note{ font-family:var(--font-mono); font-size:.72rem; letter-spacing:.02em; color:var(--ink-soft); margin:-.4rem 0 1.2rem; }
+  h1{ font-family:var(--font-display); font-weight:700; font-size:clamp(2.1rem, 4.6vw, 3rem); letter-spacing:-.01em; text-wrap:balance; margin:0 0 1rem; color:var(--ink); }
+  .lede{ font-size:1.05rem; color:var(--ink-soft); max-width:70ch; margin:0; }
+  .lede em{ font-style:normal; color:var(--ink); }
+  .lede .mono{ color:var(--ink); font-size:.95em; }
+
+  .rail{
+    display:flex; flex-wrap:wrap; align-items:center; gap:1rem 1.6rem;
+    padding:1.1rem 1.4rem; background:var(--surface); border:1px solid var(--line);
+    border-radius:3px; box-shadow:0 1px 2px var(--shadow); margin:2rem 0 1.6rem;
+  }
+  .rail.tight{ margin-top:-0.8rem; }
+  .field{ display:flex; align-items:center; gap:.5rem; }
+  .field label{ font-family:var(--font-mono); font-size:.78rem; color:var(--ink-soft); }
+  .field input[type="number"]{
+    font-family:var(--font-mono); font-size:.95rem; width:6em; padding:.4em .55em;
+    border:1px solid var(--line); background:var(--bg); color:var(--ink); border-radius:2px;
+  }
+  .field input:focus-visible{ outline:2px solid var(--brass); outline-offset:1px; }
+  .field .hint{ font-family:var(--font-mono); font-size:.7rem; color:var(--ink-soft); }
+
+  .presets{ display:flex; gap:.5rem; flex-wrap:wrap; }
+  .btn{
+    font-family:var(--font-display); font-weight:600; font-size:.8rem; letter-spacing:.02em;
+    border:1px solid var(--line); background:var(--bg); color:var(--ink);
+    padding:.45em .85em; border-radius:2px; cursor:pointer; transition:background .15s ease, border-color .15s ease;
+  }
+  .btn:hover{ border-color:var(--ink-soft); }
+  .btn:focus-visible{ outline:2px solid var(--brass); outline-offset:2px; }
+
+  .number-display{
+    font-family:var(--font-mono); font-size:1.1rem; word-break:break-all;
+    background:var(--bg); border:1px solid var(--line); border-radius:2px; padding:.8rem 1rem; margin-bottom:1rem;
+  }
+  .number-display .op{ color:var(--ink-soft); }
+
+  .results{ display:grid; grid-template-columns:repeat(4, 1fr); gap:.9rem; margin-bottom:1.6rem; }
+  .stat-card{
+    background:var(--surface); border:1px solid var(--line); border-radius:3px;
+    box-shadow:0 1px 2px var(--shadow); padding:.85rem .8rem; text-align:center;
+  }
+  .stat-label{ font-family:var(--font-mono); font-size:.64rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); margin:0 0 .3rem; }
+  .stat-value{ font-size:1.25rem; font-weight:700; font-family:var(--font-display); color:var(--ink); }
+  .stat-value.rust{ color:var(--rust); }
+  .stat-value.verdigris{ color:var(--verdigris); }
+
+  .panel{
+    background:var(--surface); border:1px solid var(--line); border-radius:3px;
+    box-shadow:0 1px 2px var(--shadow); padding:1.2rem 1.3rem; margin-bottom:1.6rem;
+  }
+  .panel h2{ font-family:var(--font-display); font-size:1rem; font-weight:600; margin:0 0 .8rem; color:var(--ink); }
+  .panel p{ margin:0 0 .8rem; font-size:.9rem; color:var(--ink-soft); }
+  .panel p:last-child{ margin-bottom:0; }
+  .panel .mono{ color:var(--ink); }
+
+  .chip-row{ display:flex; flex-wrap:wrap; gap:.4rem; margin-bottom:.4rem; }
+  .chip{ font-family:var(--font-mono); font-size:.85rem; padding:.3em .6em; border-radius:2px; background:var(--brass-soft); color:var(--ink); }
+  .chip.empty{ background:transparent; border:1px dashed var(--line); color:var(--ink-soft); }
+
+  table.remainder-table{ width:100%; border-collapse:collapse; font-family:var(--font-mono); font-size:.85rem; }
+  table.remainder-table th, table.remainder-table td{ text-align:right; padding:.4em .6em; border-bottom:1px solid var(--line); }
+  table.remainder-table th{ font-family:var(--font-mono); font-size:.68rem; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-soft); font-weight:600; text-align:right; position:sticky; top:0; background:var(--surface); }
+  table.remainder-table tr.hit td{ background:var(--verdigris-soft); color:var(--verdigris); font-weight:600; }
+  table.remainder-table tr.current td{ border-left:3px solid var(--brass); }
+  .table-scroll{ max-height:360px; overflow-y:auto; overflow-x:auto; border:1px solid var(--line); border-radius:2px; }
+
+  .truncate-note{ padding:.7rem 1rem; border-radius:2px; background:var(--brass-soft); color:var(--ink); font-size:.85rem; margin-bottom:1rem; }
+  .sweep-narration{ padding:.9rem 1rem; border-radius:2px; margin-bottom:1rem; font-size:.92rem; }
+  .sweep-narration.always{ background:var(--verdigris-soft); color:var(--verdigris); }
+  .sweep-narration.varies{ background:var(--rust-soft); color:var(--rust); }
+  .sweep-narration strong{ font-weight:700; }
+  .sweep-narration .mono{ color:inherit; }
+
+  @keyframes rise{ from{ opacity:0; transform:translateY(6px);} to{ opacity:1; transform:translateY(0);} }
+  @media (prefers-reduced-motion: reduce){ *, *::before, *::after{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; } }
+
+  .credit{ margin-top:3rem; padding-top:1.2rem; border-top:1px solid var(--line); font-family:var(--font-mono); font-size:.76rem; color:var(--ink-soft); text-align:center; }
+  .credit strong{ color:var(--ink); font-weight:600; }
+
+  @media (max-width:760px){ .results{ grid-template-columns:repeat(2,1fr); } }
+</style>
+
+<div class="page">
+
+  <div class="topbar">
+    <p class="eyebrow">Repeat a block of digits — the guaranteed factor doesn't care what's in it</p>
+    <div class="theme-toggle" role="group" aria-label="Theme">
+      <button type="button" class="theme-btn" data-theme-choice="system">Auto</button>
+      <button type="button" class="theme-btn" data-theme-choice="light">Light</button>
+      <button type="button" class="theme-btn" data-theme-choice="dark">Dark</button>
+    </div>
+  </div>
+
+  <header class="intro">
+    <h1>Block Comb</h1>
+    <p class="companion-note">companion to Repdigit Comb and Digit Weights — repeating a whole block of digits instead of just one</p>
+    <p class="lede">
+      Repeat a block of <span class="mono">W</span> digits <span class="mono">k</span> times and the result is always
+      <span class="mono">block × R(k)</span>, where <span class="mono">R(k) = (10<sup>Wk</sup>−1)/(10<sup>W</sup>−1)</span> is a repunit built
+      from blocks instead of single digits. <span class="mono">R(k)</span> doesn't know or care what the block's digits are —
+      <span class="mono">10, 11, 90,</span> anything — so whatever divides <span class="mono">R(k)</span> divides the whole number no matter
+      what block you picked. <span class="mono">W=1</span> is exactly <a href="repdigit-comb.html" style="color:var(--ink);">Repdigit Comb</a>.
+    </p>
+  </header>
+
+  <section class="rail" aria-label="Controls">
+    <div class="field"><label for="wInput">width W</label><input id="wInput" type="number" min="1" max="3" value="2" /></div>
+    <div class="field"><label for="kInput">repeat k</label><input id="kInput" type="number" min="1" max="12" value="3" /></div>
+    <div class="field"><label for="bInput">block</label><input id="bInput" type="number" min="0" value="10" /></div>
+    <div class="field"><label for="tInput">test T</label><input id="tInput" type="number" min="1" placeholder="auto" style="width:8em;" /><span class="hint">blank = smallest factor of R(k)</span></div>
+  </section>
+
+  <section class="rail tight" aria-label="Presets">
+    <div class="presets">
+      <button class="btn" data-preset="2,3,10,">101010</button>
+      <button class="btn" data-preset="2,3,11,">111111 (X1)</button>
+      <button class="btn" data-preset="2,3,90,">909090</button>
+      <button class="btn" data-preset="1,6,5,">555555 (=Repdigit)</button>
+      <button class="btn" data-preset="2,6,10,">101010101010</button>
+      <button class="btn" data-preset="2,3,37,">373737</button>
+    </div>
+  </section>
+
+  <div class="panel">
+    <h2>The guaranteed factor: R(k), independent of the block</h2>
+    <p id="rExplain"></p>
+    <div class="number-display" id="rDisplay"></div>
+    <div class="chip-row" id="rFactors"></div>
+    <div id="rTruncateNote"></div>
+  </div>
+
+  <section class="results" id="statCards" aria-label="Number statistics"></section>
+
+  <div class="panel">
+    <h2>This number</h2>
+    <div class="number-display" id="numberDisplay"></div>
+    <p id="nExplain"></p>
+    <div class="chip-row" id="nFactors"></div>
+    <div id="nTruncateNote"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Does the block actually matter, for this T?</h2>
+    <p>Sweeping the block through every possible value (width <span class="mono">W</span>, so <span class="mono">10<sup>W</sup></span> of them) while holding <span class="mono">k</span> and <span class="mono">T</span> fixed — if <span class="mono">T</span> divides <span class="mono">R(k)</span>, every single one should land on remainder 0.</p>
+    <div class="sweep-narration" id="sweepNarration"></div>
+    <div class="table-scroll">
+      <table class="remainder-table" id="sweepTable"></table>
+    </div>
+  </div>
+
+  <footer class="credit">Author: <strong>Shaimaa Said Soltan</strong> · Built with Claude</footer>
+
+</div>
+
+<script>
+(function(){
+  var TABLE_PREVIEW_CAP = 500;
+  var HARD_CAP = 2000000n;
+
+  function bigIntSqrt(value){
+    if (value < 2n) return value;
+    function iter(n, x0){
+      var x1 = (n / x0 + x0) >> 1n;
+      if (x0 === x1 || x0 === x1 - 1n) return x0;
+      return iter(n, x1);
+    }
+    return iter(value, value);
+  }
+
+  function scanDivisors(N, bound){
+    var hits = [];
+    for (var t = 1n; t <= bound; t++){
+      if (N % t === 0n) hits.push(t);
+    }
+    return hits;
+  }
+
+  function boundedFactors(N){
+    if (N < 1n) return { hits: [1n], bound: 0n, sqrtBound: 0n, wasCapped: false, fullCoverage: true };
+    var sqrtBound = bigIntSqrt(N);
+    var bound = sqrtBound > HARD_CAP ? HARD_CAP : sqrtBound;
+    var wasCapped = sqrtBound > HARD_CAP;
+    var hits = scanDivisors(N, bound);
+    return { hits: hits, bound: bound, sqrtBound: sqrtBound, wasCapped: wasCapped, fullCoverage: !wasCapped };
+  }
+
+  function Rbase(base, k){
+    return (base ** BigInt(k) - 1n) / (base - 1n);
+  }
+
+  function buildBlockRepeat(blockStr, k){
+    return BigInt(blockStr.repeat(k));
+  }
+
+  function renderFactorChips(hostId, hits, N){
+    var el = document.getElementById(hostId);
+    if (hits.length === 0){ el.innerHTML = '<span class="chip empty">none found</span>'; return; }
+    el.innerHTML = hits.slice(0, 60).map(function(t){
+      return '<span class="chip">' + t.toString() + '</span>';
+    }).join('') + (hits.length > 60 ? '<span class="chip empty">+' + (hits.length - 60) + ' more</span>' : '');
+  }
+
+  var state = { W: 2, k: 3, B: 10, customT: null };
+
+  function render(){
+    var W = state.W, k = state.k, B = state.B;
+    var base = 10n ** BigInt(W);
+    var blockStr = String(B).padStart(W, '0');
+    var R = Rbase(base, k);
+    var N = buildBlockRepeat(blockStr, k);
+
+    // --- R(k) panel ---
+    var rInfo = boundedFactors(R);
+    document.getElementById('rExplain').innerHTML =
+      'Base <span class="mono">10<sup>' + W + '</sup> = ' + base.toString() + '</span>, repeated <span class="mono">k=' + k + '</span> times: ' +
+      '<span class="mono">R(k) = (' + base.toString() + '<sup>' + k + '</sup>&minus;1)/(' + base.toString() + '&minus;1)</span>. ' +
+      'Every divisor found below divides <em>every</em> block of width ' + W + ', repeated ' + k + ' times &mdash; no matter what the block is.';
+    document.getElementById('rDisplay').innerHTML = '<span class="op">R(' + k + ') = </span>' + R.toString();
+    renderFactorChips('rFactors', rInfo.hits, R);
+    document.getElementById('rTruncateNote').innerHTML = rInfo.wasCapped
+      ? '<div class="truncate-note">Search capped at ' + HARD_CAP.toString() + ' &mdash; R(k) has ' + R.toString().length + ' digits, too large to guarantee every factor was found.</div>'
+      : '';
+
+    // --- this number ---
+    document.getElementById('numberDisplay').innerHTML =
+      'N = <span class="op">block(' + blockStr + ') &times; R(' + k + ')</span> = ' + B + ' &times; ' + R.toString() + ' = ' + N.toString();
+
+    var nInfo = boundedFactors(N);
+    var extraFactors = nInfo.hits.filter(function(t){ return R % t !== 0n; });
+    document.getElementById('nExplain').innerHTML = extraFactors.length > 0
+      ? 'Beyond R(k)\'s own guaranteed factors, this specific block contributes extra ones: <span class="mono">' + extraFactors.slice(0,20).map(String).join(', ') + '</span>' + (extraFactors.length>20 ? ', &hellip;' : '') + '.'
+      : 'No extra factors beyond what R(k) already guaranteed &mdash; this block adds nothing new.';
+    renderFactorChips('nFactors', nInfo.hits, N);
+    document.getElementById('nTruncateNote').innerHTML = nInfo.wasCapped
+      ? '<div class="truncate-note">Search capped at ' + HARD_CAP.toString() + ' &mdash; N has ' + N.toString().length + ' digits, too large to guarantee every factor was found.</div>'
+      : '';
+
+    document.getElementById('statCards').innerHTML =
+      '<div class="stat-card"><p class="stat-label">Digits in N</p><p class="stat-value mono">' + N.toString().length + '</p></div>' +
+      '<div class="stat-card"><p class="stat-label">R(k) digits</p><p class="stat-value mono">' + R.toString().length + '</p></div>' +
+      '<div class="stat-card"><p class="stat-label">Guaranteed divisors</p><p class="stat-value mono verdigris">' + rInfo.hits.length + '</p></div>' +
+      '<div class="stat-card"><p class="stat-label">N\'s total divisors&le;bound</p><p class="stat-value mono">' + nInfo.hits.length + '</p></div>';
+
+    // --- sweep panel ---
+    var T = state.customT !== null ? state.customT : (rInfo.hits.find(function(t){ return t > 1n; }) || 3n);
+    document.getElementById('tInput').placeholder = 'auto (' + T.toString() + ')';
+    var maxBlock = base; // 10^W possible block values, 0..base-1
+    var sweepCap = maxBlock < BigInt(TABLE_PREVIEW_CAP) ? maxBlock : BigInt(TABLE_PREVIEW_CAP);
+    var rows = [];
+    var allZero = true;
+    for (var bVal = 0n; bVal < sweepCap; bVal++){
+      var bStr = bVal.toString().padStart(W, '0');
+      var testN = BigInt(bStr.repeat(k));
+      var r = testN % T;
+      if (r !== 0n) allZero = false;
+      var isCurrent = bVal === BigInt(B);
+      rows.push('<tr' + (r === 0n ? ' class="hit"' : '') + (isCurrent ? ' class="current hit"' : (r===0n?' class="hit"':'')) + '><td>' + bStr + '</td><td>' + testN.toString() + '</td><td>' + r.toString() + '</td></tr>');
+    }
+    document.getElementById('sweepTable').innerHTML =
+      '<thead><tr><th>block</th><th>N</th><th>N mod ' + T.toString() + '</th></tr></thead><tbody>' + rows.join('') + '</tbody>';
+
+    var narrEl = document.getElementById('sweepNarration');
+    if (sweepCap < maxBlock){
+      narrEl.className = 'sweep-narration ' + (allZero ? 'always' : 'varies');
+      narrEl.innerHTML = 'Showing the first ' + TABLE_PREVIEW_CAP + ' of ' + maxBlock.toString() + ' possible blocks. ' +
+        (allZero ? 'Every one so far lands on remainder 0.' : 'Remainder already varies across blocks.');
+    } else if (allZero){
+      narrEl.className = 'sweep-narration always';
+      narrEl.innerHTML = '<strong>Every possible block</strong> (all ' + maxBlock.toString() + ' of them) gives remainder 0 mod ' + T.toString() + ' &mdash; T divides R(k), so the block\'s value is irrelevant to this divisibility.';
+    } else {
+      narrEl.className = 'sweep-narration varies';
+      narrEl.innerHTML = 'Remainder <strong>varies</strong> across the ' + maxBlock.toString() + ' possible blocks &mdash; T does not divide R(k), so divisibility by ' + T.toString() + ' depends on which block you pick.';
+    }
+  }
+
+  function setState(patch){
+    Object.assign(state, patch);
+    document.getElementById('wInput').value = state.W;
+    document.getElementById('kInput').value = state.k;
+    document.getElementById('bInput').value = state.B;
+    document.getElementById('tInput').value = state.customT === null ? '' : state.customT;
+    render();
+  }
+
+  document.getElementById('wInput').addEventListener('input', function(){
+    var v = parseInt(this.value, 10);
+    if (!isNaN(v) && v >= 1 && v <= 3){ state.W = v; render(); }
+  });
+  document.getElementById('kInput').addEventListener('input', function(){
+    var v = parseInt(this.value, 10);
+    if (!isNaN(v) && v >= 1 && v <= 12){ state.k = v; render(); }
+  });
+  document.getElementById('bInput').addEventListener('input', function(){
+    var v = parseInt(this.value, 10);
+    if (!isNaN(v) && v >= 0){ state.B = v; render(); }
+  });
+  document.getElementById('tInput').addEventListener('input', function(){
+    var raw = this.value;
+    if (raw === ''){ state.customT = null; render(); return; }
+    var v = parseInt(raw, 10);
+    if (!isNaN(v) && v >= 1){ state.customT = BigInt(v); render(); }
+  });
+  document.querySelectorAll('[data-preset]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var parts = btn.getAttribute('data-preset').split(',');
+      setState({
+        W: parseInt(parts[0], 10),
+        k: parseInt(parts[1], 10),
+        B: parseInt(parts[2], 10),
+        customT: parts[3] === '' ? null : BigInt(parseInt(parts[3], 10))
+      });
+    });
+  });
+
+  render();
+
+  var THEME_KEY = 'block-comb-theme';
+  var themeBtns = document.querySelectorAll('.theme-btn');
+  function applyTheme(choice){
+    if (choice === 'light' || choice === 'dark'){ document.documentElement.setAttribute('data-theme', choice); }
+    else { document.documentElement.removeAttribute('data-theme'); choice = 'system'; }
+    themeBtns.forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-theme-choice') === choice); });
+    try { localStorage.setItem(THEME_KEY, choice); } catch(e){}
+  }
+  var savedTheme = 'system';
+  try { savedTheme = localStorage.getItem(THEME_KEY) || 'system'; } catch(e){}
+  applyTheme(savedTheme);
+  themeBtns.forEach(function(b){ b.addEventListener('click', function(){ applyTheme(b.getAttribute('data-theme-choice')); }); });
+})();
+</script>
