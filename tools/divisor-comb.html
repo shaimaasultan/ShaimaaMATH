@@ -1,0 +1,352 @@
+<meta charset="UTF-8">
+<title>Divisor Comb</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+
+<style>
+  :root{
+    --bg:#EDEFEA;
+    --surface:#F8F8F3;
+    --ink:#26313A;
+    --ink-soft:#5B6670;
+    --line:#CBCEC2;
+    --brass:#B8863B;
+    --brass-soft:rgba(184,134,59,.14);
+    --rust:#B4502E;
+    --rust-soft:rgba(180,80,46,.13);
+    --verdigris:#4C7A6E;
+    --verdigris-soft:rgba(76,122,110,.14);
+    --on-accent:#221703;
+    --shadow:rgba(38,49,58,.10);
+
+    --font-display:'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif;
+    --font-body:'IBM Plex Sans', system-ui, sans-serif;
+    --font-mono:'IBM Plex Mono', 'Courier New', monospace;
+  }
+
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#15191B; --surface:#1F2528; --ink:#E9E9DE; --ink-soft:#98A1A5; --line:#394045;
+      --brass:#DBA658; --brass-soft:rgba(219,166,88,.16);
+      --rust:#E38158; --rust-soft:rgba(227,129,88,.16);
+      --verdigris:#74B7A2; --verdigris-soft:rgba(116,183,162,.16);
+      --on-accent:#1A1000;
+      --shadow:rgba(0,0,0,.4);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#15191B; --surface:#1F2528; --ink:#E9E9DE; --ink-soft:#98A1A5; --line:#394045;
+    --brass:#DBA658; --brass-soft:rgba(219,166,88,.16);
+    --rust:#E38158; --rust-soft:rgba(227,129,88,.16);
+    --verdigris:#74B7A2; --verdigris-soft:rgba(116,183,162,.16);
+    --on-accent:#1A1000;
+    --shadow:rgba(0,0,0,.4);
+  }
+
+  *{ box-sizing:border-box; }
+  html{ background:var(--bg); }
+  body{ margin:0; background:var(--bg); color:var(--ink); font-family:var(--font-body); line-height:1.5; -webkit-font-smoothing:antialiased; }
+  .mono{ font-family:var(--font-mono); font-variant-numeric:tabular-nums; }
+
+  .page{ max-width:1080px; margin:0 auto; padding:3.2rem 1.5rem 5rem; }
+
+  .topbar{ display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1.6rem; }
+  .theme-toggle{ display:flex; border:1px solid var(--line); border-radius:2px; overflow:hidden; flex-shrink:0; }
+  .theme-btn{
+    font-family:var(--font-mono); font-size:.68rem; letter-spacing:.06em; text-transform:uppercase;
+    padding:.4em .75em; border:none; border-right:1px solid var(--line);
+    background:var(--surface); color:var(--ink-soft); cursor:pointer; transition:background .15s ease, color .15s ease;
+  }
+  .theme-btn:last-child{ border-right:none; }
+  .theme-btn:hover{ color:var(--ink); }
+  .theme-btn:focus-visible{ outline:2px solid var(--brass); outline-offset:-2px; }
+  .theme-btn.active{ background:var(--brass); color:var(--on-accent); }
+
+  .intro{ max-width:740px; margin:0 0 2.4rem; animation:rise .5s ease both; }
+  .eyebrow{ font-family:var(--font-mono); font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; color:var(--brass); margin:0 0 .8rem; }
+  .companion-note{ font-family:var(--font-mono); font-size:.72rem; letter-spacing:.02em; color:var(--ink-soft); margin:-.4rem 0 1.2rem; }
+  h1{ font-family:var(--font-display); font-weight:700; font-size:clamp(2.1rem, 4.6vw, 3rem); letter-spacing:-.01em; text-wrap:balance; margin:0 0 1rem; color:var(--ink); }
+  .lede{ font-size:1.05rem; color:var(--ink-soft); max-width:68ch; margin:0; }
+  .lede em{ font-style:normal; color:var(--ink); }
+  .lede .mono{ color:var(--ink); font-size:.95em; }
+
+  .rail{
+    display:flex; flex-wrap:wrap; align-items:center; gap:1rem 1.6rem;
+    padding:1.1rem 1.4rem; background:var(--surface); border:1px solid var(--line);
+    border-radius:3px; box-shadow:0 1px 2px var(--shadow); margin:2rem 0 1.6rem;
+  }
+  .rail.tight{ margin-top:-0.8rem; }
+  .field{ display:flex; align-items:center; gap:.5rem; }
+  .field label{ font-family:var(--font-mono); font-size:.78rem; color:var(--ink-soft); }
+  .field input[type="number"]{
+    font-family:var(--font-mono); font-size:.95rem; width:6em; padding:.4em .55em;
+    border:1px solid var(--line); background:var(--bg); color:var(--ink); border-radius:2px;
+  }
+  .field input[type="text"]{
+    font-family:var(--font-mono); font-size:.95rem; width:18em; padding:.4em .55em;
+    border:1px solid var(--line); background:var(--bg); color:var(--ink); border-radius:2px;
+  }
+  .field input:focus-visible{ outline:2px solid var(--brass); outline-offset:1px; }
+  .field .hint{ font-family:var(--font-mono); font-size:.7rem; color:var(--ink-soft); }
+
+  .presets{ display:flex; gap:.5rem; flex-wrap:wrap; }
+  .btn{
+    font-family:var(--font-display); font-weight:600; font-size:.8rem; letter-spacing:.02em;
+    border:1px solid var(--line); background:var(--bg); color:var(--ink);
+    padding:.45em .85em; border-radius:2px; cursor:pointer; transition:background .15s ease, border-color .15s ease;
+  }
+  .btn:hover{ border-color:var(--ink-soft); }
+  .btn:focus-visible{ outline:2px solid var(--brass); outline-offset:2px; }
+
+  .number-display{
+    font-family:var(--font-mono); font-size:1.1rem; word-break:break-all;
+    background:var(--bg); border:1px solid var(--line); border-radius:2px; padding:.8rem 1rem; margin-bottom:1rem;
+  }
+  .number-display.empty{ color:var(--rust); }
+
+  .results{ display:grid; grid-template-columns:repeat(4, 1fr); gap:.9rem; margin-bottom:1.6rem; }
+  .stat-card{
+    background:var(--surface); border:1px solid var(--line); border-radius:3px;
+    box-shadow:0 1px 2px var(--shadow); padding:.85rem .8rem; text-align:center;
+  }
+  .stat-label{ font-family:var(--font-mono); font-size:.64rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); margin:0 0 .3rem; }
+  .stat-value{ font-size:1.25rem; font-weight:700; font-family:var(--font-display); color:var(--ink); }
+  .stat-value.rust{ color:var(--rust); }
+  .stat-value.verdigris{ color:var(--verdigris); }
+
+  .panel{
+    background:var(--surface); border:1px solid var(--line); border-radius:3px;
+    box-shadow:0 1px 2px var(--shadow); padding:1.2rem 1.3rem; margin-bottom:1.6rem;
+  }
+  .panel h2{ font-family:var(--font-display); font-size:1rem; font-weight:600; margin:0 0 .8rem; color:var(--ink); }
+  .panel p{ margin:0 0 .8rem; font-size:.9rem; color:var(--ink-soft); }
+  .panel p:last-child{ margin-bottom:0; }
+  .panel .mono{ color:var(--ink); }
+
+  .truncate-note{ padding:.7rem 1rem; border-radius:2px; background:var(--brass-soft); color:var(--ink); font-size:.85rem; margin-bottom:1rem; }
+
+  table.remainder-table{ width:100%; border-collapse:collapse; font-family:var(--font-mono); font-size:.85rem; }
+  table.remainder-table th, table.remainder-table td{ text-align:right; padding:.4em .6em; border-bottom:1px solid var(--line); }
+  table.remainder-table th{ font-family:var(--font-mono); font-size:.68rem; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-soft); font-weight:600; text-align:right; position:sticky; top:0; background:var(--surface); }
+  table.remainder-table tr.hit td{ background:var(--verdigris-soft); color:var(--verdigris); font-weight:600; }
+  .table-scroll{ max-height:420px; overflow-y:auto; overflow-x:auto; border:1px solid var(--line); border-radius:2px; }
+
+  @keyframes rise{ from{ opacity:0; transform:translateY(6px);} to{ opacity:1; transform:translateY(0);} }
+  @media (prefers-reduced-motion: reduce){ *, *::before, *::after{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; } }
+
+  .credit{ margin-top:3rem; padding-top:1.2rem; border-top:1px solid var(--line); font-family:var(--font-mono); font-size:.76rem; color:var(--ink-soft); text-align:center; }
+  .credit strong{ color:var(--ink); font-weight:600; }
+
+  @media (max-width:760px){ .results{ grid-template-columns:repeat(2,1fr); } }
+</style>
+
+<div class="page">
+
+  <div class="topbar">
+    <p class="eyebrow">Divisors of whatever number you type in</p>
+    <div class="theme-toggle" role="group" aria-label="Theme">
+      <button type="button" class="theme-btn" data-theme-choice="system">Auto</button>
+      <button type="button" class="theme-btn" data-theme-choice="light">Light</button>
+      <button type="button" class="theme-btn" data-theme-choice="dark">Dark</button>
+    </div>
+  </div>
+
+  <header class="intro">
+    <h1>Divisor Comb</h1>
+    <p class="companion-note">companion to Repdigit Comb — the same bound-parameterized scan, minus the digit-repeat: type any number directly</p>
+    <p class="lede">
+      Type any whole number <span class="mono">N</span> — as long as you like, <span class="mono">555555222222</span> or otherwise — and
+      every candidate divisor from 1 up to <span class="mono">bound</span> gets tested against it. Leave <span class="mono">bound</span>
+      blank for the complete range, <span class="mono">√N</span>: any factor larger than that must pair with one smaller than it, already
+      caught on the way there. Set it yourself to stop earlier (a quick partial check) or push further, up to <span class="mono">N/2</span>
+      or beyond.
+    </p>
+  </header>
+
+  <section class="rail" aria-label="Controls">
+    <div class="field"><label for="nInput">N</label><input id="nInput" type="text" inputmode="numeric" value="555555222222" /></div>
+    <div class="field"><label for="boundInput">bound</label><input id="boundInput" type="number" min="1" placeholder="= &#8730;N" /><span class="hint">blank = &radic;N</span></div>
+  </section>
+
+  <section class="rail tight" aria-label="Presets">
+    <div class="presets">
+      <button class="btn" data-preset="555555222222,">555555222222</button>
+      <button class="btn" data-preset="7777777,">7777777</button>
+      <button class="btn" data-preset="999999999989,">999999999989 (prime)</button>
+      <button class="btn" data-preset="55555,27777">55555, bound=N/2</button>
+      <button class="btn" data-preset="1111111,100">1111111, bound=100 (partial)</button>
+    </div>
+  </section>
+
+  <div class="number-display" id="numberDisplay"></div>
+
+  <section class="results" id="statCards" aria-label="Divisor statistics"></section>
+
+  <div class="panel">
+    <h2>Divisors found</h2>
+    <p id="divisorsExplain"></p>
+    <div class="table-scroll">
+      <table class="remainder-table" id="divisorsTable"></table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Full remainder table, T = 1 to bound</h2>
+    <div id="truncateNote"></div>
+    <div class="table-scroll">
+      <table class="remainder-table" id="remainderTable"></table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <p>
+      Same machinery as <a href="repdigit-comb.html" style="color:var(--ink);">Repdigit Comb</a>, just without building
+      <span class="mono">N</span> for you — for the special case where every digit is identical (and the tidy repunit factoring rules that
+      come with it), that's the tool to reach for. This one exists for everything else: paste in whatever number you're curious about.
+    </p>
+  </div>
+
+  <footer class="credit">Author: <strong>Shaimaa Said Soltan</strong> · Built with Claude</footer>
+
+</div>
+
+<script>
+(function(){
+  var TABLE_PREVIEW_CAP = 500;
+  var HARD_CAP = 2000000n;
+
+  function bigIntSqrt(value){
+    if (value < 2n) return value;
+    function iter(n, x0){
+      var x1 = (n / x0 + x0) >> 1n;
+      if (x0 === x1 || x0 === x1 - 1n) return x0;
+      return iter(n, x1);
+    }
+    return iter(value, value);
+  }
+
+  function scanDivisors(N, bound){
+    var hits = [];
+    for (var t = 1n; t <= bound; t++){
+      if (N % t === 0n) hits.push(t);
+    }
+    return hits;
+  }
+
+  var state = { nStr: '555555222222', customBound: null };
+
+  function render(){
+    var numberDisplayEl = document.getElementById('numberDisplay');
+
+    if (state.nStr === '' || state.nStr === '0'){
+      numberDisplayEl.textContent = state.nStr === '' ? 'Type a whole number above.' : 'N must be at least 1.';
+      numberDisplayEl.className = 'number-display empty';
+      document.getElementById('statCards').innerHTML = '';
+      document.getElementById('divisorsExplain').textContent = '';
+      document.getElementById('divisorsTable').innerHTML = '';
+      document.getElementById('remainderTable').innerHTML = '';
+      document.getElementById('truncateNote').innerHTML = '';
+      return;
+    }
+    numberDisplayEl.className = 'number-display';
+
+    var N = BigInt(state.nStr);
+    var sqrtBound = bigIntSqrt(N);
+
+    var requestedBound = state.customBound !== null ? BigInt(state.customBound) : sqrtBound;
+    if (requestedBound < 1n) requestedBound = 1n;
+    var wasCapped = requestedBound > HARD_CAP;
+    var bound = wasCapped ? HARD_CAP : requestedBound;
+    var fullCoverage = bound >= sqrtBound;
+
+    numberDisplayEl.textContent = 'N = ' + N.toString();
+
+    var hits = scanDivisors(N, bound);
+    var noDivisorFound = hits.length === 1 && hits[0] === 1n;
+
+    var primeLabel = !noDivisorFound ? 'No' : (fullCoverage ? 'Yes' : 'Inconclusive');
+    var primeClass = !noDivisorFound ? 'rust' : (fullCoverage ? 'verdigris' : '');
+
+    document.getElementById('statCards').innerHTML =
+      '<div class="stat-card"><p class="stat-label">Digits in N</p><p class="stat-value mono">' + N.toString().length + '</p></div>' +
+      '<div class="stat-card"><p class="stat-label">Bound used' + (state.customBound === null ? ' (=&radic;N)' : '') + '</p><p class="stat-value mono">' + bound.toString() + (wasCapped ? '*' : '') + '</p></div>' +
+      '<div class="stat-card"><p class="stat-label">Divisors &le; bound</p><p class="stat-value mono">' + hits.length + '</p></div>' +
+      '<div class="stat-card"><p class="stat-label">Prime?</p><p class="stat-value mono ' + primeClass + '">' + primeLabel + '</p></div>';
+
+    var divExplainEl = document.getElementById('divisorsExplain');
+    var coverageNote = (noDivisorFound && !fullCoverage)
+      ? ' Bound is below &radic;N = ' + sqrtBound.toString() + ', so this is a partial check &mdash; a larger factor could still exist beyond it, and primality can\'t be concluded either way.'
+      : '';
+    var cappedNote = wasCapped ? ' Requested bound exceeded the ' + HARD_CAP.toString() + ' safety cap, so the scan stopped there instead.' : '';
+    divExplainEl.innerHTML = (noDivisorFound
+      ? (fullCoverage
+          ? 'No divisor from 2 up to &radic;N divides N &mdash; by definition, that makes N <strong>prime</strong>.'
+          : 'No divisor found up to the bound used.')
+      : 'Every T &le; bound where the remainder is 0, paired with its cofactor N/T &mdash; already enough to know N is <strong>not prime</strong>, regardless of how far the bound reaches.') + coverageNote + cappedNote;
+
+    var divRows = hits.map(function(t){
+      var cofactor = N / t;
+      return '<tr class="hit"><td>' + t.toString() + '</td><td>0</td><td>' + cofactor.toString() + '</td></tr>';
+    }).join('');
+    document.getElementById('divisorsTable').innerHTML =
+      '<thead><tr><th>T</th><th>remainder</th><th>N / T (cofactor)</th></tr></thead><tbody>' +
+      (divRows || '<tr><td colspan="3" style="text-align:center;color:var(--ink-soft);">none found</td></tr>') +
+      '</tbody>';
+
+    var previewBound = bound < BigInt(TABLE_PREVIEW_CAP) ? bound : BigInt(TABLE_PREVIEW_CAP);
+    var rows = [];
+    for (var t = 1n; t <= previewBound; t++){
+      var r = N % t;
+      rows.push('<tr' + (r === 0n ? ' class="hit"' : '') + '><td>' + t.toString() + '</td><td>' + r.toString() + '</td></tr>');
+    }
+    document.getElementById('remainderTable').innerHTML =
+      '<thead><tr><th>T</th><th>N mod T</th></tr></thead><tbody>' + rows.join('') + '</tbody>';
+
+    var truncateEl = document.getElementById('truncateNote');
+    if (bound > BigInt(TABLE_PREVIEW_CAP)){
+      truncateEl.innerHTML = '<div class="truncate-note">Showing T = 1 to ' + TABLE_PREVIEW_CAP + ' of ' + bound.toString() +
+        ' &mdash; the full scan still ran to completion, so every divisor above is real and complete; this table is just too long to render in full.</div>';
+    } else {
+      truncateEl.innerHTML = '';
+    }
+  }
+
+  document.getElementById('nInput').addEventListener('input', function(){
+    var v = this.value.replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, '');
+    state.nStr = v;
+    if (this.value !== v) this.value = v;
+    render();
+  });
+  document.getElementById('boundInput').addEventListener('input', function(){
+    var raw = this.value;
+    if (raw === ''){ state.customBound = null; render(); return; }
+    var v = parseInt(raw, 10);
+    if (!isNaN(v) && v >= 1){ state.customBound = v; render(); }
+  });
+  document.querySelectorAll('[data-preset]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var parts = btn.getAttribute('data-preset').split(',');
+      state.nStr = parts[0];
+      state.customBound = parts[1] === '' ? null : parseInt(parts[1], 10);
+      document.getElementById('nInput').value = state.nStr;
+      document.getElementById('boundInput').value = state.customBound === null ? '' : state.customBound;
+      render();
+    });
+  });
+
+  render();
+
+  var THEME_KEY = 'divisor-comb-theme';
+  var themeBtns = document.querySelectorAll('.theme-btn');
+  function applyTheme(choice){
+    if (choice === 'light' || choice === 'dark'){ document.documentElement.setAttribute('data-theme', choice); }
+    else { document.documentElement.removeAttribute('data-theme'); choice = 'system'; }
+    themeBtns.forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-theme-choice') === choice); });
+    try { localStorage.setItem(THEME_KEY, choice); } catch(e){}
+  }
+  var savedTheme = 'system';
+  try { savedTheme = localStorage.getItem(THEME_KEY) || 'system'; } catch(e){}
+  applyTheme(savedTheme);
+  themeBtns.forEach(function(b){ b.addEventListener('click', function(){ applyTheme(b.getAttribute('data-theme-choice')); }); });
+})();
+</script>

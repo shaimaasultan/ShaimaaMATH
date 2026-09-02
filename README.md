@@ -2,7 +2,7 @@
 
 A small family of interactive tools that grew out of a single GeoGebra experiment: what happens if you draw `x mod T` as a literal sawtooth — a "tooth" of width `T`, slope 1, resetting to zero — and then start asking real number-theory questions by *looking* at it instead of computing it?
 
-It turns out almost everything from trial division to the Chinese Remainder Theorem — and even the question of when `mod` itself can be undone, or why a number's own digits hint at what divides it — falls out of one fact: **every tooth has slope exactly 1, always.** That single constraint is the throughline for all twelve tools below.
+It turns out almost everything from trial division to the Chinese Remainder Theorem — and even the question of when `mod` itself can be undone, or why a number's own digits hint at what divides it — falls out of one fact: **every tooth has slope exactly 1, always.** That single constraint is the throughline for all thirteen tools below.
 
 ## The tools
 
@@ -20,8 +20,9 @@ It turns out almost everything from trial division to the Chinese Remainder Theo
 | [`tools/factor-peel.html`](tools/factor-peel.html) | Trial division run to completion: the moment a tooth-width tiles cleanly, peel it off and shrink the segment, re-testing the same `T` until only a prime remains. |
 | [`tools/digit-weights.html`](tools/digit-weights.html) | `N mod T` decomposed by place value — each digit carries a fixed weight `10ᵏ mod T`, and sweeping one digit through 0–9 shows exactly which values would make `N` divisible by `T`. |
 | [`tools/repdigit-comb.html`](tools/repdigit-comb.html) | Build a number from one digit repeated `L` times (`55555`, `7777777`, …) and test every divisor up to a bound — `√N` by default, but overridable to stop early or push out to `N/2` and beyond. |
+| [`tools/divisor-comb.html`](tools/divisor-comb.html) | The same bound-parameterized scan, minus the digit-repeat — type any whole number directly (`555555222222`, or anything else) and test its divisors. |
 
-All twelve tools live in [`tools/`](tools/) and are fully self-contained — open any of them directly in a browser, no build step, no server.
+All thirteen tools live in [`tools/`](tools/) and are fully self-contained — open any of them directly in a browser, no build step, no server.
 
 [`python/`](python/) has command-line ports of Factor Peel — no browser required, and each one pushes the same peeling idea in a different direction:
 
@@ -127,6 +128,8 @@ A repdigit is exactly `d` times a **repunit** — a string of `L` ones: `ddd…d
 For numbers with a lot of digits, testing every `T` up to `√N` can mean hundreds of thousands of candidates — still fast (a 12-digit repdigit's full scan finishes in well under a second), but too many rows to put in an HTML table. The tool always completes the *full* scan regardless — every real divisor gets found and listed with its cofactor — and only caps how much of the raw remainder table it renders, so nothing about the result is ever approximate.
 
 **The bound is a parameter, not a constant.** `√N` is the *complete* range — the minimum needed to guarantee every factor gets found — but it's not the only range worth looking at. Set the bound lower for a quick partial check (any factor found is still real, but failing to find one no longer proves N is prime — the tool says "inconclusive" rather than guessing), or push it out past `√N` — up to `N/2`, or anywhere else — to see further, capped at 2,000,000 candidates so the page stays responsive regardless of what's typed in.
+
+`divisor-comb.html` strips away the one repdigit-specific piece — building `N` from a digit — and leaves everything else: bound, cofactors, the inconclusive-vs-prime distinction, all of it. Type any whole number in directly and it's the exact same scan.
 
 ---
 
