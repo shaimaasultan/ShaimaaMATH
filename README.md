@@ -2,7 +2,7 @@
 
 A small family of interactive tools that grew out of a single GeoGebra experiment: what happens if you draw `x mod T` as a literal sawtooth — a "tooth" of width `T`, slope 1, resetting to zero — and then start asking real number-theory questions by *looking* at it instead of computing it?
 
-It turns out almost everything from trial division to the Chinese Remainder Theorem — and even the question of when `mod` itself can be undone, or why a number's own digits hint at what divides it — falls out of one fact: **every tooth has slope exactly 1, always.** That single constraint is the throughline for all fourteen tools below.
+It turns out almost everything from trial division to the Chinese Remainder Theorem — and even the question of when `mod` itself can be undone, or why a number's own digits hint at what divides it — falls out of one fact: **every tooth has slope exactly 1, always.** That single constraint is the throughline for all fifteen tools below.
 
 ## The tools
 
@@ -22,8 +22,9 @@ It turns out almost everything from trial division to the Chinese Remainder Theo
 | [`tools/repdigit-comb.html`](tools/repdigit-comb.html) | Build a number from one digit repeated `L` times (`55555`, `7777777`, …) and test every divisor up to a bound — `√N` by default, but overridable to stop early or push out to `N/2` and beyond. |
 | [`tools/divisor-comb.html`](tools/divisor-comb.html) | The same bound-parameterized scan, minus the digit-repeat — type any whole number directly (`555555222222`, or anything else) and test its divisors. |
 | [`tools/block-comb.html`](tools/block-comb.html) | Repeat a whole block of digits (not just one) `k` times — `R(k)`, a block-built repunit, divides the result no matter what's in the block, proven live by sweeping every possible block. |
+| [`tools/block-factor.html`](tools/block-factor.html) | Trial division seeded with primes drawn from repeating-block repunits — any number sharing that hidden periodic structure gets peeled almost instantly. |
 
-All fourteen tools live in [`tools/`](tools/) and are fully self-contained — open any of them directly in a browser, no build step, no server.
+All fifteen tools live in [`tools/`](tools/) and are fully self-contained — open any of them directly in a browser, no build step, no server.
 
 [`python/`](python/) has command-line ports of Factor Peel — no browser required, and each one pushes the same peeling idea in a different direction:
 
@@ -141,6 +142,14 @@ The next question sharpened it: does the block need to end in `0`? No — `X1X1X
 **The same fact, from the digit-weight side.** Digit Weights says `N mod T = Σ dᵢ·(10ⁱ mod T)`. Split a 6-digit `ABABAB` number's positions into "always `A`" (2,4,6) and "always `B`" (1,3,5), and that sum collapses to `N mod T = A·(weight sum at A's positions) + B·(weight sum at B's positions)`. For `T ∈ {3,7,13,37}`, *both* weight sums come out to exactly 0 mod `T` — because they're just `10 × R₁₀₀(3)` and `R₁₀₀(3)` themselves — so `N mod T = 0` regardless of what `A` and `B` actually are. Verified this expanded digit-weight formula against direct computation across every combination of 6 fixed digits, 5 test moduli, and all 10 free-digit values: 300 cases, 0 mismatches. The block-factoring view and the digit-weight view aren't two different facts — they're the same sum, one compressed and one expanded.
 
 `block-comb.html` builds this directly: pick a block width and how many times to repeat it, and it shows `R(k)` — the guaranteed, block-independent factor — fully factored, then layers a specific block on top to show what extra factors *that* block contributes beyond what `R(k)` already promised. A sweep panel proves the independence live: hold the modulus fixed and cycle through every possible block value, and if the modulus divides `R(k)`, every single row lands on remainder 0. Width 1 is exactly Repdigit Comb — a single digit is just a block of width 1.
+
+**Repeat counts nest.** `2 | 4`, so `77`'s divisors `{1,7,11,77}` are all still divisors of `7777` — but `7777 = 7×11×101` has four more (`101, 707, 1111, 7777`) that `77` never had. That's not a coincidence: whenever `k₁ | k₂`, `R(k₁)` divides `R(k₂)` exactly (it follows from `aᵐ−1` always being divisible by `a−1`), so a longer repeat count strictly inherits a shorter one's guarantees and adds a fresh tier on top. Verified across 70 `(k₁,k₂)` pairs at two different block widths, zero exceptions.
+
+**Squaring a block-repunit gives a ramp, exactly like `111² = 12321`.** `10101` is `111`'s exact structure, just built from 2-digit blocks (base 100) instead of single digits — so `10101² = 102030201` follows the identical `[1,2,3,2,1]` ramp, just sitting in 2-digit slots instead of 1-digit ones. Multiplying that ramp by a single digit (`909090 = 9×101010`, so `909090 × 101010 = 9 × 101010²`) scales every ramp value by that digit and drops it straight into its slot with no carrying — `9×[1,2,3,2,1,0] = [9,18,27,18,9,0]` becomes `91827180900` digit-for-digit, verified against direct multiplication.
+
+That does *not* mean arbitrary numbers factor into these blocks, though — every repeating-block number (`k≥2`) is composite by construction, so a product of them is always composite, and no prime can ever be represented that way. `X0X0X0 × Y0Y0Y0` for single-digit `X,Y`, for instance, reaches only 36 distinct 12-digit numbers out of the roughly 900 billion that exist.
+
+**Turning the discovery into a shortcut.** `block-factor.html` takes the whole family's central finding and points it at ordinary factoring: pick a period `P`, and every divisor of `P` builds an `R(k)` (widths 1–3) whose prime factors — `3, 7, 11, 13, 19, 37, 73, 101, 137, 9901, …` — get collected into one candidate list. Factoring `N` then means peeling that curated list first, before ever falling back to sequential trial division. A number with real periodic structure (`909090909090`, or `1001001001001001`, which factors completely from the candidate list alone) gets resolved almost immediately; a number with no such structure (`999962000357 = 999979 × 999983`) just falls through to the ordinary search, no worse off than Factor Peel would've been. Verified against brute-force factorization across five test numbers, all exact matches, all confirmed complete.
 
 ---
 

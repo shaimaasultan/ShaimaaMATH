@@ -1,0 +1,382 @@
+<meta charset="UTF-8">
+<title>Block Factor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+
+<style>
+  :root{
+    --bg:#EDEFEA;
+    --surface:#F8F8F3;
+    --ink:#26313A;
+    --ink-soft:#5B6670;
+    --line:#CBCEC2;
+    --brass:#B8863B;
+    --brass-soft:rgba(184,134,59,.14);
+    --rust:#B4502E;
+    --rust-soft:rgba(180,80,46,.13);
+    --verdigris:#4C7A6E;
+    --verdigris-soft:rgba(76,122,110,.14);
+    --on-accent:#221703;
+    --shadow:rgba(38,49,58,.10);
+
+    --font-display:'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif;
+    --font-body:'IBM Plex Sans', system-ui, sans-serif;
+    --font-mono:'IBM Plex Mono', 'Courier New', monospace;
+  }
+
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#15191B; --surface:#1F2528; --ink:#E9E9DE; --ink-soft:#98A1A5; --line:#394045;
+      --brass:#DBA658; --brass-soft:rgba(219,166,88,.16);
+      --rust:#E38158; --rust-soft:rgba(227,129,88,.16);
+      --verdigris:#74B7A2; --verdigris-soft:rgba(116,183,162,.16);
+      --on-accent:#1A1000;
+      --shadow:rgba(0,0,0,.4);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#15191B; --surface:#1F2528; --ink:#E9E9DE; --ink-soft:#98A1A5; --line:#394045;
+    --brass:#DBA658; --brass-soft:rgba(219,166,88,.16);
+    --rust:#E38158; --rust-soft:rgba(227,129,88,.16);
+    --verdigris:#74B7A2; --verdigris-soft:rgba(116,183,162,.16);
+    --on-accent:#1A1000;
+    --shadow:rgba(0,0,0,.4);
+  }
+
+  *{ box-sizing:border-box; }
+  html{ background:var(--bg); }
+  body{ margin:0; background:var(--bg); color:var(--ink); font-family:var(--font-body); line-height:1.5; -webkit-font-smoothing:antialiased; }
+  .mono{ font-family:var(--font-mono); font-variant-numeric:tabular-nums; }
+
+  .page{ max-width:1080px; margin:0 auto; padding:3.2rem 1.5rem 5rem; }
+
+  .topbar{ display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1.6rem; }
+  .theme-toggle{ display:flex; border:1px solid var(--line); border-radius:2px; overflow:hidden; flex-shrink:0; }
+  .theme-btn{
+    font-family:var(--font-mono); font-size:.68rem; letter-spacing:.06em; text-transform:uppercase;
+    padding:.4em .75em; border:none; border-right:1px solid var(--line);
+    background:var(--surface); color:var(--ink-soft); cursor:pointer; transition:background .15s ease, color .15s ease;
+  }
+  .theme-btn:last-child{ border-right:none; }
+  .theme-btn:hover{ color:var(--ink); }
+  .theme-btn:focus-visible{ outline:2px solid var(--brass); outline-offset:-2px; }
+  .theme-btn.active{ background:var(--brass); color:var(--on-accent); }
+
+  .intro{ max-width:760px; margin:0 0 2.4rem; animation:rise .5s ease both; }
+  .eyebrow{ font-family:var(--font-mono); font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; color:var(--brass); margin:0 0 .8rem; }
+  .companion-note{ font-family:var(--font-mono); font-size:.72rem; letter-spacing:.02em; color:var(--ink-soft); margin:-.4rem 0 1.2rem; }
+  h1{ font-family:var(--font-display); font-weight:700; font-size:clamp(2.1rem, 4.6vw, 3rem); letter-spacing:-.01em; text-wrap:balance; margin:0 0 1rem; color:var(--ink); }
+  .lede{ font-size:1.05rem; color:var(--ink-soft); max-width:70ch; margin:0; }
+  .lede em{ font-style:normal; color:var(--ink); }
+  .lede .mono{ color:var(--ink); font-size:.95em; }
+
+  .rail{
+    display:flex; flex-wrap:wrap; align-items:center; gap:1rem 1.6rem;
+    padding:1.1rem 1.4rem; background:var(--surface); border:1px solid var(--line);
+    border-radius:3px; box-shadow:0 1px 2px var(--shadow); margin:2rem 0 1.6rem;
+  }
+  .rail.tight{ margin-top:-0.8rem; }
+  .field{ display:flex; align-items:center; gap:.5rem; }
+  .field label{ font-family:var(--font-mono); font-size:.78rem; color:var(--ink-soft); }
+  .field input[type="number"]{
+    font-family:var(--font-mono); font-size:.95rem; width:6em; padding:.4em .55em;
+    border:1px solid var(--line); background:var(--bg); color:var(--ink); border-radius:2px;
+  }
+  .field input[type="text"]{
+    font-family:var(--font-mono); font-size:.95rem; width:18em; padding:.4em .55em;
+    border:1px solid var(--line); background:var(--bg); color:var(--ink); border-radius:2px;
+  }
+  .field input:focus-visible{ outline:2px solid var(--brass); outline-offset:1px; }
+
+  .presets{ display:flex; gap:.5rem; flex-wrap:wrap; }
+  .btn{
+    font-family:var(--font-display); font-weight:600; font-size:.8rem; letter-spacing:.02em;
+    border:1px solid var(--line); background:var(--bg); color:var(--ink);
+    padding:.45em .85em; border-radius:2px; cursor:pointer; transition:background .15s ease, border-color .15s ease;
+  }
+  .btn:hover{ border-color:var(--ink-soft); }
+  .btn:focus-visible{ outline:2px solid var(--brass); outline-offset:2px; }
+
+  .results{ display:grid; grid-template-columns:repeat(4, 1fr); gap:.9rem; margin-bottom:1.6rem; }
+  .stat-card{
+    background:var(--surface); border:1px solid var(--line); border-radius:3px;
+    box-shadow:0 1px 2px var(--shadow); padding:.85rem .8rem; text-align:center;
+  }
+  .stat-label{ font-family:var(--font-mono); font-size:.64rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); margin:0 0 .3rem; }
+  .stat-value{ font-size:1.25rem; font-weight:700; font-family:var(--font-display); color:var(--ink); }
+  .stat-value.rust{ color:var(--rust); }
+  .stat-value.verdigris{ color:var(--verdigris); }
+
+  .panel{
+    background:var(--surface); border:1px solid var(--line); border-radius:3px;
+    box-shadow:0 1px 2px var(--shadow); padding:1.2rem 1.3rem; margin-bottom:1.6rem;
+  }
+  .panel h2{ font-family:var(--font-display); font-size:1rem; font-weight:600; margin:0 0 .8rem; color:var(--ink); }
+  .panel p{ margin:0 0 .8rem; font-size:.9rem; color:var(--ink-soft); }
+  .panel p:last-child{ margin-bottom:0; }
+  .panel .mono{ color:var(--ink); }
+
+  table.candidate-table{ width:100%; border-collapse:collapse; font-family:var(--font-mono); font-size:.85rem; }
+  table.candidate-table th, table.candidate-table td{ text-align:left; padding:.4em .6em; border-bottom:1px solid var(--line); }
+  table.candidate-table th{ font-family:var(--font-mono); font-size:.68rem; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-soft); font-weight:600; }
+  .table-scroll{ max-height:320px; overflow-y:auto; overflow-x:auto; border:1px solid var(--line); border-radius:2px; }
+
+  .factor-chip{ font-family:var(--font-mono); font-size:.85rem; padding:.3em .6em; border-radius:2px; display:inline-block; margin:.15em; }
+  .factor-chip.smart{ background:var(--verdigris-soft); color:var(--verdigris); font-weight:600; }
+  .factor-chip.sequential{ background:var(--rust-soft); color:var(--rust); font-weight:600; }
+  .legend{ display:flex; gap:1.2rem; flex-wrap:wrap; margin-bottom:.8rem; font-family:var(--font-mono); font-size:.76rem; }
+  .legend span{ display:inline-flex; align-items:center; gap:.4em; color:var(--ink-soft); }
+  .legend i{ width:10px; height:10px; border-radius:2px; display:inline-block; }
+
+  .number-display{
+    font-family:var(--font-mono); font-size:1.1rem; word-break:break-all;
+    background:var(--bg); border:1px solid var(--line); border-radius:2px; padding:.8rem 1rem; margin-bottom:1rem;
+  }
+
+  @keyframes rise{ from{ opacity:0; transform:translateY(6px);} to{ opacity:1; transform:translateY(0);} }
+  @media (prefers-reduced-motion: reduce){ *, *::before, *::after{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; } }
+
+  .credit{ margin-top:3rem; padding-top:1.2rem; border-top:1px solid var(--line); font-family:var(--font-mono); font-size:.76rem; color:var(--ink-soft); text-align:center; }
+  .credit strong{ color:var(--ink); font-weight:600; }
+
+  @media (max-width:760px){ .results{ grid-template-columns:repeat(2,1fr); } }
+</style>
+
+<div class="page">
+
+  <div class="topbar">
+    <p class="eyebrow">Trial division, seeded with primes repeating-block numbers already know about</p>
+    <div class="theme-toggle" role="group" aria-label="Theme">
+      <button type="button" class="theme-btn" data-theme-choice="system">Auto</button>
+      <button type="button" class="theme-btn" data-theme-choice="light">Light</button>
+      <button type="button" class="theme-btn" data-theme-choice="dark">Dark</button>
+    </div>
+  </div>
+
+  <header class="intro">
+    <h1>Block Factor</h1>
+    <p class="companion-note">capstone of the Digit Weights / Repdigit / Divisor / Block Comb line — turns their shared discovery into a factoring shortcut</p>
+    <p class="lede">
+      Every divisor of a period <span class="mono">P</span> gives a block-repunit <span class="mono">R(k)</span> (width 1, 2, or 3, repeated
+      <span class="mono">k</span> times) with its own guaranteed prime factors — <span class="mono">3, 7, 11, 13, 37, 101, 9901, …</span> — the
+      same primes this whole family of tools kept finding. Collect all of them into one candidate list, and any number that happens to share
+      that hidden periodic structure gets peeled almost instantly, before falling back to ordinary trial division for whatever's left.
+    </p>
+  </header>
+
+  <section class="rail" aria-label="Controls">
+    <div class="field"><label for="nInput">N</label><input id="nInput" type="text" inputmode="numeric" value="909090909090" /></div>
+    <div class="field"><label for="pInput">period P</label><input id="pInput" type="number" min="2" max="24" value="12" /></div>
+  </section>
+
+  <section class="rail tight" aria-label="Presets">
+    <div class="presets">
+      <button class="btn" data-preset="909090909090,12">909090909090</button>
+      <button class="btn" data-preset="1001001001001001,12">1001001001001001 (all smart)</button>
+      <button class="btn" data-preset="555555555555,12">555555555555</button>
+      <button class="btn" data-preset="91827180900,12">91827180900</button>
+      <button class="btn" data-preset="999962000357,12">999962000357 (no structure)</button>
+    </div>
+  </section>
+
+  <div class="panel">
+    <h2>Candidate primes for period P=<span id="pLabel"></span></h2>
+    <p id="candidateExplain"></p>
+    <div class="table-scroll">
+      <table class="candidate-table" id="candidateTable"></table>
+    </div>
+  </div>
+
+  <section class="results" id="statCards" aria-label="Factoring statistics"></section>
+
+  <div class="panel">
+    <h2>Factoring N</h2>
+    <div class="number-display" id="numberDisplay"></div>
+    <div class="legend">
+      <span><i style="background:var(--verdigris)"></i>found via the candidate list</span>
+      <span><i style="background:var(--rust)"></i>found via ordinary sequential trial division</span>
+    </div>
+    <div id="factorChips"></div>
+    <p id="completeNote"></p>
+  </div>
+
+  <footer class="credit">Author: <strong>Shaimaa Said Soltan</strong> · Built with Claude</footer>
+
+</div>
+
+<script>
+(function(){
+  var HARD_CAP = 2000000n;
+  var WIDTHS = [1, 2, 3];
+
+  function bigIntSqrt(value){
+    if (value < 2n) return value;
+    function iter(n, x0){
+      var x1 = (n / x0 + x0) >> 1n;
+      if (x0 === x1 || x0 === x1 - 1n) return x0;
+      return iter(n, x1);
+    }
+    return iter(value, value);
+  }
+
+  function Rbase(base, k){
+    return (base ** BigInt(k) - 1n) / (base - 1n);
+  }
+
+  function divisorsOf(n){
+    var d = [];
+    for (var i = 1; i <= n; i++) if (n % i === 0) d.push(i);
+    return d;
+  }
+
+  function primeFactorsBounded(n){
+    var factors = [];
+    var remaining = n;
+    var t = 2n;
+    while (t * t <= remaining && t <= HARD_CAP){
+      if (remaining % t === 0n){ factors.push(t); remaining /= t; }
+      else t++;
+    }
+    var complete = t * t > remaining;
+    if (complete && remaining > 1n) factors.push(remaining);
+    return { factors: factors, complete: complete, remaining: complete ? 1n : remaining };
+  }
+
+  function buildCandidates(P){
+    var ks = divisorsOf(P).filter(function(k){ return k > 1; });
+    var candidates = [];
+    var sources = {};
+    WIDTHS.forEach(function(W){
+      var base = 10n ** BigInt(W);
+      ks.forEach(function(k){
+        var R = Rbase(base, k);
+        var res = primeFactorsBounded(R);
+        res.factors.forEach(function(p){
+          var key = p.toString();
+          if (candidates.indexOf(p) === -1) candidates.push(p);
+          if (!sources[key]) sources[key] = [];
+          sources[key].push('W=' + W + ',k=' + k);
+        });
+      });
+    });
+    candidates.sort(function(a, b){ return a < b ? -1 : (a > b ? 1 : 0); });
+    return { candidates: candidates, sources: sources };
+  }
+
+  function factorSmart(N, candidatePrimes){
+    var remaining = N;
+    var steps = [];
+    candidatePrimes.forEach(function(p){
+      while (remaining % p === 0n){ steps.push({ p: p, via: 'smart' }); remaining /= p; }
+    });
+    var t = 2n;
+    while (t * t <= remaining && t <= HARD_CAP){
+      if (remaining % t === 0n){ steps.push({ p: t, via: 'sequential' }); remaining /= t; }
+      else t++;
+    }
+    var complete = t * t > remaining;
+    if (complete && remaining > 1n) steps.push({ p: remaining, via: 'sequential' });
+    return { steps: steps, complete: complete, remaining: complete ? 1n : remaining };
+  }
+
+  function exponentForm(steps){
+    if (steps.length === 0) return '1 (no prime factors)';
+    var counts = [];
+    steps.forEach(function(s){
+      var last = counts[counts.length - 1];
+      if (last && last.p === s.p) last.e++;
+      else counts.push({ p: s.p, e: 1 });
+    });
+    return counts.map(function(c){ return c.e > 1 ? c.p.toString() + '<sup>' + c.e + '</sup>' : c.p.toString(); }).join(' &times; ');
+  }
+
+  var state = { nStr: '909090909090', P: 12 };
+
+  function render(){
+    var P = state.P;
+    document.getElementById('pLabel').textContent = P;
+
+    var start = performance.now();
+    var built = buildCandidates(P);
+    var buildMs = performance.now() - start;
+
+    document.getElementById('candidateExplain').innerHTML =
+      'Divisors of ' + P + ' greater than 1: <span class="mono">' + divisorsOf(P).filter(function(k){return k>1;}).join(', ') + '</span>. ' +
+      'For each, R(k) is computed at widths 1&ndash;3 and fully factored (bounded scan) &mdash; ' + built.candidates.length + ' distinct primes found in ' + buildMs.toFixed(1) + 'ms.';
+
+    document.getElementById('candidateTable').innerHTML =
+      '<thead><tr><th>prime</th><th>found from</th></tr></thead><tbody>' +
+      built.candidates.map(function(p){
+        return '<tr><td>' + p.toString() + '</td><td>' + built.sources[p.toString()].join('; ') + '</td></tr>';
+      }).join('') + '</tbody>';
+
+    if (state.nStr === '' || state.nStr === '0'){
+      document.getElementById('numberDisplay').textContent = state.nStr === '' ? 'Type a whole number above.' : 'N must be at least 1.';
+      document.getElementById('statCards').innerHTML = '';
+      document.getElementById('factorChips').innerHTML = '';
+      document.getElementById('completeNote').innerHTML = '';
+      return;
+    }
+
+    var N = BigInt(state.nStr);
+    document.getElementById('numberDisplay').textContent = 'N = ' + N.toString();
+
+    var t0 = performance.now();
+    var result = factorSmart(N, built.candidates);
+    var factorMs = performance.now() - t0;
+
+    var smartCount = result.steps.filter(function(s){ return s.via === 'smart'; }).length;
+    var seqCount = result.steps.filter(function(s){ return s.via === 'sequential'; }).length;
+
+    document.getElementById('statCards').innerHTML =
+      '<div class="stat-card"><p class="stat-label">Total factors</p><p class="stat-value mono">' + result.steps.length + '</p></div>' +
+      '<div class="stat-card"><p class="stat-label">Via candidate list</p><p class="stat-value mono verdigris">' + smartCount + '</p></div>' +
+      '<div class="stat-card"><p class="stat-label">Via sequential fallback</p><p class="stat-value mono ' + (seqCount>0?'rust':'') + '">' + seqCount + '</p></div>' +
+      '<div class="stat-card"><p class="stat-label">Factor time</p><p class="stat-value mono">' + factorMs.toFixed(1) + 'ms</p></div>';
+
+    document.getElementById('factorChips').innerHTML = result.steps.map(function(s){
+      return '<span class="factor-chip ' + s.via + '">' + s.p.toString() + '</span>';
+    }).join('') + '<p style="margin-top:.8rem;">N = ' + exponentForm(result.steps) + '</p>';
+
+    document.getElementById('completeNote').innerHTML = result.complete
+      ? ''
+      : 'Search capped at ' + HARD_CAP.toString() + ' &mdash; remaining <span class="mono">' + result.remaining.toString() + '</span> is not fully confirmed prime.';
+  }
+
+  document.getElementById('nInput').addEventListener('input', function(){
+    var v = this.value.replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, '');
+    state.nStr = v;
+    if (this.value !== v) this.value = v;
+    render();
+  });
+  document.getElementById('pInput').addEventListener('input', function(){
+    var v = parseInt(this.value, 10);
+    if (!isNaN(v) && v >= 2 && v <= 24){ state.P = v; render(); }
+  });
+  document.querySelectorAll('[data-preset]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var parts = btn.getAttribute('data-preset').split(',');
+      state.nStr = parts[0];
+      state.P = parseInt(parts[1], 10);
+      document.getElementById('nInput').value = state.nStr;
+      document.getElementById('pInput').value = state.P;
+      render();
+    });
+  });
+
+  render();
+
+  var THEME_KEY = 'block-factor-theme';
+  var themeBtns = document.querySelectorAll('.theme-btn');
+  function applyTheme(choice){
+    if (choice === 'light' || choice === 'dark'){ document.documentElement.setAttribute('data-theme', choice); }
+    else { document.documentElement.removeAttribute('data-theme'); choice = 'system'; }
+    themeBtns.forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-theme-choice') === choice); });
+    try { localStorage.setItem(THEME_KEY, choice); } catch(e){}
+  }
+  var savedTheme = 'system';
+  try { savedTheme = localStorage.getItem(THEME_KEY) || 'system'; } catch(e){}
+  applyTheme(savedTheme);
+  themeBtns.forEach(function(b){ b.addEventListener('click', function(){ applyTheme(b.getAttribute('data-theme-choice')); }); });
+})();
+</script>
