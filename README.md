@@ -2,7 +2,7 @@
 
 A small family of interactive tools that grew out of a single GeoGebra experiment: what happens if you draw `x mod T` as a literal sawtooth — a "tooth" of width `T`, slope 1, resetting to zero — and then start asking real number-theory questions by *looking* at it instead of computing it?
 
-It turns out almost everything from trial division to the Chinese Remainder Theorem — and even the question of when `mod` itself can be undone, or why a number's own digits hint at what divides it — falls out of one fact: **every tooth has slope exactly 1, always.** That single constraint is the throughline for all eleven tools below.
+It turns out almost everything from trial division to the Chinese Remainder Theorem — and even the question of when `mod` itself can be undone, or why a number's own digits hint at what divides it — falls out of one fact: **every tooth has slope exactly 1, always.** That single constraint is the throughline for all twelve tools below.
 
 ## The tools
 
@@ -19,8 +19,9 @@ It turns out almost everything from trial division to the Chinese Remainder Theo
 | [`tools/fold-ratio.html`](tools/fold-ratio.html) | Generalizes mod and the original construction into one dial `m = K/P`. Below `m=2` it's lossy, at exactly `m=2` it's a perfect bijection, above it stays injective but opens gaps. |
 | [`tools/factor-peel.html`](tools/factor-peel.html) | Trial division run to completion: the moment a tooth-width tiles cleanly, peel it off and shrink the segment, re-testing the same `T` until only a prime remains. |
 | [`tools/digit-weights.html`](tools/digit-weights.html) | `N mod T` decomposed by place value — each digit carries a fixed weight `10ᵏ mod T`, and sweeping one digit through 0–9 shows exactly which values would make `N` divisible by `T`. |
+| [`tools/repdigit-comb.html`](tools/repdigit-comb.html) | Build a number from one digit repeated `L` times (`55555`, `7777777`, …) and test every divisor up to `√N`, with every real factor paired against its cofactor. |
 
-All eleven tools live in [`tools/`](tools/) and are fully self-contained — open any of them directly in a browser, no build step, no server.
+All twelve tools live in [`tools/`](tools/) and are fully self-contained — open any of them directly in a browser, no build step, no server.
 
 [`python/`](python/) has command-line ports of Factor Peel — no browser required, and each one pushes the same peeling idea in a different direction:
 
@@ -116,6 +117,14 @@ digit → N            N mod 19
 ```
 
 That's the honest version of "this digit gives it a divisor": no single digit *creates* divisibility by itself — the other six digits already sum to a fixed residue mod 19, and the one digit at that position is the unique value (here) that cancels it out. Change the digit, change the cancellation, lose the factor. The tool's sweep panel runs this for any digit of any number against any `T`, so that claim is something to check rather than take on faith.
+
+## Repdigits: what happens when every digit is the same one
+
+`digit-weights.html` asks what one digit contributes. `repdigit-comb.html` asks the opposite question: build a number where *every* digit is identical — `d` repeated `L` times (`5` → `55555`, `7` → `7777777`) — and see what falls out of the pure repetition. Every candidate divisor from 1 up to `√N` gets tested; anything larger would have to pair with a factor smaller than `√N`, already caught on the way there — the same complete-coverage argument Sawtooth Sieve makes for a single number, just run to find every factor instead of stopping at the first one.
+
+A repdigit is exactly `d` times a **repunit** — a string of `L` ones: `ddd…d = d × (10^L − 1)/9`. That reconnects straight to Digit Weights' weight cycles: for almost every prime `p` coprime to 10, `p` divides the repunit of length `L` exactly when `ord_p(10)` — that same weight-cycle period — divides `L`. Checked this against brute force before trusting it (291 cases, 0 mismatches) and immediately found the one exception: `p = 3` doesn't follow the order rule at all. `10 ≡ 1 (mod 3)` makes `ord_3(10) = 1`, which would wrongly predict 3 divides *every* repunit — but `3 ∤ 111` is false and `3 ∤ 1` is true, so that can't be right. The actual reason is that 3 also divides the 9 in the repunit's own denominator, which (via the Lifting-the-Exponent lemma) makes `3 | R_L` track `3 | L` directly instead — the ordinary digit-sum rule, not the order rule. One coprime prime, and it's the odd one out even inside its own family of shortcuts.
+
+For numbers with a lot of digits, testing every `T` up to `√N` can mean hundreds of thousands of candidates — still fast (a 12-digit repdigit's full scan finishes in well under a second), but too many rows to put in an HTML table. The tool always completes the *full* scan regardless — every real divisor gets found and listed with its cofactor — and only caps how much of the raw remainder table it renders, so nothing about the result is ever approximate.
 
 ---
 
