@@ -153,20 +153,25 @@
       Pick a digit <span class="mono">d</span> (1–9) and it builds <span class="mono">d</span> repeated <span class="mono">L</span> times —
       by default, <span class="mono">L = d</span>, so <span class="mono">5</span> becomes <span class="mono">55555</span> and
       <span class="mono">7</span> becomes <span class="mono">7777777</span>; set <span class="mono">L</span> yourself to override that. Every
-      candidate divisor from 1 up to <span class="mono">√N</span> gets tested — that's the complete range, since any factor larger than
-      <span class="mono">√N</span> must pair with one smaller than it, already caught on the way there.
+      candidate divisor from 1 up to <span class="mono">√N</span> gets tested by default — the complete range, since any factor larger than
+      <span class="mono">√N</span> must pair with one smaller than it, already caught on the way there. Set <span class="mono">bound</span>
+      yourself to stop earlier (a quick partial check — divisibility found stays real, but "prime" can no longer be concluded) or go further
+      (up to <span class="mono">N/2</span>, or anywhere else); results past a few million candidates get capped so the page stays responsive.
     </p>
   </header>
 
   <section class="rail" aria-label="Controls">
     <div class="field"><label for="dInput">digit d</label><input id="dInput" type="number" min="1" max="9" value="5" /></div>
     <div class="field"><label for="lInput">length L</label><input id="lInput" type="number" min="1" max="12" placeholder="= d" /><span class="hint">blank = d</span></div>
+    <div class="field"><label for="boundInput">bound</label><input id="boundInput" type="number" min="1" placeholder="= &#8730;N" /><span class="hint">blank = &radic;N</span></div>
     <div class="presets">
-      <button class="btn" data-preset="5,">d=5 (default L)</button>
-      <button class="btn" data-preset="7,">d=7 (default L)</button>
-      <button class="btn" data-preset="1,7">d=1, L=7 (repunit)</button>
-      <button class="btn" data-preset="3,6">d=3, L=6</button>
-      <button class="btn" data-preset="9,12">d=9, L=12</button>
+      <button class="btn" data-preset="5,,">d=5 (default L, &radic;N)</button>
+      <button class="btn" data-preset="7,,">d=7 (default L, &radic;N)</button>
+      <button class="btn" data-preset="1,7,">d=1, L=7 (repunit)</button>
+      <button class="btn" data-preset="3,6,">d=3, L=6</button>
+      <button class="btn" data-preset="9,12,">d=9, L=12</button>
+      <button class="btn" data-preset="5,5,27777">d=5, bound=N/2</button>
+      <button class="btn" data-preset="7,7,100">d=7, bound=100 (partial)</button>
     </div>
   </section>
 
@@ -183,7 +188,7 @@
   </div>
 
   <div class="panel">
-    <h2>Full remainder table, T = 1 to √N</h2>
+    <h2>Full remainder table, T = 1 to bound</h2>
     <div id="truncateNote"></div>
     <div class="table-scroll">
       <table class="remainder-table" id="remainderTable"></table>
@@ -233,29 +238,45 @@
     return hits;
   }
 
-  var state = { d: 5, L: null };
+  var HARD_CAP = 2000000n;
+  var state = { d: 5, L: null, customBound: null };
 
   function render(){
     var d = state.d;
     var L = state.L || d;
     var N = buildRepdigit(d, L);
-    var bound = bigIntSqrt(N);
+    var sqrtBound = bigIntSqrt(N);
+
+    var requestedBound = state.customBound !== null ? BigInt(state.customBound) : sqrtBound;
+    if (requestedBound < 1n) requestedBound = 1n;
+    var wasCapped = requestedBound > HARD_CAP;
+    var bound = wasCapped ? HARD_CAP : requestedBound;
+    var fullCoverage = bound >= sqrtBound;
 
     document.getElementById('numberDisplay').textContent = 'N = ' + N.toString();
 
     var hits = scanDivisors(N, bound);
-    var isPrime = hits.length === 1 && hits[0] === 1n;
+    var noDivisorFound = hits.length === 1 && hits[0] === 1n;
+
+    var primeLabel = !noDivisorFound ? 'No' : (fullCoverage ? 'Yes' : 'Inconclusive');
+    var primeClass = !noDivisorFound ? 'rust' : (fullCoverage ? 'verdigris' : '');
 
     document.getElementById('statCards').innerHTML =
       '<div class="stat-card"><p class="stat-label">Digits in N</p><p class="stat-value mono">' + N.toString().length + '</p></div>' +
-      '<div class="stat-card"><p class="stat-label">&radic;N bound</p><p class="stat-value mono">' + bound.toString() + '</p></div>' +
-      '<div class="stat-card"><p class="stat-label">Divisors &le; &radic;N</p><p class="stat-value mono">' + hits.length + '</p></div>' +
-      '<div class="stat-card"><p class="stat-label">Prime?</p><p class="stat-value mono ' + (isPrime ? 'verdigris' : 'rust') + '">' + (isPrime ? 'Yes' : 'No') + '</p></div>';
+      '<div class="stat-card"><p class="stat-label">Bound used' + (state.customBound === null ? ' (=&radic;N)' : '') + '</p><p class="stat-value mono">' + bound.toString() + (wasCapped ? '*' : '') + '</p></div>' +
+      '<div class="stat-card"><p class="stat-label">Divisors &le; bound</p><p class="stat-value mono">' + hits.length + '</p></div>' +
+      '<div class="stat-card"><p class="stat-label">Prime?</p><p class="stat-value mono ' + primeClass + '">' + primeLabel + '</p></div>';
 
     var divExplainEl = document.getElementById('divisorsExplain');
-    divExplainEl.innerHTML = isPrime
-      ? 'No divisor from 2 up to &radic;N divides N &mdash; by definition, that makes N <strong>prime</strong>.'
-      : 'Every T &le; &radic;N where the remainder is 0, paired with its cofactor N/T (the matching divisor on the other side of &radic;N).';
+    var coverageNote = (noDivisorFound && !fullCoverage)
+      ? ' Bound is below &radic;N = ' + sqrtBound.toString() + ', so this is a partial check &mdash; a larger factor could still exist beyond it, and primality can\'t be concluded either way.'
+      : '';
+    var cappedNote = wasCapped ? ' Requested bound exceeded the ' + HARD_CAP.toString() + ' safety cap, so the scan stopped there instead.' : '';
+    divExplainEl.innerHTML = (noDivisorFound
+      ? (fullCoverage
+          ? 'No divisor from 2 up to &radic;N divides N &mdash; by definition, that makes N <strong>prime</strong>.'
+          : 'No divisor found up to the bound used.')
+      : 'Every T &le; bound where the remainder is 0, paired with its cofactor N/T &mdash; already enough to know N is <strong>not prime</strong>, regardless of how far the bound reaches.') + coverageNote + cappedNote;
 
     var divRows = hits.map(function(t){
       var cofactor = N / t;
@@ -294,13 +315,21 @@
     var v = parseInt(raw, 10);
     if (!isNaN(v) && v >= 1 && v <= 12){ state.L = v; render(); }
   });
+  document.getElementById('boundInput').addEventListener('input', function(){
+    var raw = this.value;
+    if (raw === ''){ state.customBound = null; render(); return; }
+    var v = parseInt(raw, 10);
+    if (!isNaN(v) && v >= 1){ state.customBound = v; render(); }
+  });
   document.querySelectorAll('[data-preset]').forEach(function(btn){
     btn.addEventListener('click', function(){
       var parts = btn.getAttribute('data-preset').split(',');
       state.d = parseInt(parts[0], 10);
       state.L = parts[1] === '' ? null : parseInt(parts[1], 10);
+      state.customBound = parts[2] === '' ? null : parseInt(parts[2], 10);
       document.getElementById('dInput').value = state.d;
       document.getElementById('lInput').value = state.L === null ? '' : state.L;
+      document.getElementById('boundInput').value = state.customBound === null ? '' : state.customBound;
       render();
     });
   });

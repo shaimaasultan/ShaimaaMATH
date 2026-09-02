@@ -19,7 +19,7 @@ It turns out almost everything from trial division to the Chinese Remainder Theo
 | [`tools/fold-ratio.html`](tools/fold-ratio.html) | Generalizes mod and the original construction into one dial `m = K/P`. Below `m=2` it's lossy, at exactly `m=2` it's a perfect bijection, above it stays injective but opens gaps. |
 | [`tools/factor-peel.html`](tools/factor-peel.html) | Trial division run to completion: the moment a tooth-width tiles cleanly, peel it off and shrink the segment, re-testing the same `T` until only a prime remains. |
 | [`tools/digit-weights.html`](tools/digit-weights.html) | `N mod T` decomposed by place value — each digit carries a fixed weight `10ᵏ mod T`, and sweeping one digit through 0–9 shows exactly which values would make `N` divisible by `T`. |
-| [`tools/repdigit-comb.html`](tools/repdigit-comb.html) | Build a number from one digit repeated `L` times (`55555`, `7777777`, …) and test every divisor up to `√N`, with every real factor paired against its cofactor. |
+| [`tools/repdigit-comb.html`](tools/repdigit-comb.html) | Build a number from one digit repeated `L` times (`55555`, `7777777`, …) and test every divisor up to a bound — `√N` by default, but overridable to stop early or push out to `N/2` and beyond. |
 
 All twelve tools live in [`tools/`](tools/) and are fully self-contained — open any of them directly in a browser, no build step, no server.
 
@@ -125,6 +125,8 @@ That's the honest version of "this digit gives it a divisor": no single digit *c
 A repdigit is exactly `d` times a **repunit** — a string of `L` ones: `ddd…d = d × (10^L − 1)/9`. That reconnects straight to Digit Weights' weight cycles: for almost every prime `p` coprime to 10, `p` divides the repunit of length `L` exactly when `ord_p(10)` — that same weight-cycle period — divides `L`. Checked this against brute force before trusting it (291 cases, 0 mismatches) and immediately found the one exception: `p = 3` doesn't follow the order rule at all. `10 ≡ 1 (mod 3)` makes `ord_3(10) = 1`, which would wrongly predict 3 divides *every* repunit — but `3 ∤ 111` is false and `3 ∤ 1` is true, so that can't be right. The actual reason is that 3 also divides the 9 in the repunit's own denominator, which (via the Lifting-the-Exponent lemma) makes `3 | R_L` track `3 | L` directly instead — the ordinary digit-sum rule, not the order rule. One coprime prime, and it's the odd one out even inside its own family of shortcuts.
 
 For numbers with a lot of digits, testing every `T` up to `√N` can mean hundreds of thousands of candidates — still fast (a 12-digit repdigit's full scan finishes in well under a second), but too many rows to put in an HTML table. The tool always completes the *full* scan regardless — every real divisor gets found and listed with its cofactor — and only caps how much of the raw remainder table it renders, so nothing about the result is ever approximate.
+
+**The bound is a parameter, not a constant.** `√N` is the *complete* range — the minimum needed to guarantee every factor gets found — but it's not the only range worth looking at. Set the bound lower for a quick partial check (any factor found is still real, but failing to find one no longer proves N is prime — the tool says "inconclusive" rather than guessing), or push it out past `√N` — up to `N/2`, or anywhere else — to see further, capped at 2,000,000 candidates so the page stays responsive regardless of what's typed in.
 
 ---
 
