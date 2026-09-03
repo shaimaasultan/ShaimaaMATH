@@ -1,0 +1,376 @@
+<meta charset="UTF-8">
+<title>Bucket Split</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+
+<style>
+  :root{
+    --bg:#EDEFEA;
+    --surface:#F8F8F3;
+    --ink:#26313A;
+    --ink-soft:#5B6670;
+    --line:#CBCEC2;
+    --brass:#B8863B;
+    --brass-soft:rgba(184,134,59,.14);
+    --rust:#B4502E;
+    --rust-soft:rgba(180,80,46,.13);
+    --verdigris:#4C7A6E;
+    --verdigris-soft:rgba(76,122,110,.14);
+    --on-accent:#221703;
+    --shadow:rgba(38,49,58,.10);
+
+    --font-display:'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif;
+    --font-body:'IBM Plex Sans', system-ui, sans-serif;
+    --font-mono:'IBM Plex Mono', 'Courier New', monospace;
+  }
+
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#15191B; --surface:#1F2528; --ink:#E9E9DE; --ink-soft:#98A1A5; --line:#394045;
+      --brass:#DBA658; --brass-soft:rgba(219,166,88,.16);
+      --rust:#E38158; --rust-soft:rgba(227,129,88,.16);
+      --verdigris:#74B7A2; --verdigris-soft:rgba(116,183,162,.16);
+      --on-accent:#1A1000;
+      --shadow:rgba(0,0,0,.4);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#15191B; --surface:#1F2528; --ink:#E9E9DE; --ink-soft:#98A1A5; --line:#394045;
+    --brass:#DBA658; --brass-soft:rgba(219,166,88,.16);
+    --rust:#E38158; --rust-soft:rgba(227,129,88,.16);
+    --verdigris:#74B7A2; --verdigris-soft:rgba(116,183,162,.16);
+    --on-accent:#1A1000;
+    --shadow:rgba(0,0,0,.4);
+  }
+
+  *{ box-sizing:border-box; }
+  html{ background:var(--bg); }
+  body{ margin:0; background:var(--bg); color:var(--ink); font-family:var(--font-body); line-height:1.5; -webkit-font-smoothing:antialiased; }
+  .mono{ font-family:var(--font-mono); font-variant-numeric:tabular-nums; }
+
+  .page{ max-width:1080px; margin:0 auto; padding:3.2rem 1.5rem 5rem; }
+
+  .topbar{ display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1.6rem; }
+  .theme-toggle{ display:flex; border:1px solid var(--line); border-radius:2px; overflow:hidden; flex-shrink:0; }
+  .theme-btn{
+    font-family:var(--font-mono); font-size:.68rem; letter-spacing:.06em; text-transform:uppercase;
+    padding:.4em .75em; border:none; border-right:1px solid var(--line);
+    background:var(--surface); color:var(--ink-soft); cursor:pointer; transition:background .15s ease, color .15s ease;
+  }
+  .theme-btn:last-child{ border-right:none; }
+  .theme-btn:hover{ color:var(--ink); }
+  .theme-btn:focus-visible{ outline:2px solid var(--brass); outline-offset:-2px; }
+  .theme-btn.active{ background:var(--brass); color:var(--on-accent); }
+
+  .intro{ max-width:760px; margin:0 0 2.4rem; animation:rise .5s ease both; }
+  .eyebrow{ font-family:var(--font-mono); font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; color:var(--brass); margin:0 0 .8rem; }
+  .companion-note{ font-family:var(--font-mono); font-size:.72rem; letter-spacing:.02em; color:var(--ink-soft); margin:-.4rem 0 1.2rem; }
+  h1{ font-family:var(--font-display); font-weight:700; font-size:clamp(2.1rem, 4.6vw, 3rem); letter-spacing:-.01em; text-wrap:balance; margin:0 0 1rem; color:var(--ink); }
+  .lede{ font-size:1.05rem; color:var(--ink-soft); max-width:70ch; margin:0; }
+  .lede em{ font-style:normal; color:var(--ink); }
+  .lede .mono{ color:var(--ink); font-size:.95em; }
+
+  .rail{
+    display:flex; flex-wrap:wrap; align-items:center; gap:1rem 1.6rem;
+    padding:1.1rem 1.4rem; background:var(--surface); border:1px solid var(--line);
+    border-radius:3px; box-shadow:0 1px 2px var(--shadow); margin:2rem 0 1.6rem;
+  }
+  .rail.tight{ margin-top:-0.8rem; }
+  .field{ display:flex; align-items:center; gap:.5rem; }
+  .field label{ font-family:var(--font-mono); font-size:.78rem; color:var(--ink-soft); }
+  .field input[type="number"]{
+    font-family:var(--font-mono); font-size:.95rem; width:6em; padding:.4em .55em;
+    border:1px solid var(--line); background:var(--bg); color:var(--ink); border-radius:2px;
+  }
+  .field input[type="text"]{
+    font-family:var(--font-mono); font-size:.95rem; width:16em; padding:.4em .55em;
+    border:1px solid var(--line); background:var(--bg); color:var(--ink); border-radius:2px;
+  }
+  .field input:focus-visible{ outline:2px solid var(--brass); outline-offset:1px; }
+  .field .hint{ font-family:var(--font-mono); font-size:.7rem; color:var(--ink-soft); }
+
+  .presets{ display:flex; gap:.5rem; flex-wrap:wrap; }
+  .btn{
+    font-family:var(--font-display); font-weight:600; font-size:.8rem; letter-spacing:.02em;
+    border:1px solid var(--line); background:var(--bg); color:var(--ink);
+    padding:.45em .85em; border-radius:2px; cursor:pointer; transition:background .15s ease, border-color .15s ease;
+  }
+  .btn:hover{ border-color:var(--ink-soft); }
+  .btn:focus-visible{ outline:2px solid var(--brass); outline-offset:2px; }
+
+  .results{ display:grid; grid-template-columns:repeat(4, 1fr); gap:.9rem; margin-bottom:1.6rem; }
+  .stat-card{
+    background:var(--surface); border:1px solid var(--line); border-radius:3px;
+    box-shadow:0 1px 2px var(--shadow); padding:.85rem .8rem; text-align:center;
+  }
+  .stat-label{ font-family:var(--font-mono); font-size:.64rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); margin:0 0 .3rem; }
+  .stat-value{ font-size:1.25rem; font-weight:700; font-family:var(--font-display); color:var(--ink); }
+  .stat-value.rust{ color:var(--rust); }
+  .stat-value.verdigris{ color:var(--verdigris); }
+
+  .panel{
+    background:var(--surface); border:1px solid var(--line); border-radius:3px;
+    box-shadow:0 1px 2px var(--shadow); padding:1.2rem 1.3rem; margin-bottom:1.6rem;
+  }
+  .panel h2{ font-family:var(--font-display); font-size:1rem; font-weight:600; margin:0 0 .8rem; color:var(--ink); }
+  .panel p{ margin:0 0 .8rem; font-size:.9rem; color:var(--ink-soft); }
+  .panel p:last-child{ margin-bottom:0; }
+  .panel .mono{ color:var(--ink); }
+
+  .split-eq{
+    font-family:var(--font-mono); font-size:1.15rem; word-break:break-all;
+    background:var(--bg); border:1px solid var(--line); border-radius:2px; padding:1rem 1.2rem; margin-bottom:1rem;
+    display:flex; flex-wrap:wrap; align-items:baseline; gap:.4em;
+  }
+  .split-eq .last{ color:var(--verdigris); font-weight:700; }
+  .split-eq .mod{ color:var(--rust); font-weight:700; }
+  .split-eq .op{ color:var(--ink-soft); }
+
+  .bucket-bar{
+    position:relative; height:52px; background:var(--bg); border:1px solid var(--line); border-radius:2px;
+    margin-bottom:.6rem; overflow:hidden;
+  }
+  .bucket-fill{ position:absolute; top:0; left:0; height:100%; background:var(--verdigris-soft); }
+  .bucket-marker{ position:absolute; top:0; height:100%; width:2px; background:var(--rust); }
+  .bucket-labels{ display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:.72rem; color:var(--ink-soft); margin-bottom:1rem; }
+
+  .repdigit-note{ padding:.7rem 1rem; border-radius:2px; font-size:.85rem; margin-bottom:.6rem; }
+  .repdigit-note.clean{ background:var(--verdigris-soft); color:var(--verdigris); }
+  .repdigit-note.notclean{ background:var(--rust-soft); color:var(--rust); }
+
+  input[type="range"]{
+    width:100%; appearance:none; -webkit-appearance:none; height:3px;
+    background:var(--line); border-radius:2px; outline:none; margin:.6rem 0;
+  }
+  input[type="range"]::-webkit-slider-thumb{
+    appearance:none; -webkit-appearance:none; width:16px; height:16px; border-radius:50%;
+    background:var(--brass); border:2px solid var(--surface); box-shadow:0 0 0 1px var(--brass); cursor:pointer;
+  }
+  input[type="range"]::-moz-range-thumb{
+    width:14px; height:14px; border-radius:50%; background:var(--brass);
+    border:2px solid var(--surface); box-shadow:0 0 0 1px var(--brass); cursor:pointer;
+  }
+
+  table.neighborhood-table{ width:100%; border-collapse:collapse; font-family:var(--font-mono); font-size:.85rem; }
+  table.neighborhood-table th, table.neighborhood-table td{ text-align:right; padding:.4em .6em; border-bottom:1px solid var(--line); }
+  table.neighborhood-table th{ font-family:var(--font-mono); font-size:.68rem; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-soft); font-weight:600; }
+  table.neighborhood-table tr.current td{ background:var(--brass-soft); font-weight:600; }
+  table.neighborhood-table tr.boundary td{ background:var(--rust-soft); color:var(--rust); }
+  .table-scroll{ overflow-x:auto; border:1px solid var(--line); border-radius:2px; }
+
+  @keyframes rise{ from{ opacity:0; transform:translateY(6px);} to{ opacity:1; transform:translateY(0);} }
+  @media (prefers-reduced-motion: reduce){ *, *::before, *::after{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; } }
+
+  .credit{ margin-top:3rem; padding-top:1.2rem; border-top:1px solid var(--line); font-family:var(--font-mono); font-size:.76rem; color:var(--ink-soft); text-align:center; }
+  .credit strong{ color:var(--ink); font-weight:600; }
+
+  @media (max-width:760px){ .results{ grid-template-columns:repeat(2,1fr); } }
+</style>
+
+<div class="page">
+
+  <div class="topbar">
+    <p class="eyebrow">Every number splits into a bucket and what's left over</p>
+    <div class="theme-toggle" role="group" aria-label="Theme">
+      <button type="button" class="theme-btn" data-theme-choice="system">Auto</button>
+      <button type="button" class="theme-btn" data-theme-choice="light">Light</button>
+      <button type="button" class="theme-btn" data-theme-choice="dark">Dark</button>
+    </div>
+  </div>
+
+  <header class="intro">
+    <h1>Bucket Split</h1>
+    <p class="companion-note">companion to Interval Combs, Repdigit Comb, and Fold Ratio — Last(T,M) and Mod(T,M) are the same split, seen from opposite sides</p>
+    <p class="lede">
+      Any whole number <span class="mono">T</span> splits into exactly two pieces against a modulus <span class="mono">M</span>:
+      <span class="mono">Last(T,M) = T − Mod(T,M)</span>, the largest multiple of <span class="mono">M</span> at or below <span class="mono">T</span>,
+      and <span class="mono">Mod(T,M)</span>, whatever's left over. Use a repunit <span class="mono">M = R(k)</span> and something nice happens:
+      whenever <span class="mono">⌊T/R(k)⌋</span> is a single digit, <span class="mono">Last(T,M)</span> <em>is</em> that digit repeated
+      <span class="mono">k</span> times — a Repdigit Comb number, found by rounding down. Keep only <span class="mono">Last</span>, though,
+      and <span class="mono">Mod</span> is gone for good — exactly as lossy as Fold Ratio's <span class="mono">m=1</span>.
+    </p>
+  </header>
+
+  <section class="rail" aria-label="Controls">
+    <div class="field"><label for="tInput">T</label><input id="tInput" type="text" inputmode="numeric" value="5848421" /></div>
+    <div class="field"><label for="kInput">k</label><input id="kInput" type="number" min="1" max="12" value="6" /></div>
+  </section>
+
+  <section class="rail tight" aria-label="Presets">
+    <div class="presets">
+      <button class="btn" data-preset="5848421,6">5848421, k=6</button>
+      <button class="btn" data-preset="653735,6">653735, k=6</button>
+      <button class="btn" data-preset="58484221,6">58484221, k=6</button>
+      <button class="btn" data-preset="1243975,7">1243975, k=7</button>
+      <button class="btn" data-preset="5777772,6">right on a boundary</button>
+    </div>
+  </section>
+
+  <div class="panel">
+    <h2>The split</h2>
+    <div class="split-eq" id="splitEq"></div>
+    <div id="repdigitNote"></div>
+  </div>
+
+  <section class="results" id="statCards" aria-label="Bucket statistics"></section>
+
+  <div class="panel">
+    <h2>Which bucket</h2>
+    <p>T's position inside its bucket <span class="mono">[⌊T/R(k)⌋·R(k), (⌊T/R(k)⌋+1)·R(k) − 1]</span> — the red line is T, the filled portion is how far into the bucket it sits.</p>
+    <div class="bucket-bar" id="bucketBar"></div>
+    <div class="bucket-labels" id="bucketLabels"></div>
+  </div>
+
+  <div class="panel">
+    <h2>What Last alone can't tell you</h2>
+    <p id="reverseExplain"></p>
+    <input type="range" id="candidateSlider" min="0" max="100" value="0" />
+    <div class="split-eq" id="candidateEq"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Neighborhood: does the bucket change nearby?</h2>
+    <p>T ± 5 — most of the time nothing here crosses a bucket boundary, but right next to one, even the last digit flips the answer.</p>
+    <div class="table-scroll">
+      <table class="neighborhood-table" id="neighborhoodTable"></table>
+    </div>
+  </div>
+
+  <footer class="credit">Author: <strong>Shaimaa Said Soltan</strong> · Built with Claude</footer>
+
+</div>
+
+<script>
+(function(){
+  function repunit(k){ return (10n ** BigInt(k) - 1n) / 9n; }
+
+  function lastMod(T, M){
+    var mod = T % M;
+    var last = T - mod;
+    return { last: last, mod: mod, quotient: last / M };
+  }
+
+  function isCleanRepdigit(quotient){
+    return quotient >= 1n && quotient <= 9n;
+  }
+
+  var state = { tStr: '5848421', k: 6, candidateOffset: 0n };
+
+  function render(){
+    if (state.tStr === '' || state.tStr === '0'){
+      document.getElementById('splitEq').textContent = state.tStr === '' ? 'Type a whole number above.' : 'T must be at least 1.';
+      return;
+    }
+    var T = BigInt(state.tStr);
+    var k = state.k;
+    var M = repunit(k);
+    var r = lastMod(T, M);
+
+    document.getElementById('splitEq').innerHTML =
+      '<span class="mono">' + T.toString() + '</span> <span class="op">=</span> ' +
+      '<span class="last mono">' + r.last.toString() + '</span> <span class="op">+</span> ' +
+      '<span class="mod mono">' + r.mod.toString() + '</span>';
+
+    var clean = isCleanRepdigit(r.quotient);
+    document.getElementById('repdigitNote').innerHTML = clean
+      ? '<div class="repdigit-note clean">Quotient ' + r.quotient.toString() + ' is a single digit — <span class="mono">' + r.last.toString() + '</span> is exactly that digit repeated ' + k + ' times, a genuine Repdigit Comb number.</div>'
+      : '<div class="repdigit-note notclean">Quotient ' + r.quotient.toString() + ' is not a single digit — <span class="mono">' + r.last.toString() + '</span> is a real multiple of R(' + k + '), but not a clean repdigit.</div>';
+
+    document.getElementById('statCards').innerHTML =
+      '<div class="stat-card"><p class="stat-label">R(k)</p><p class="stat-value mono">' + M.toString() + '</p></div>' +
+      '<div class="stat-card"><p class="stat-label">Quotient</p><p class="stat-value mono">' + r.quotient.toString() + '</p></div>' +
+      '<div class="stat-card"><p class="stat-label">Bucket width</p><p class="stat-value mono">' + M.toString() + '</p></div>' +
+      '<div class="stat-card"><p class="stat-label">Digits of T</p><p class="stat-value mono">' + T.toString().length + '</p></div>';
+
+    // --- bucket bar ---
+    var bucketLo = r.last, bucketHi = r.last + M - 1n;
+    var fillPct = M > 0n ? Number(r.mod * 1000n / M) / 10 : 0;
+    document.getElementById('bucketBar').innerHTML =
+      '<div class="bucket-fill" style="width:' + fillPct + '%"></div>' +
+      '<div class="bucket-marker" style="left:' + fillPct + '%"></div>';
+    document.getElementById('bucketLabels').innerHTML =
+      '<span>' + bucketLo.toString() + '</span><span>T = ' + T.toString() + ' (' + fillPct.toFixed(1) + '% into the bucket)</span><span>' + bucketHi.toString() + '</span>';
+
+    // --- reversibility panel ---
+    var slider = document.getElementById('candidateSlider');
+    var maxOffset = M - 1n;
+    var sliderMax = maxOffset < 100000n ? Number(maxOffset) : 100000;
+    slider.max = sliderMax;
+    var candidateOffset = state.candidateOffset;
+    if (candidateOffset > maxOffset) candidateOffset = maxOffset;
+    slider.value = maxOffset > 0n ? Number(candidateOffset * BigInt(sliderMax) / maxOffset) : 0;
+
+    var candidateT = r.last + candidateOffset;
+    var candidateResult = lastMod(candidateT, M);
+    document.getElementById('reverseExplain').innerHTML =
+      'Every <span class="mono">T</span> from <span class="mono">' + bucketLo.toString() + '</span> to <span class="mono">' + bucketHi.toString() +
+      '</span> (' + M.toString() + ' different numbers) gives the exact same <span class="mono">Last = ' + r.last.toString() + '</span>. ' +
+      'Slide to pick another one — the Last stays put, only the Mod changes:';
+    document.getElementById('candidateEq').innerHTML =
+      '<span class="mono">' + candidateT.toString() + '</span> <span class="op">=</span> ' +
+      '<span class="last mono">' + candidateResult.last.toString() + '</span> <span class="op">+</span> ' +
+      '<span class="mod mono">' + candidateResult.mod.toString() + '</span>' +
+      (candidateResult.last === r.last ? '' : ' <span class="op">(crossed into the next bucket — reduce k or pick a smaller offset)</span>');
+
+    // --- neighborhood table ---
+    var rows = [];
+    for (var d = -5; d <= 5; d++){
+      var offsetT = T + BigInt(d);
+      if (offsetT < 1n) continue;
+      var offR = lastMod(offsetT, M);
+      var isCurrent = d === 0;
+      var isBoundary = offR.last !== r.last;
+      var cls = isCurrent ? 'current' : (isBoundary ? 'boundary' : '');
+      rows.push('<tr' + (cls ? ' class="' + cls + '"' : '') + '><td>' + offsetT.toString() + '</td><td>' + offR.last.toString() + '</td><td>' + offR.mod.toString() + '</td></tr>');
+    }
+    document.getElementById('neighborhoodTable').innerHTML =
+      '<thead><tr><th>T</th><th>Last</th><th>Mod</th></tr></thead><tbody>' + rows.join('') + '</tbody>';
+  }
+
+  document.getElementById('tInput').addEventListener('input', function(){
+    var v = this.value.replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, '');
+    state.tStr = v;
+    if (this.value !== v) this.value = v;
+    state.candidateOffset = 0n;
+    render();
+  });
+  document.getElementById('kInput').addEventListener('input', function(){
+    var v = parseInt(this.value, 10);
+    if (!isNaN(v) && v >= 1 && v <= 12){ state.k = v; state.candidateOffset = 0n; render(); }
+  });
+  document.getElementById('candidateSlider').addEventListener('input', function(){
+    var T = BigInt(state.tStr || '0');
+    var M = repunit(state.k);
+    var maxOffset = M - 1n;
+    var sliderMax = BigInt(this.max);
+    state.candidateOffset = sliderMax > 0n ? (BigInt(this.value) * maxOffset) / sliderMax : 0n;
+    render();
+  });
+  document.querySelectorAll('[data-preset]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var parts = btn.getAttribute('data-preset').split(',');
+      state.tStr = parts[0];
+      state.k = parseInt(parts[1], 10);
+      state.candidateOffset = 0n;
+      document.getElementById('tInput').value = state.tStr;
+      document.getElementById('kInput').value = state.k;
+      render();
+    });
+  });
+
+  render();
+
+  var THEME_KEY = 'bucket-split-theme';
+  var themeBtns = document.querySelectorAll('.theme-btn');
+  function applyTheme(choice){
+    if (choice === 'light' || choice === 'dark'){ document.documentElement.setAttribute('data-theme', choice); }
+    else { document.documentElement.removeAttribute('data-theme'); choice = 'system'; }
+    themeBtns.forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-theme-choice') === choice); });
+    try { localStorage.setItem(THEME_KEY, choice); } catch(e){}
+  }
+  var savedTheme = 'system';
+  try { savedTheme = localStorage.getItem(THEME_KEY) || 'system'; } catch(e){}
+  applyTheme(savedTheme);
+  themeBtns.forEach(function(b){ b.addEventListener('click', function(){ applyTheme(b.getAttribute('data-theme-choice')); }); });
+})();
+</script>

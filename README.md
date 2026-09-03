@@ -2,7 +2,7 @@
 
 A small family of interactive tools that grew out of a single GeoGebra experiment: what happens if you draw `x mod T` as a literal sawtooth — a "tooth" of width `T`, slope 1, resetting to zero — and then start asking real number-theory questions by *looking* at it instead of computing it?
 
-It turns out almost everything from trial division to the Chinese Remainder Theorem — and even the question of when `mod` itself can be undone, or why a number's own digits hint at what divides it — falls out of one fact: **every tooth has slope exactly 1, always.** That single constraint is the throughline for all fifteen tools below.
+It turns out almost everything from trial division to the Chinese Remainder Theorem — and even the question of when `mod` itself can be undone, or why a number's own digits hint at what divides it — falls out of one fact: **every tooth has slope exactly 1, always.** That single constraint is the throughline for all sixteen tools below.
 
 ## The tools
 
@@ -23,8 +23,9 @@ It turns out almost everything from trial division to the Chinese Remainder Theo
 | [`tools/divisor-comb.html`](tools/divisor-comb.html) | The same bound-parameterized scan, minus the digit-repeat — type any whole number directly (`555555222222`, or anything else) and test its divisors. |
 | [`tools/block-comb.html`](tools/block-comb.html) | Repeat a whole block of digits (not just one) `k` times — `R(k)`, a block-built repunit, divides the result no matter what's in the block, proven live by sweeping every possible block. |
 | [`tools/block-factor.html`](tools/block-factor.html) | Trial division seeded with primes drawn from repeating-block repunits — any number sharing that hidden periodic structure gets peeled almost instantly. |
+| [`tools/bucket-split.html`](tools/bucket-split.html) | Every number splits into `Last(T,M) + Mod(T,M)` — see the bucket it rounds into, when that bucket is a clean repdigit, and exactly what's lost keeping only one half. |
 
-All fifteen tools live in [`tools/`](tools/) and are fully self-contained — open any of them directly in a browser, no build step, no server.
+All sixteen tools live in [`tools/`](tools/) and are fully self-contained — open any of them directly in a browser, no build step, no server.
 
 [`python/`](python/) has command-line ports of Factor Peel and Block Factor — no browser required, and each one pushes the same idea in a different direction:
 
@@ -167,6 +168,16 @@ The next question sharpened it: does the block need to end in `0`? No — `X1X1X
 That does *not* mean arbitrary numbers factor into these blocks, though — every repeating-block number (`k≥2`) is composite by construction, so a product of them is always composite, and no prime can ever be represented that way. `X0X0X0 × Y0Y0Y0` for single-digit `X,Y`, for instance, reaches only 36 distinct 12-digit numbers out of the roughly 900 billion that exist.
 
 **Turning the discovery into a shortcut.** `block-factor.html` takes the whole family's central finding and points it at ordinary factoring: pick a period `P`, and every divisor of `P` builds an `R(k)` (widths 1–3) whose prime factors — `3, 7, 11, 13, 19, 37, 73, 101, 137, 9901, …` — get collected into one candidate list. Factoring `N` then means peeling that curated list first, before ever falling back to sequential trial division. A number with real periodic structure (`909090909090`, or `1001001001001001`, which factors completely from the candidate list alone) gets resolved almost immediately; a number with no such structure (`999962000357 = 999979 × 999983`) just falls through to the ordinary search, no worse off than Factor Peel would've been. Verified against brute-force factorization across five test numbers, all exact matches, all confirmed complete.
+
+## The other half of the split: Last and Mod together
+
+Every tool up to here reaches for `Mod(T, M)` — the leftover. `Last(T, M) = T − Mod(T, M)` is the other half: the largest multiple of `M` at or below `T`, the same "round down to a multiple" formula from Interval Combs' `First`/`Last`, just aimed at any modulus instead of the original tooth width.
+
+Point it at a repunit and Repdigit Comb falls right out of it: `Last(T, R(k))` is always `⌊T/R(k)⌋ × R(k)`, and whenever that quotient is a single digit, the result *is* that digit repeated `k` times — a repdigit, produced by nothing more than rounding down. Push `T` past the point where the quotient goes into double digits (or below where it hits zero), and the clean repdigit breaks — verified across the full range of digit-lengths where it holds and doesn't.
+
+What decides `Last(T,M)` turned out not to reduce to any small piece of `T` — not the first digit, not the last, not first-and-last together, not even first-digit-plus-length. Every one of those was tested directly against counterexamples and failed: two 7-digit numbers sharing both endpoints landed in different buckets outright. The only thing that actually determines the bucket is `T`'s full value relative to multiples of `M` — coarser than an exact remainder, but still a global property, not a local one.
+
+That coarseness is exactly why `Last` alone can't be undone. `Last(T,M) + Mod(T,M) = T` always, so keeping only `Last` throws away the entire `Mod` — every one of the `M` numbers from `Last` up to `Last + M − 1` produces the identical `Last`, with nothing to tell them apart. It's the same lossiness Fold Ratio found at `m=1`, just arrived at from the opposite direction: there, keeping `y` lost which `x` produced it; here, keeping the bucket loses where inside it `T` actually sat.
 
 ---
 
