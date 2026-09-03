@@ -39,11 +39,20 @@ python python/factor_peel_parallel.py 999962000357 -w 4    # split the divisor s
 python python/block_factor.py 909090909090                 # factor, seeded with repeating-block primes
 python python/block_factor.py 1001001001001001 -q          # resolves entirely from the candidate list
 python python/block_factor.py -l -p 12                      # just print the period-12 candidate list
+
+python python/gear_rank.py 909090909090 --compare           # tries digit-weight-ranked order (spoiler: no different)
+python python/gear_probability_estimate.py 909090909090 -p 24 -f 0.4 --verify   # sampled estimate vs exhaustive
 ```
 
 `factor_peel_segmented.py` is the odd one out in the best way: instead of repeating the base algorithm's `√N` trial division once per number, it computes primes up to `√N` a single time and sweeps each one across the whole window — reusing `first(M, T)` from Interval Combs to find where each prime's first hit lands. Same asymptotic win as the Sieve of Eratosthenes over one-at-a-time primality testing; measured about 36× faster than calling `factor_peel.py` on every number in `[1, 100000]` individually.
 
 `block_factor.py` mirrors `tools/block-factor.html` exactly: build a candidate prime list from every divisor of a period (`-p`, default 12), then peel those primes from `N` before falling back to ordinary sequential trial division. `-l` prints the candidate list on its own, with each prime's source (`W=width,k=divisor`) traced back to the `R(k)` it came from.
+
+Two more scripts push Block Factor further — one confirms a hypothesis fails, one turns exhaustive search into a genuinely fast estimate:
+
+`gear_rank.py` tests whether Digit Weights' exact `N mod T` formula could rank candidate divisors by "probability of hitting zero," trying likely ones before unlikely ones. It can — the probability is computable exactly, verified against direct enumeration — but the honest result is that it **never actually reorders anything**: `1/T` already decreases in `T` faster than any digit-weight deviation can overturn it, so "most likely first" and "smallest first" are the same list, always. Verified for digit-lengths 1 through 5 against plain ascending order: exact match, every time. The script says so plainly in its own output rather than pretending a reorder happened.
+
+`gear_probability_estimate.py` is the version that actually pays off: for a highly composite period (`-p 24`, `-p 60`, …), the population of `(width, k)` pairs Block Factor checks exhaustively can get large enough that building it fully is the slow part, not testing it against `N`. Sampling a fraction of that population (`-f`) instead gives two honestly-separated answers — CONFIRMED factors (exact; finding one is as certain as the exhaustive search) and a Wilson-interval ESTIMATE for how many more hits the untested pairs would likely add. Measured against the exhaustive search with `--verify`: an 8-pair (40%) sample found all 6 real factors of a structured 12-digit number in 0.009s, versus 2.5s for the full 21-pair population — and on a number with no periodic structure at all, correctly found nothing, with an estimate range that includes zero.
 
 ## Why slope 1 is the whole story
 
