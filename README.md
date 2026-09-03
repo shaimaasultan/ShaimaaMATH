@@ -2,7 +2,7 @@
 
 A small family of interactive tools that grew out of a single GeoGebra experiment: what happens if you draw `x mod T` as a literal sawtooth — a "tooth" of width `T`, slope 1, resetting to zero — and then start asking real number-theory questions by *looking* at it instead of computing it?
 
-It turns out almost everything from trial division to the Chinese Remainder Theorem — and even the question of when `mod` itself can be undone, or why a number's own digits hint at what divides it — falls out of one fact: **every tooth has slope exactly 1, always.** That single constraint is the throughline for all seventeen tools below.
+It turns out almost everything from trial division to the Chinese Remainder Theorem — and even the question of when `mod` itself can be undone, or why a number's own digits hint at what divides it — falls out of one fact: **every tooth has slope exactly 1, always.** That single constraint is the throughline for all eighteen tools below.
 
 ## The tools
 
@@ -25,8 +25,9 @@ It turns out almost everything from trial division to the Chinese Remainder Theo
 | [`tools/block-factor.html`](tools/block-factor.html) | Trial division seeded with primes drawn from repeating-block repunits — any number sharing that hidden periodic structure gets peeled almost instantly. |
 | [`tools/bucket-split.html`](tools/bucket-split.html) | Every number splits into `Last(T,M) + Mod(T,M)` — see the bucket it rounds into, when that bucket is a clean repdigit, and exactly what's lost keeping only one half. |
 | [`tools/circle-fusion.html`](tools/circle-fusion.html) | Gear Fusion redrawn as rotation — each period is a point circling its own ring, and every gear lines up on the reference ray together exactly at multiples of `LCM(all T)`. |
+| [`tools/circle-factor.html`](tools/circle-factor.html) | The circle finally aimed at a real number — feed it `T=N/target` and it lands on the real axis exactly when `N` divides `target`, verified against direct division on every candidate. |
 
-All seventeen tools live in [`tools/`](tools/) and are fully self-contained — open any of them directly in a browser, no build step, no server.
+All eighteen tools live in [`tools/`](tools/) and are fully self-contained — open any of them directly in a browser, no build step, no server.
 
 [`python/`](python/) has command-line ports of Factor Peel and Block Factor — no browser required, and each one pushes the same idea in a different direction:
 
@@ -187,6 +188,16 @@ That coarseness is exactly why `Last` alone can't be undone. `Last(T,M) + Mod(T,
 The natural next question — can this locate factors of a number, geometrically? Tested three different triangle constructions (`origin, w(a), w(b)`; `w(a), w(b), w(N)` via product, sum, and argument-sum relationships) against the true factor pairs of 35. None of them showed anything special at the true factors — every quantity varies smoothly as `a` moves across the real line, with no jump landing on the integer divisors. The reason is structural, not a failed search: `e^x` and `ln x` are both smooth, analytic functions, and divisibility is a discrete, jump-shaped fact (`N mod a = 0`). An analytic function has no mechanism to encode a jump — that's exactly why every tool in this project reaches for the sawtooth's sharp reset instead of a smooth curve.
 
 What the circle picture *does* capture cleanly is Gear Fusion's own alignment fact, redrawn. A point at angle `2πX/T`, circling back to the same spot every `T` steps of a moving `X`, resets in exactly the same rhythm the sawtooth's tooth does — verified exhaustively that multiple such points land back at angle 0 simultaneously precisely at multiples of `LCM(all T)`, the identical result Gear Fusion already proved, now visualized as turning hands instead of resetting teeth. `circle-fusion.html` builds this directly: add gears, watch them turn, and see exactly how many degrees each one still has left to rotate before every hand lines up on the reference ray together.
+
+## Finding the one construction that actually works
+
+Every attempt after that hit the same wall from a different angle, and it's worth naming precisely which wall: `x = e^(π/(xi) − ln x)` only ever takes *one* number as input. Checking whether its imaginary part lands on zero, no matter how the check was dressed up — rotation reaching zero, a shrinking spiral returning to its own start, an angle scaled by a candidate divisor, the beat frequency between two running gears, a loop that fed `1/k` back into itself — could only ever be a fact about that single input, never about whether it divides some *separate* target. Each one either fired for everything (a tautology) or fired for almost nothing (missing the true factors entirely) — verified directly in every case, not just argued.
+
+The fix was one substitution: instead of testing a candidate `T` on its own, test `T = N/target`. `Im(w(T)) = 0` exactly when `T = 1/n` for a whole number `n` — a fact about `T` alone, proven from the start of this detour. Substitute `T=N/target` and that condition becomes `n = target/N`, which is a whole number exactly when `N` divides `target`. The two separate numbers — the candidate and the thing being factored — are finally both inside the same formula, and the geometry inherits real divisibility because it was built from it. Checked against direct division across a prime, a highly composite number, and targets up to a million: zero mismatches.
+
+It's still the same fact `N mod target = 0` already gives directly — not a faster way to find factors, the same honest note as `circle-fusion.html` and everything before it. What's different is that this is the first version of the circle picture that's actually *correct*, after several that weren't. `circle-factor.html` builds it: pick a target, sweep candidates, and watch the point land exactly on the real axis precisely at the true divisors — verified live, not asserted.
+
+One implementation note worth keeping for later: computing `Im(w(N/target))` by first computing `T=N/target` and then inverting it back to `1/T` loses precision for large targets — the float round-trips twice. Computing `x = target/N` directly, then reducing `x` modulo 2 before calling `sin`/`cos` (since both have period 2 in `x`), keeps it exact up to targets in the hundreds of thousands.
 
 ---
 

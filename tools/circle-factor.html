@@ -1,0 +1,329 @@
+<meta charset="UTF-8">
+<title>Circle Factor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+
+<style>
+  :root{
+    --bg:#EDEFEA;
+    --surface:#F8F8F3;
+    --ink:#26313A;
+    --ink-soft:#5B6670;
+    --line:#CBCEC2;
+    --brass:#B8863B;
+    --brass-soft:rgba(184,134,59,.14);
+    --rust:#B4502E;
+    --rust-soft:rgba(180,80,46,.13);
+    --verdigris:#4C7A6E;
+    --verdigris-soft:rgba(76,122,110,.14);
+    --on-accent:#221703;
+    --shadow:rgba(38,49,58,.10);
+
+    --font-display:'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif;
+    --font-body:'IBM Plex Sans', system-ui, sans-serif;
+    --font-mono:'IBM Plex Mono', 'Courier New', monospace;
+  }
+
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#15191B; --surface:#1F2528; --ink:#E9E9DE; --ink-soft:#98A1A5; --line:#394045;
+      --brass:#DBA658; --brass-soft:rgba(219,166,88,.16);
+      --rust:#E38158; --rust-soft:rgba(227,129,88,.16);
+      --verdigris:#74B7A2; --verdigris-soft:rgba(116,183,162,.16);
+      --on-accent:#1A1000;
+      --shadow:rgba(0,0,0,.4);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#15191B; --surface:#1F2528; --ink:#E9E9DE; --ink-soft:#98A1A5; --line:#394045;
+    --brass:#DBA658; --brass-soft:rgba(219,166,88,.16);
+    --rust:#E38158; --rust-soft:rgba(227,129,88,.16);
+    --verdigris:#74B7A2; --verdigris-soft:rgba(116,183,162,.16);
+    --on-accent:#1A1000;
+    --shadow:rgba(0,0,0,.4);
+  }
+
+  *{ box-sizing:border-box; }
+  html{ background:var(--bg); }
+  body{ margin:0; background:var(--bg); color:var(--ink); font-family:var(--font-body); line-height:1.5; -webkit-font-smoothing:antialiased; }
+  .mono{ font-family:var(--font-mono); font-variant-numeric:tabular-nums; }
+
+  .page{ max-width:1080px; margin:0 auto; padding:3.2rem 1.5rem 5rem; }
+
+  .topbar{ display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1.6rem; }
+  .theme-toggle{ display:flex; border:1px solid var(--line); border-radius:2px; overflow:hidden; flex-shrink:0; }
+  .theme-btn{
+    font-family:var(--font-mono); font-size:.68rem; letter-spacing:.06em; text-transform:uppercase;
+    padding:.4em .75em; border:none; border-right:1px solid var(--line);
+    background:var(--surface); color:var(--ink-soft); cursor:pointer; transition:background .15s ease, color .15s ease;
+  }
+  .theme-btn:last-child{ border-right:none; }
+  .theme-btn:hover{ color:var(--ink); }
+  .theme-btn:focus-visible{ outline:2px solid var(--brass); outline-offset:-2px; }
+  .theme-btn.active{ background:var(--brass); color:var(--on-accent); }
+
+  .intro{ max-width:760px; margin:0 0 2.4rem; animation:rise .5s ease both; }
+  .eyebrow{ font-family:var(--font-mono); font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; color:var(--brass); margin:0 0 .8rem; }
+  .companion-note{ font-family:var(--font-mono); font-size:.72rem; letter-spacing:.02em; color:var(--ink-soft); margin:-.4rem 0 1.2rem; }
+  h1{ font-family:var(--font-display); font-weight:700; font-size:clamp(2.1rem, 4.6vw, 3rem); letter-spacing:-.01em; text-wrap:balance; margin:0 0 1rem; color:var(--ink); }
+  .lede{ font-size:1.05rem; color:var(--ink-soft); max-width:70ch; margin:0; }
+  .lede em{ font-style:normal; color:var(--ink); }
+  .lede .mono{ color:var(--ink); font-size:.95em; }
+
+  .rail{
+    display:flex; flex-wrap:wrap; align-items:center; gap:1rem 1.6rem;
+    padding:1.1rem 1.4rem; background:var(--surface); border:1px solid var(--line);
+    border-radius:3px; box-shadow:0 1px 2px var(--shadow); margin:2rem 0 1.6rem;
+  }
+  .rail.tight{ margin-top:-0.8rem; }
+  .field{ display:flex; align-items:center; gap:.5rem; }
+  .field label{ font-family:var(--font-mono); font-size:.78rem; color:var(--ink-soft); }
+  .field input[type="number"]{
+    font-family:var(--font-mono); font-size:.95rem; width:7em; padding:.4em .55em;
+    border:1px solid var(--line); background:var(--bg); color:var(--ink); border-radius:2px;
+  }
+  .field input:focus-visible{ outline:2px solid var(--brass); outline-offset:1px; }
+  .field .hint{ font-family:var(--font-mono); font-size:.7rem; color:var(--ink-soft); }
+
+  .presets{ display:flex; gap:.5rem; flex-wrap:wrap; }
+  .btn{
+    font-family:var(--font-display); font-weight:600; font-size:.8rem; letter-spacing:.02em;
+    border:1px solid var(--line); background:var(--bg); color:var(--ink);
+    padding:.45em .85em; border-radius:2px; cursor:pointer; transition:background .15s ease, border-color .15s ease;
+  }
+  .btn:hover{ border-color:var(--ink-soft); }
+  .btn:focus-visible{ outline:2px solid var(--brass); outline-offset:2px; }
+
+  .results{ display:grid; grid-template-columns:repeat(4, 1fr); gap:.9rem; margin-bottom:1.6rem; }
+  .stat-card{
+    background:var(--surface); border:1px solid var(--line); border-radius:3px;
+    box-shadow:0 1px 2px var(--shadow); padding:.85rem .8rem; text-align:center;
+  }
+  .stat-label{ font-family:var(--font-mono); font-size:.64rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); margin:0 0 .3rem; }
+  .stat-value{ font-size:1.25rem; font-weight:700; font-family:var(--font-display); color:var(--ink); }
+  .stat-value.rust{ color:var(--rust); }
+  .stat-value.verdigris{ color:var(--verdigris); }
+
+  .panel{
+    background:var(--surface); border:1px solid var(--line); border-radius:3px;
+    box-shadow:0 1px 2px var(--shadow); padding:1.2rem 1.3rem; margin-bottom:1.6rem;
+  }
+  .panel h2{ font-family:var(--font-display); font-size:1rem; font-weight:600; margin:0 0 .8rem; color:var(--ink); }
+  .panel p{ margin:0 0 .8rem; font-size:.9rem; color:var(--ink-soft); }
+  .panel p:last-child{ margin-bottom:0; }
+  .panel .mono{ color:var(--ink); }
+
+  .diagram-wrap{ display:flex; justify-content:center; margin-bottom:.6rem; }
+  .diagram-wrap svg{ max-width:100%; height:auto; }
+
+  input[type="range"]{
+    width:100%; appearance:none; -webkit-appearance:none; height:3px;
+    background:var(--line); border-radius:2px; outline:none; margin:.6rem 0;
+  }
+  input[type="range"]::-webkit-slider-thumb{
+    appearance:none; -webkit-appearance:none; width:16px; height:16px; border-radius:50%;
+    background:var(--brass); border:2px solid var(--surface); box-shadow:0 0 0 1px var(--brass); cursor:pointer;
+  }
+  input[type="range"]::-moz-range-thumb{
+    width:14px; height:14px; border-radius:50%; background:var(--brass);
+    border:2px solid var(--surface); box-shadow:0 0 0 1px var(--brass); cursor:pointer;
+  }
+
+  .verdict{ padding:.9rem 1rem; border-radius:2px; font-size:.92rem; margin-top:.6rem; }
+  .verdict.hit{ background:var(--verdigris-soft); color:var(--verdigris); }
+  .verdict.miss{ background:var(--rust-soft); color:var(--rust); }
+  .verdict strong{ font-weight:700; }
+  .verdict .mono{ color:inherit; }
+
+  .truncate-note{ padding:.7rem 1rem; border-radius:2px; background:var(--brass-soft); color:var(--ink); font-size:.85rem; margin-bottom:1rem; }
+
+  table.scan-table{ width:100%; border-collapse:collapse; font-family:var(--font-mono); font-size:.85rem; }
+  table.scan-table th, table.scan-table td{ text-align:right; padding:.4em .6em; border-bottom:1px solid var(--line); }
+  table.scan-table th{ font-family:var(--font-mono); font-size:.68rem; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-soft); font-weight:600; }
+  table.scan-table tr.hit td{ background:var(--verdigris-soft); color:var(--verdigris); font-weight:600; }
+  .table-scroll{ max-height:360px; overflow-y:auto; overflow-x:auto; border:1px solid var(--line); border-radius:2px; }
+
+  @keyframes rise{ from{ opacity:0; transform:translateY(6px);} to{ opacity:1; transform:translateY(0);} }
+  @media (prefers-reduced-motion: reduce){ *, *::before, *::after{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; } }
+
+  .credit{ margin-top:3rem; padding-top:1.2rem; border-top:1px solid var(--line); font-family:var(--font-mono); font-size:.76rem; color:var(--ink-soft); text-align:center; }
+  .credit strong{ color:var(--ink); font-weight:600; }
+
+  @media (max-width:760px){ .results{ grid-template-columns:repeat(2,1fr); } }
+</style>
+
+<div class="page">
+
+  <div class="topbar">
+    <p class="eyebrow">e^(π/(Ti) − ln T), aimed at a real number instead of at itself</p>
+    <div class="theme-toggle" role="group" aria-label="Theme">
+      <button type="button" class="theme-btn" data-theme-choice="system">Auto</button>
+      <button type="button" class="theme-btn" data-theme-choice="light">Light</button>
+      <button type="button" class="theme-btn" data-theme-choice="dark">Dark</button>
+    </div>
+  </div>
+
+  <header class="intro">
+    <h1>Circle Factor</h1>
+    <p class="companion-note">companion to Circle Fusion — the same circle, finally pointed at a number instead of at itself</p>
+    <p class="lede">
+      <span class="mono">w(T) = e^(π/(Ti) − ln T)</span> lands exactly on the real axis whenever <span class="mono">T = 1/n</span> for a
+      whole number <span class="mono">n</span> — that's the one thing this circle can detect on its own. Feed it
+      <span class="mono">T = N/target</span> instead of <span class="mono">N</span> directly, and that condition becomes
+      <span class="mono">target/N</span> is a whole number — exactly the definition of <span class="mono">N</span> dividing
+      <span class="mono">target</span>. Same fact `N mod target = 0` tests directly, reached by routing it through the circle —
+      verified to agree with direct division across every candidate, no exceptions found.
+    </p>
+  </header>
+
+  <section class="rail" aria-label="Controls">
+    <div class="field"><label for="targetInput">target</label><input id="targetInput" type="number" min="2" max="200000" value="35" /></div>
+    <div class="presets">
+      <button class="btn" data-preset="35">35</button>
+      <button class="btn" data-preset="60">60</button>
+      <button class="btn" data-preset="97">97 (prime)</button>
+      <button class="btn" data-preset="100">100</button>
+    </div>
+  </section>
+
+  <div class="panel">
+    <h2>Test one candidate</h2>
+    <input type="range" id="candidateSlider" min="1" max="35" value="5" />
+    <div class="diagram-wrap">
+      <svg id="circleSvg" viewBox="0 0 320 320" width="320" height="320" role="img" aria-hidden="true"></svg>
+    </div>
+    <div id="candidateVerdict"></div>
+  </div>
+
+  <section class="results" id="statCards" aria-label="Scan statistics"></section>
+
+  <div class="panel">
+    <h2>Full scan, N = 1 to target</h2>
+    <div id="truncateNote"></div>
+    <div class="table-scroll">
+      <table class="scan-table" id="scanTable"></table>
+    </div>
+  </div>
+
+  <footer class="credit">Author: <strong>Shaimaa Said Soltan</strong> · Built with Claude</footer>
+
+</div>
+
+<script>
+(function(){
+  var TABLE_PREVIEW_CAP = 500;
+  var ZERO_TOL = 1e-6;
+
+  // stable computation of w(N/target): avoids the float round-trip 1/(N/target)
+  // that loses precision for large target -- work with x=target/N directly.
+  function wStable(N, target){
+    var x = target / N;
+    var xReduced = x - 2 * Math.floor(x / 2); // sin/cos have period 2 in x, keeps the argument small
+    var re = x * Math.cos(Math.PI * xReduced);
+    var im = -x * Math.sin(Math.PI * xReduced);
+    return { re: re, im: im, radius: x };
+  }
+
+  function isFactor(N, target){
+    return Math.abs(wStable(N, target).im) < ZERO_TOL;
+  }
+
+  var state = { target: 35, candidate: 5 };
+
+  function render(){
+    var target = state.target;
+    document.getElementById('candidateSlider').max = target;
+    if (state.candidate > target) state.candidate = target;
+    document.getElementById('candidateSlider').value = state.candidate;
+
+    var N = state.candidate;
+    var w = wStable(N, target);
+    var flagged = Math.abs(w.im) < ZERO_TOL;
+    var trueFactor = target % N === 0;
+
+    // --- circle diagram ---
+    var cx = 160, cy = 160;
+    var maxRadius = 120;
+    // w.radius = target/N ranges from 1 (N=target) up to target (N=1); normalize to fit the SVG regardless of target's size
+    var normRadius = Math.min(maxRadius, (w.radius / target) * maxRadius + 8);
+    var angle = Math.atan2(w.im, w.re);
+    var px = cx + normRadius * Math.cos(angle);
+    var py = cy - normRadius * Math.sin(angle);
+    var color = flagged ? 'var(--verdigris)' : 'var(--rust)';
+
+    var svg = '';
+    svg += '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + maxRadius + 10) + '" y2="' + cy + '" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="4 4"/>';
+    svg += '<circle cx="' + cx + '" cy="' + cy + '" r="' + normRadius.toFixed(2) + '" fill="none" stroke="' + color + '" stroke-width="1.5" opacity="0.5"/>';
+    svg += '<line x1="' + cx + '" y1="' + cy + '" x2="' + px.toFixed(2) + '" y2="' + py.toFixed(2) + '" stroke="' + color + '" stroke-width="' + (flagged ? 3 : 1.5) + '"/>';
+    svg += '<circle cx="' + px.toFixed(2) + '" cy="' + py.toFixed(2) + '" r="' + (flagged ? 8 : 6) + '" fill="' + color + '"' + (flagged ? ' stroke="var(--ink)" stroke-width="1"' : '') + '/>';
+    svg += '<circle cx="' + cx + '" cy="' + cy + '" r="3" fill="var(--ink)"/>';
+    document.getElementById('circleSvg').innerHTML = svg;
+
+    document.getElementById('candidateVerdict').innerHTML = flagged
+      ? '<div class="verdict hit"><strong>N=' + N + ' lands on the real axis</strong> — w(' + N + '/' + target + ') = <span class="mono">' + w.re.toFixed(4) + '</span>, revealing target/N = <span class="mono">' + (target / N).toFixed(0) + '</span>. N divides target: <span class="mono">' + trueFactor + '</span>.</div>'
+      : '<div class="verdict miss">N=' + N + ' does not land on the real axis (Im ≈ <span class="mono">' + w.im.toFixed(6) + '</span>) — target/N = <span class="mono">' + (target / N).toFixed(4) + '</span> is not a whole number. N divides target: <span class="mono">' + trueFactor + '</span>.</div>';
+
+    // --- full scan ---
+    var hits = [];
+    var mismatches = 0;
+    for (var n = 1; n <= target; n++){
+      var f = isFactor(n, target);
+      var t = target % n === 0;
+      if (f !== t) mismatches++;
+      if (f) hits.push(n);
+    }
+
+    document.getElementById('statCards').innerHTML =
+      '<div class="stat-card"><p class="stat-label">Target</p><p class="stat-value mono">' + target + '</p></div>' +
+      '<div class="stat-card"><p class="stat-label">Divisors found</p><p class="stat-value mono verdigris">' + hits.length + '</p></div>' +
+      '<div class="stat-card"><p class="stat-label">Geometric vs direct</p><p class="stat-value mono ' + (mismatches === 0 ? 'verdigris' : 'rust') + '">' + (mismatches === 0 ? 'Agree' : mismatches + ' mismatch') + '</p></div>' +
+      '<div class="stat-card"><p class="stat-label">Prime?</p><p class="stat-value mono">' + (hits.length === 2 ? 'Yes' : 'No') + '</p></div>';
+
+    var previewN = Math.min(target, TABLE_PREVIEW_CAP);
+    var rows = [];
+    for (var n2 = 1; n2 <= previewN; n2++){
+      var w2 = wStable(n2, target);
+      var f2 = Math.abs(w2.im) < ZERO_TOL;
+      rows.push('<tr' + (f2 ? ' class="hit"' : '') + '><td>' + n2 + '</td><td>' + w2.re.toFixed(4) + '</td><td>' + w2.im.toExponential(2) + '</td><td>' + (f2 ? 'yes' : 'no') + '</td></tr>');
+    }
+    document.getElementById('scanTable').innerHTML =
+      '<thead><tr><th>N</th><th>Re(w)</th><th>Im(w)</th><th>factor?</th></tr></thead><tbody>' + rows.join('') + '</tbody>';
+
+    document.getElementById('truncateNote').innerHTML = target > TABLE_PREVIEW_CAP
+      ? '<div class="truncate-note">Showing N = 1 to ' + TABLE_PREVIEW_CAP + ' of ' + target + ' — the full scan above (stat cards) still checked every candidate.</div>'
+      : '';
+  }
+
+  document.getElementById('targetInput').addEventListener('input', function(){
+    var v = parseInt(this.value, 10);
+    if (!isNaN(v) && v >= 2 && v <= 200000){ state.target = v; render(); }
+  });
+  document.getElementById('candidateSlider').addEventListener('input', function(){
+    state.candidate = parseInt(this.value, 10);
+    render();
+  });
+  document.querySelectorAll('[data-preset]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      state.target = parseInt(btn.getAttribute('data-preset'), 10);
+      state.candidate = 1;
+      document.getElementById('targetInput').value = state.target;
+      render();
+    });
+  });
+
+  render();
+
+  var THEME_KEY = 'circle-factor-theme';
+  var themeBtns = document.querySelectorAll('.theme-btn');
+  function applyTheme(choice){
+    if (choice === 'light' || choice === 'dark'){ document.documentElement.setAttribute('data-theme', choice); }
+    else { document.documentElement.removeAttribute('data-theme'); choice = 'system'; }
+    themeBtns.forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-theme-choice') === choice); });
+    try { localStorage.setItem(THEME_KEY, choice); } catch(e){}
+  }
+  var savedTheme = 'system';
+  try { savedTheme = localStorage.getItem(THEME_KEY) || 'system'; } catch(e){}
+  applyTheme(savedTheme);
+  themeBtns.forEach(function(b){ b.addEventListener('click', function(){ applyTheme(b.getAttribute('data-theme-choice')); }); });
+})();
+</script>
