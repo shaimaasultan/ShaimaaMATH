@@ -24,6 +24,14 @@ Finding zero confirmed hits in the sample does not mean N lacks periodic
 structure -- it means the sample didn't find any, which is a probabilistic
 statement, not a proof. Use block_factor.py (or a larger --fraction here)
 when you need a certain answer instead of an estimate.
+
+One structural blind spot applies regardless of sample size: R(k) is
+always congruent to 1 mod 10 (every term but the leading 1 is a multiple
+of the base 10^W), so it can NEVER be divisible by 2 or 5 -- no candidate
+list built this way can ever contain them. A number ending in 0 or 5 will
+show zero confirmed hits here even with a 100% sample, which is correct
+for the structural search this script runs, but is not the same claim as
+"N has no small factors" -- 2 and 5 always need an ordinary check.
 """
 
 import argparse
@@ -93,6 +101,10 @@ def main():
 
     rng = random.Random(args.seed)
 
+    if args.n % 2 == 0 or args.n % 5 == 0:
+        trivial = [p for p in (2, 5) if args.n % p == 0]
+        print(f"note: N is divisible by {trivial} -- the structural search below can never find these (R(k) is always coprime to 10), checked directly instead.\n")
+
     t0 = time.perf_counter()
     result = sample_estimate(args.n, args.period, args.fraction, rng)
     elapsed = time.perf_counter() - t0
@@ -115,12 +127,34 @@ def main():
         t1 = time.perf_counter()
         full_candidates, _sources = bf.build_candidates(args.period)
         full_elapsed = time.perf_counter() - t1
-        full_hits = [p for p in full_candidates if args.n % p == 0]
-        print(f"\n[verify] full exhaustive search: {len(full_candidates)} candidates in {full_elapsed:.4f}s")
-        print(f"[verify] actual factors found: {full_hits}")
+        structural_hits = [p for p in full_candidates if args.n % p == 0]
+
+        t2 = time.perf_counter()
+        complete_steps, _complete_ok, _remainder = bf.factor_smart(args.n, full_candidates)
+        complete_elapsed = time.perf_counter() - t2
+        complete_factors = sorted(set(p for p, _via in complete_steps))
+
+        print(f"\n[verify] structural candidate list: {len(full_candidates)} candidates in {full_elapsed:.4f}s")
+        print(f"[verify] structural factors found (from R(k) alone): {structural_hits}")
+        print(f"[verify] TRUE complete factorization ({complete_elapsed:.4f}s): {args.n} = {bf.exponent_form(complete_steps)}")
+        non_structural = sorted(set(complete_factors) - set(full_candidates))
+        impossible = [p for p in non_structural if p in (2, 5)]
+        merely_absent = [p for p in non_structural if p not in (2, 5)]
+        if impossible:
+            print(
+                f"[verify] {impossible} can NEVER appear in the structural candidate list -- "
+                f"R(k) is always congruent to 1 mod 10 (every term but the leading 1 is a multiple of "
+                f"the base), so it's never divisible by 2 or 5, at any period."
+            )
+        if merely_absent:
+            print(
+                f"[verify] {merely_absent} aren't structurally impossible, they just don't have an "
+                f"order compatible with period={args.period} -- a larger or different period might "
+                f"catch them structurally; the ordinary sequential search always will regardless."
+            )
         sampled_found = sorted(p for p, _w, _k in result["confirmed"])
-        subset_ok = all(p in full_hits for p in sampled_found)
-        print(f"[verify] sample found {len(sampled_found)} of {len(full_hits)} actual factors (all confirmed-sample hits are real: {subset_ok})")
+        subset_ok = all(p in structural_hits for p in sampled_found)
+        print(f"[verify] sample found {len(sampled_found)} of {len(structural_hits)} structural factors (all confirmed-sample hits are real: {subset_ok})")
 
 
 if __name__ == "__main__":
