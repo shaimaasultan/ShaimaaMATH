@@ -1,0 +1,353 @@
+<meta charset="UTF-8">
+<title>Circle Fusion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+
+<style>
+  :root{
+    --bg:#EDEFEA;
+    --surface:#F8F8F3;
+    --ink:#26313A;
+    --ink-soft:#5B6670;
+    --line:#CBCEC2;
+    --brass:#B8863B;
+    --brass-soft:rgba(184,134,59,.14);
+    --rust:#B4502E;
+    --rust-soft:rgba(180,80,46,.13);
+    --verdigris:#4C7A6E;
+    --verdigris-soft:rgba(76,122,110,.14);
+    --steel:#5B7A99;
+    --amethyst:#7A5C8E;
+    --on-accent:#221703;
+    --shadow:rgba(38,49,58,.10);
+
+    --font-display:'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif;
+    --font-body:'IBM Plex Sans', system-ui, sans-serif;
+    --font-mono:'IBM Plex Mono', 'Courier New', monospace;
+  }
+
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#15191B; --surface:#1F2528; --ink:#E9E9DE; --ink-soft:#98A1A5; --line:#394045;
+      --brass:#DBA658; --brass-soft:rgba(219,166,88,.16);
+      --rust:#E38158; --rust-soft:rgba(227,129,88,.16);
+      --verdigris:#74B7A2; --verdigris-soft:rgba(116,183,162,.16);
+      --steel:#8FB2D6; --amethyst:#B092C4;
+      --on-accent:#1A1000;
+      --shadow:rgba(0,0,0,.4);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#15191B; --surface:#1F2528; --ink:#E9E9DE; --ink-soft:#98A1A5; --line:#394045;
+    --brass:#DBA658; --brass-soft:rgba(219,166,88,.16);
+    --rust:#E38158; --rust-soft:rgba(227,129,88,.16);
+    --verdigris:#74B7A2; --verdigris-soft:rgba(116,183,162,.16);
+    --steel:#8FB2D6; --amethyst:#B092C4;
+    --on-accent:#1A1000;
+    --shadow:rgba(0,0,0,.4);
+  }
+
+  *{ box-sizing:border-box; }
+  html{ background:var(--bg); }
+  body{ margin:0; background:var(--bg); color:var(--ink); font-family:var(--font-body); line-height:1.5; -webkit-font-smoothing:antialiased; }
+  .mono{ font-family:var(--font-mono); font-variant-numeric:tabular-nums; }
+
+  .page{ max-width:1080px; margin:0 auto; padding:3.2rem 1.5rem 5rem; }
+
+  .topbar{ display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1.6rem; }
+  .theme-toggle{ display:flex; border:1px solid var(--line); border-radius:2px; overflow:hidden; flex-shrink:0; }
+  .theme-btn{
+    font-family:var(--font-mono); font-size:.68rem; letter-spacing:.06em; text-transform:uppercase;
+    padding:.4em .75em; border:none; border-right:1px solid var(--line);
+    background:var(--surface); color:var(--ink-soft); cursor:pointer; transition:background .15s ease, color .15s ease;
+  }
+  .theme-btn:last-child{ border-right:none; }
+  .theme-btn:hover{ color:var(--ink); }
+  .theme-btn:focus-visible{ outline:2px solid var(--brass); outline-offset:-2px; }
+  .theme-btn.active{ background:var(--brass); color:var(--on-accent); }
+
+  .intro{ max-width:760px; margin:0 0 2.4rem; animation:rise .5s ease both; }
+  .eyebrow{ font-family:var(--font-mono); font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; color:var(--brass); margin:0 0 .8rem; }
+  .companion-note{ font-family:var(--font-mono); font-size:.72rem; letter-spacing:.02em; color:var(--ink-soft); margin:-.4rem 0 1.2rem; }
+  h1{ font-family:var(--font-display); font-weight:700; font-size:clamp(2.1rem, 4.6vw, 3rem); letter-spacing:-.01em; text-wrap:balance; margin:0 0 1rem; color:var(--ink); }
+  .lede{ font-size:1.05rem; color:var(--ink-soft); max-width:70ch; margin:0; }
+  .lede em{ font-style:normal; color:var(--ink); }
+  .lede .mono{ color:var(--ink); font-size:.95em; }
+
+  .rail{
+    display:flex; flex-wrap:wrap; align-items:center; gap:1rem 1.6rem;
+    padding:1.1rem 1.4rem; background:var(--surface); border:1px solid var(--line);
+    border-radius:3px; box-shadow:0 1px 2px var(--shadow); margin:2rem 0 1.6rem;
+  }
+  .rail.tight{ margin-top:-0.8rem; }
+  .field{ display:flex; align-items:center; gap:.5rem; }
+  .field label{ font-family:var(--font-mono); font-size:.78rem; color:var(--ink-soft); }
+  .field input[type="number"]{
+    font-family:var(--font-mono); font-size:.95rem; width:6em; padding:.4em .55em;
+    border:1px solid var(--line); background:var(--bg); color:var(--ink); border-radius:2px;
+  }
+  .field input:focus-visible{ outline:2px solid var(--brass); outline-offset:1px; }
+
+  .gear-chips{ display:flex; gap:.5rem; flex-wrap:wrap; }
+  .gear-chip{
+    font-family:var(--font-mono); font-size:.85rem; padding:.35em .5em .35em .7em; border-radius:2px;
+    display:inline-flex; align-items:center; gap:.5em; border:1px solid transparent;
+  }
+  .gear-chip button{
+    font-family:var(--font-mono); border:none; background:transparent; color:inherit; cursor:pointer;
+    font-size:.9em; padding:0 .2em; opacity:.7;
+  }
+  .gear-chip button:hover{ opacity:1; }
+
+  .btn{
+    font-family:var(--font-display); font-weight:600; font-size:.8rem; letter-spacing:.02em;
+    border:1px solid var(--line); background:var(--bg); color:var(--ink);
+    padding:.45em .85em; border-radius:2px; cursor:pointer; transition:background .15s ease, border-color .15s ease;
+  }
+  .btn:hover{ border-color:var(--ink-soft); }
+  .btn:focus-visible{ outline:2px solid var(--brass); outline-offset:2px; }
+  .btn-primary{ background:var(--brass); border-color:var(--brass); color:var(--on-accent); }
+
+  .results{ display:grid; grid-template-columns:repeat(4, 1fr); gap:.9rem; margin-bottom:1.6rem; }
+  .stat-card{
+    background:var(--surface); border:1px solid var(--line); border-radius:3px;
+    box-shadow:0 1px 2px var(--shadow); padding:.85rem .8rem; text-align:center;
+  }
+  .stat-label{ font-family:var(--font-mono); font-size:.64rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); margin:0 0 .3rem; }
+  .stat-value{ font-size:1.25rem; font-weight:700; font-family:var(--font-display); color:var(--ink); }
+  .stat-value.rust{ color:var(--rust); }
+  .stat-value.verdigris{ color:var(--verdigris); }
+
+  .panel{
+    background:var(--surface); border:1px solid var(--line); border-radius:3px;
+    box-shadow:0 1px 2px var(--shadow); padding:1.2rem 1.3rem; margin-bottom:1.6rem;
+  }
+  .panel h2{ font-family:var(--font-display); font-size:1rem; font-weight:600; margin:0 0 .8rem; color:var(--ink); }
+  .panel p{ margin:0 0 .8rem; font-size:.9rem; color:var(--ink-soft); }
+  .panel p:last-child{ margin-bottom:0; }
+  .panel .mono{ color:var(--ink); }
+
+  .diagram-wrap{ display:flex; justify-content:center; margin-bottom:1rem; }
+  .diagram-wrap svg{ max-width:100%; height:auto; }
+
+  input[type="range"]{
+    width:100%; appearance:none; -webkit-appearance:none; height:3px;
+    background:var(--line); border-radius:2px; outline:none; margin:.6rem 0;
+  }
+  input[type="range"]::-webkit-slider-thumb{
+    appearance:none; -webkit-appearance:none; width:16px; height:16px; border-radius:50%;
+    background:var(--brass); border:2px solid var(--surface); box-shadow:0 0 0 1px var(--brass); cursor:pointer;
+  }
+  input[type="range"]::-moz-range-thumb{
+    width:14px; height:14px; border-radius:50%; background:var(--brass);
+    border:2px solid var(--surface); box-shadow:0 0 0 1px var(--brass); cursor:pointer;
+  }
+
+  table.angle-table{ width:100%; border-collapse:collapse; font-family:var(--font-mono); font-size:.85rem; }
+  table.angle-table th, table.angle-table td{ text-align:right; padding:.4em .6em; border-bottom:1px solid var(--line); }
+  table.angle-table th{ font-family:var(--font-mono); font-size:.68rem; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-soft); font-weight:600; text-align:right; }
+  table.angle-table td:first-child, table.angle-table th:first-child{ text-align:left; }
+  table.angle-table tr.aligned td{ background:var(--verdigris-soft); color:var(--verdigris); font-weight:600; }
+
+  @keyframes rise{ from{ opacity:0; transform:translateY(6px);} to{ opacity:1; transform:translateY(0);} }
+  @media (prefers-reduced-motion: reduce){ *, *::before, *::after{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; } }
+
+  .credit{ margin-top:3rem; padding-top:1.2rem; border-top:1px solid var(--line); font-family:var(--font-mono); font-size:.76rem; color:var(--ink-soft); text-align:center; }
+  .credit strong{ color:var(--ink); font-weight:600; }
+
+  @media (max-width:760px){ .results{ grid-template-columns:repeat(2,1fr); } }
+</style>
+
+<div class="page">
+
+  <div class="topbar">
+    <p class="eyebrow">Gear Fusion, redrawn as rotation instead of reset</p>
+    <div class="theme-toggle" role="group" aria-label="Theme">
+      <button type="button" class="theme-btn" data-theme-choice="system">Auto</button>
+      <button type="button" class="theme-btn" data-theme-choice="light">Light</button>
+      <button type="button" class="theme-btn" data-theme-choice="dark">Dark</button>
+    </div>
+  </div>
+
+  <header class="intro">
+    <h1>Circle Fusion</h1>
+    <p class="companion-note">companion to Gear Fusion — the same tooth-reset alignment, seen as points rotating on concentric circles</p>
+    <p class="lede">
+      <span class="mono">x mod T</span> resetting to zero every <span class="mono">T</span> steps has an exact twin: a point at angle
+      <span class="mono">2πX/T</span>, circling back to the same spot every <span class="mono">T</span> steps. Give each gear its own
+      circle and watch them turn together as <span class="mono">X</span> increases — every gear lines back up on the reference ray
+      (dashed, pointing right) exactly at multiples of its own <span class="mono">T</span>, and <em>all</em> of them line up together
+      only at multiples of <span class="mono">LCM(all T)</span> — the identical fact Gear Fusion found by watching teeth reset instead
+      of watching hands turn.
+    </p>
+  </header>
+
+  <section class="rail" aria-label="Gear management">
+    <div class="field"><label for="periodInput">add gear T</label><input id="periodInput" type="number" min="2" max="97" value="7" /></div>
+    <button class="btn" id="addGearBtn">+ Add</button>
+    <div class="gear-chips" id="gearChips"></div>
+  </section>
+
+  <section class="rail tight" aria-label="Playback">
+    <button class="btn" id="resetBtn">⟲ X=0</button>
+    <button class="btn btn-primary" id="playBtn">▶ Play</button>
+    <button class="btn" id="jumpBtn">⇥ Jump to next alignment</button>
+  </section>
+
+  <div class="panel">
+    <input type="range" id="xSlider" min="0" max="60" value="0" />
+    <div class="diagram-wrap">
+      <svg id="circleSvg" viewBox="0 0 360 360" width="360" height="360" role="img" aria-hidden="true"></svg>
+    </div>
+  </div>
+
+  <section class="results" id="statCards" aria-label="Alignment statistics"></section>
+
+  <div class="panel">
+    <h2>Angle remaining to the next full alignment</h2>
+    <p id="angleExplain"></p>
+    <table class="angle-table" id="angleTable"></table>
+  </div>
+
+  <footer class="credit">Author: <strong>Shaimaa Said Soltan</strong> · Built with Claude</footer>
+
+</div>
+
+<script>
+(function(){
+  var GEAR_COLORS = ['--rust', '--verdigris', '--steel', '--amethyst'];
+  var MAX_GEARS = 4;
+
+  function gcd(a, b){ while (b){ var t = b; b = a % b; a = t; } return a; }
+  function lcmAll(arr){ return arr.reduce(function(a, b){ return a * b / gcd(a, b); }); }
+
+  var state = { gears: [4, 6, 10], X: 0, playing: false, timer: null };
+
+  function angleOf(T, X){
+    var frac = (X % T) / T;
+    return frac * 2 * Math.PI;
+  }
+
+  function isAligned(T, X){ return X % T === 0; }
+
+  function render(){
+    var gears = state.gears;
+
+    // --- gear chips ---
+    document.getElementById('gearChips').innerHTML = gears.map(function(T, i){
+      var color = 'var(' + GEAR_COLORS[i % GEAR_COLORS.length] + ')';
+      return '<span class="gear-chip" style="background:' + color + '22; color:' + color + ';">T=' + T +
+        '<button data-remove="' + i + '" aria-label="remove gear ' + T + '">×</button></span>';
+    }).join('');
+    document.querySelectorAll('[data-remove]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        gears.splice(parseInt(btn.getAttribute('data-remove'), 10), 1);
+        render();
+      });
+    });
+
+    var L = gears.length > 0 ? lcmAll(gears) : 0;
+    var slider = document.getElementById('xSlider');
+    slider.max = Math.max(L * 2, 10);
+    slider.value = state.X;
+
+    // --- SVG circles + rotating points ---
+    var cx = 180, cy = 180;
+    var radii = gears.map(function(_, i){ return 40 + i * 32; });
+    var svg = '';
+    svg += '<line x1="' + cx + '" y1="' + cy + '" x2="360" y2="' + cy + '" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="4 4"/>';
+    gears.forEach(function(T, i){
+      var r = radii[i];
+      var color = 'var(' + GEAR_COLORS[i % GEAR_COLORS.length] + ')';
+      var aligned = isAligned(T, state.X);
+      svg += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="1.5" opacity="0.5"/>';
+      var theta = angleOf(T, state.X);
+      var px = cx + r * Math.cos(theta);
+      var py = cy + r * Math.sin(theta);
+      svg += '<line x1="' + cx + '" y1="' + cy + '" x2="' + px.toFixed(2) + '" y2="' + py.toFixed(2) + '" stroke="' + color + '" stroke-width="' + (aligned ? 3 : 1.5) + '"/>';
+      svg += '<circle cx="' + px.toFixed(2) + '" cy="' + py.toFixed(2) + '" r="' + (aligned ? 8 : 6) + '" fill="' + color + '"' + (aligned ? ' stroke="var(--ink)" stroke-width="1"' : '') + '/>';
+      svg += '<text x="' + (cx + r + 4) + '" y="' + (cy - 4) + '" class="mono" font-size="11" fill="' + color + '">T=' + T + '</text>';
+    });
+    svg += '<circle cx="' + cx + '" cy="' + cy + '" r="3" fill="var(--ink)"/>';
+    document.getElementById('circleSvg').innerHTML = svg;
+
+    // --- stats ---
+    var allAligned = gears.length > 0 && gears.every(function(T){ return isAligned(T, state.X); });
+    document.getElementById('statCards').innerHTML =
+      '<div class="stat-card"><p class="stat-label">X</p><p class="stat-value mono">' + state.X + '</p></div>' +
+      '<div class="stat-card"><p class="stat-label">LCM(all T)</p><p class="stat-value mono">' + (L || '—') + '</p></div>' +
+      '<div class="stat-card"><p class="stat-label">Gears aligned now</p><p class="stat-value mono">' + gears.filter(function(T){ return isAligned(T, state.X); }).length + ' / ' + gears.length + '</p></div>' +
+      '<div class="stat-card"><p class="stat-label">All aligned?</p><p class="stat-value mono ' + (allAligned ? 'verdigris' : '') + '">' + (allAligned ? 'Yes' : 'No') + '</p></div>';
+
+    // --- angle table ---
+    var nextAlign = L > 0 ? (state.X === 0 ? 0 : Math.ceil(state.X / L) * L) : 0;
+    if (nextAlign === state.X && state.X !== 0) { /* already aligned, show this as the "next" one */ }
+    var stepsRemaining = nextAlign - state.X;
+    document.getElementById('angleExplain').innerHTML = L > 0
+      ? 'Next simultaneous alignment at <span class="mono">X=' + nextAlign + '</span> (' + stepsRemaining + ' step' + (stepsRemaining === 1 ? '' : 's') + ' away). Each gear covers that same number of steps at its own angular rate:'
+      : 'Add at least one gear.';
+    document.getElementById('angleTable').innerHTML = '<thead><tr><th>gear</th><th>angle/step</th><th>angle remaining</th><th>full turns</th></tr></thead><tbody>' +
+      gears.map(function(T, i){
+        var color = 'var(' + GEAR_COLORS[i % GEAR_COLORS.length] + ')';
+        var anglePerStep = 360 / T;
+        var angleRemaining = (stepsRemaining * anglePerStep) % 360;
+        var turns = (stepsRemaining * anglePerStep) / 360;
+        var cls = isAligned(T, state.X) ? 'aligned' : '';
+        return '<tr class="' + cls + '"><td style="color:' + color + ';">T=' + T + '</td><td>' + anglePerStep.toFixed(2) + '°</td><td>' + angleRemaining.toFixed(2) + '°</td><td>' + turns.toFixed(3) + '</td></tr>';
+      }).join('') + '</tbody>';
+  }
+
+  function setX(newX){
+    state.X = Math.max(0, newX);
+    render();
+  }
+
+  function stopPlaying(){
+    state.playing = false;
+    if (state.timer){ clearInterval(state.timer); state.timer = null; }
+    document.getElementById('playBtn').textContent = '▶ Play';
+  }
+
+  document.getElementById('addGearBtn').addEventListener('click', function(){
+    if (state.gears.length >= MAX_GEARS) return;
+    var v = parseInt(document.getElementById('periodInput').value, 10);
+    if (!isNaN(v) && v >= 2 && v <= 97 && state.gears.indexOf(v) === -1){
+      state.gears.push(v);
+      render();
+    }
+  });
+  document.getElementById('xSlider').addEventListener('input', function(){
+    stopPlaying();
+    setX(parseInt(this.value, 10));
+  });
+  document.getElementById('resetBtn').addEventListener('click', function(){ stopPlaying(); setX(0); });
+  document.getElementById('jumpBtn').addEventListener('click', function(){
+    stopPlaying();
+    if (state.gears.length === 0) return;
+    var L = lcmAll(state.gears);
+    var next = state.X === 0 ? L : Math.ceil((state.X + 1) / L) * L;
+    setX(next);
+  });
+  document.getElementById('playBtn').addEventListener('click', function(){
+    if (state.playing){ stopPlaying(); return; }
+    state.playing = true;
+    document.getElementById('playBtn').textContent = '⏸ Pause';
+    state.timer = setInterval(function(){ setX(state.X + 1); }, 300);
+  });
+
+  render();
+
+  var THEME_KEY = 'circle-fusion-theme';
+  var themeBtns = document.querySelectorAll('.theme-btn');
+  function applyTheme(choice){
+    if (choice === 'light' || choice === 'dark'){ document.documentElement.setAttribute('data-theme', choice); }
+    else { document.documentElement.removeAttribute('data-theme'); choice = 'system'; }
+    themeBtns.forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-theme-choice') === choice); });
+    try { localStorage.setItem(THEME_KEY, choice); } catch(e){}
+  }
+  var savedTheme = 'system';
+  try { savedTheme = localStorage.getItem(THEME_KEY) || 'system'; } catch(e){}
+  applyTheme(savedTheme);
+  themeBtns.forEach(function(b){ b.addEventListener('click', function(){ applyTheme(b.getAttribute('data-theme-choice')); }); });
+})();
+</script>

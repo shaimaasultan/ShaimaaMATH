@@ -2,7 +2,7 @@
 
 A small family of interactive tools that grew out of a single GeoGebra experiment: what happens if you draw `x mod T` as a literal sawtooth — a "tooth" of width `T`, slope 1, resetting to zero — and then start asking real number-theory questions by *looking* at it instead of computing it?
 
-It turns out almost everything from trial division to the Chinese Remainder Theorem — and even the question of when `mod` itself can be undone, or why a number's own digits hint at what divides it — falls out of one fact: **every tooth has slope exactly 1, always.** That single constraint is the throughline for all sixteen tools below.
+It turns out almost everything from trial division to the Chinese Remainder Theorem — and even the question of when `mod` itself can be undone, or why a number's own digits hint at what divides it — falls out of one fact: **every tooth has slope exactly 1, always.** That single constraint is the throughline for all seventeen tools below.
 
 ## The tools
 
@@ -24,8 +24,9 @@ It turns out almost everything from trial division to the Chinese Remainder Theo
 | [`tools/block-comb.html`](tools/block-comb.html) | Repeat a whole block of digits (not just one) `k` times — `R(k)`, a block-built repunit, divides the result no matter what's in the block, proven live by sweeping every possible block. |
 | [`tools/block-factor.html`](tools/block-factor.html) | Trial division seeded with primes drawn from repeating-block repunits — any number sharing that hidden periodic structure gets peeled almost instantly. |
 | [`tools/bucket-split.html`](tools/bucket-split.html) | Every number splits into `Last(T,M) + Mod(T,M)` — see the bucket it rounds into, when that bucket is a clean repdigit, and exactly what's lost keeping only one half. |
+| [`tools/circle-fusion.html`](tools/circle-fusion.html) | Gear Fusion redrawn as rotation — each period is a point circling its own ring, and every gear lines up on the reference ray together exactly at multiples of `LCM(all T)`. |
 
-All sixteen tools live in [`tools/`](tools/) and are fully self-contained — open any of them directly in a browser, no build step, no server.
+All seventeen tools live in [`tools/`](tools/) and are fully self-contained — open any of them directly in a browser, no build step, no server.
 
 [`python/`](python/) has command-line ports of Factor Peel and Block Factor — no browser required, and each one pushes the same idea in a different direction:
 
@@ -178,6 +179,14 @@ Point it at a repunit and Repdigit Comb falls right out of it: `Last(T, R(k))` i
 What decides `Last(T,M)` turned out not to reduce to any small piece of `T` — not the first digit, not the last, not first-and-last together, not even first-digit-plus-length. Every one of those was tested directly against counterexamples and failed: two 7-digit numbers sharing both endpoints landed in different buckets outright. The only thing that actually determines the bucket is `T`'s full value relative to multiples of `M` — coarser than an exact remainder, but still a global property, not a local one.
 
 That coarseness is exactly why `Last` alone can't be undone. `Last(T,M) + Mod(T,M) = T` always, so keeping only `Last` throws away the entire `Mod` — every one of the `M` numbers from `Last` up to `Last + M − 1` produces the identical `Last`, with nothing to tell them apart. It's the same lossiness Fold Ratio found at `m=1`, just arrived at from the opposite direction: there, keeping `y` lost which `x` produced it; here, keeping the bucket loses where inside it `T` actually sat.
+
+## A detour through the complex plane, and back to rotation
+
+`e^(π/(xi) − ln x)` traces a circle: split the exponent into real and imaginary parts and `|e^w| = e^(Re(w))` does all the work — `e^(−ln x) = 1/x` sets the radius, `e^(−πi/x)` is a pure rotation that never touches it, so the point always sits at distance `1/x` from the origin. Divide two of these (`a` and `b`) and the radii divide the same way ordinary numbers do: `Z = b/a`, verified numerically across several pairs.
+
+The natural next question — can this locate factors of a number, geometrically? Tested three different triangle constructions (`origin, w(a), w(b)`; `w(a), w(b), w(N)` via product, sum, and argument-sum relationships) against the true factor pairs of 35. None of them showed anything special at the true factors — every quantity varies smoothly as `a` moves across the real line, with no jump landing on the integer divisors. The reason is structural, not a failed search: `e^x` and `ln x` are both smooth, analytic functions, and divisibility is a discrete, jump-shaped fact (`N mod a = 0`). An analytic function has no mechanism to encode a jump — that's exactly why every tool in this project reaches for the sawtooth's sharp reset instead of a smooth curve.
+
+What the circle picture *does* capture cleanly is Gear Fusion's own alignment fact, redrawn. A point at angle `2πX/T`, circling back to the same spot every `T` steps of a moving `X`, resets in exactly the same rhythm the sawtooth's tooth does — verified exhaustively that multiple such points land back at angle 0 simultaneously precisely at multiples of `LCM(all T)`, the identical result Gear Fusion already proved, now visualized as turning hands instead of resetting teeth. `circle-fusion.html` builds this directly: add gears, watch them turn, and see exactly how many degrees each one still has left to rotate before every hand lines up on the reference ray together.
 
 ---
 
