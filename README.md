@@ -29,7 +29,7 @@ It turns out almost everything from trial division to the Chinese Remainder Theo
 
 All eighteen tools live in [`tools/`](tools/) and are fully self-contained — open any of them directly in a browser, no build step, no server.
 
-[`python/`](python/) has command-line ports of Factor Peel and Block Factor — no browser required, and each one pushes the same idea in a different direction:
+[`python/`](python/) has command-line ports of Factor Peel, Block Factor, and Circle Factor — no browser required, and each one pushes the same idea in a different direction:
 
 ```bash
 python python/factor_peel.py 180                          # the base algorithm, full narration
@@ -45,6 +45,9 @@ python python/block_factor.py -l -p 12                      # just print the per
 
 python python/gear_rank.py 909090909090 --compare           # tries digit-weight-ranked order (spoiler: no different)
 python python/gear_probability_estimate.py 909090909090 -p 24 -f 0.4 --verify   # sampled estimate vs exhaustive
+
+python python/circle_factor.py 35 -n 5                       # factor via the circle, with one candidate's detail
+python python/circle_factor.py 100000                        # sqrt(target)-bounded, resolves in under a millisecond
 ```
 
 `factor_peel_segmented.py` is the odd one out in the best way: instead of repeating the base algorithm's `√N` trial division once per number, it computes primes up to `√N` a single time and sweeps each one across the whole window — reusing `first(M, T)` from Interval Combs to find where each prime's first hit lands. Same asymptotic win as the Sieve of Eratosthenes over one-at-a-time primality testing; measured about 36× faster than calling `factor_peel.py` on every number in `[1, 100000]` individually.
@@ -56,6 +59,8 @@ Two more scripts push Block Factor further — one confirms a hypothesis fails, 
 `gear_rank.py` tests whether Digit Weights' exact `N mod T` formula could rank candidate divisors by "probability of hitting zero," trying likely ones before unlikely ones. It can — the probability is computable exactly, verified against direct enumeration — but the honest result is that it **never actually reorders anything**: `1/T` already decreases in `T` faster than any digit-weight deviation can overturn it, so "most likely first" and "smallest first" are the same list, always. Verified for digit-lengths 1 through 5 against plain ascending order: exact match, every time. The script says so plainly in its own output rather than pretending a reorder happened.
 
 `gear_probability_estimate.py` is the version that actually pays off, in a narrow but real way: for a highly composite period (`-p 24`, `-p 60`, …), the population of `(width, k)` pairs Block Factor checks exhaustively can get large enough that building it fully is the slow part, not testing it against `N`. Sampling a fraction of that population (`-f`) instead gives two honestly-separated answers — CONFIRMED factors (exact; finding one is as certain as the exhaustive search) and a Wilson-interval ESTIMATE for how many more hits the untested pairs would likely add. Measured against the exhaustive search with `--verify` across five random seeds (period 24, same structured 12-digit number): the full 21-pair population reliably takes about `0.48s` to build, while an 8-pair (40%) sample ranged from `0.001s` to `0.09s` — roughly 5× to 500× faster, averaging around 25× — because only 2–3 of the 21 pairs are ever slow to factor, and sampling often (not always) skips them. It found all 6 real factors in every trial. On a number with no periodic structure at all, it correctly found nothing, with an estimate range that includes zero.
+
+`circle_factor.py` mirrors `tools/circle-factor.html` exactly, including both of its optimizations: the scan only checks `N` up to `√target`, with every larger factor recovered as the complement `target/N`, and detecting a hit uses only the imaginary part — the real part is computed just once, to reveal a confirmed factor's value. `-n` shows one candidate's full complex value alongside the divisor list; without it, a target like `100000` resolves in well under a millisecond.
 
 One structural blind spot applies no matter the sample size: `R(k)` is always congruent to `1 mod 10` (every term but the leading `1` is a multiple of the base), so it can never be divisible by `2` or `5` — a number ending in `0` or `5` shows zero structural hits even at a 100% sample, which is a correct answer to "does this have repeating-block structure," not "does this have small factors." The script checks `2` and `5` directly and says so up front, and `--verify` distinguishes primes that are *structurally impossible* to find this way from ones that simply don't fit the chosen period.
 
