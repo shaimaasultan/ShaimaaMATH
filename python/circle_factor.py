@@ -12,6 +12,16 @@ it: any factor pair (a,b) with a*b=target has min(a,b) <= sqrt(target)
 N=1..sqrt(target), with every larger factor recovered as the complement
 target/N. And a hit is decided entirely by the imaginary part (sin); the
 real part (cos) is computed only once a factor is confirmed, to reveal it.
+
+A third fix, needed once target grows past ~10**15: sin/cos only depend
+on x = target/N through x mod 2 (their period), but computing x as a
+plain float first already destroys the digits that mod 2 needs -- a
+double only carries about 16 significant digits, and once x itself is
+that big, its own last representable step (ULP) exceeds 2. The fix is to
+never form x as a float at all: target % (2*N) is exact integer
+arithmetic (Python ints are arbitrary precision), and dividing that
+small remainder (always < 2*N) by N lands safely inside [0, 2) with
+full float precision to spare.
 """
 
 import argparse
@@ -22,10 +32,16 @@ SIN_TOL = 1e-9
 ZERO_TOL = 1e-6
 
 
+def x_reduced_exact(n, target):
+    """(target/n) mod 2, computed exactly before any float division happens."""
+    s = target % (2 * n)  # exact -- arbitrary-precision int arithmetic
+    return s / n           # s < 2n, so this quotient lands safely in [0, 2)
+
+
 def w_stable(n, target):
     """Full w(n/target): (real part, imaginary part, radius=target/n)."""
-    x = target / n
-    x_reduced = x - 2 * math.floor(x / 2)  # sin/cos have period 2 in x, keeps the argument small
+    x = target / n  # cosmetic magnitude only -- the zero-test never uses this
+    x_reduced = x_reduced_exact(n, target)
     re = x * math.cos(math.pi * x_reduced)
     im = -x * math.sin(math.pi * x_reduced)
     return re, im, x
@@ -33,8 +49,7 @@ def w_stable(n, target):
 
 def is_factor_fast(n, target):
     """Hot-path check: Im(w(n/target)) == 0, without computing cos."""
-    x = target / n
-    x_reduced = x - 2 * math.floor(x / 2)
+    x_reduced = x_reduced_exact(n, target)
     return abs(math.sin(math.pi * x_reduced)) < SIN_TOL
 
 
