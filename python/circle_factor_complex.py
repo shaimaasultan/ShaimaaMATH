@@ -52,61 +52,57 @@ def is_factor(n, target):
     return magnitude > 0 and abs(im) < IMAG_TOL * magnitude
 
 
-def find_one_factor(remaining, start_bound=10000):
-    """Smallest factor of remaining (>=2), or None if remaining is prime.
-
-    2 is checked once, directly (remaining % 2), rather than through the
-    circle test -- then the scan only needs odd candidates: any remaining
-    even factor would already have been caught by this check or by peeling
-    prior even factors, so no odd-only loop can find a genuinely new even
-    factor of an already-2-free number.
-
-    From n=3, the bound starts cheap (10000) and, if nothing turns up,
-    multiplies by 10000 and resumes scanning where it left off -- so an
-    easy target (small factor) resolves in one short pass, while a hard
-    one (large smallest-factor, or genuinely prime) still gets the bound
-    it actually needs. The scan never stops before bound reaches
-    isqrt(remaining): reaching that is what proves remaining prime,
-    rather than just assuming whatever's left over must be.
-    """
-    if remaining % 2 == 0:
-        return 2
-
-    true_bound = math.isqrt(remaining)
-    bound = min(start_bound, true_bound)
-    n = 1
-    while True:
-        while n < bound:
-            n += 2
-            if is_factor(n, remaining):
-                return n
-        if bound >= true_bound:
-            return None  # scanned all the way to sqrt(remaining): remaining is prime
-        bound = min(bound * 10000, true_bound)
-
-
 def find_divisors(target):
     """Prime-factorize target via the circle test, then build every divisor
     from that factorization.
 
-    Each factor is found by find_one_factor's escalating bound rather than
-    a single flat isqrt(target) scan -- for this session's running example
-    that would mean testing up to 1.3 billion candidates up front; peeling
-    finds 3, 29, 67 almost immediately, leaving only the last, genuinely
-    prime factor's own sqrt bound (~17.2 million) as real work. Composite
-    divisors like 87 or 5829 never need their own scan -- they fall out of
-    the factorization combinatorially once the primes are known.
+    Gear promotion: the candidate pointer n never resets between factors.
+    Once the smallest factor of the current remaining has been found and
+    fully peeled out, the smallest factor of whatever's left can never be
+    smaller than it -- if some q less than the just-found factor divided
+    the new remaining, q would have divided the *old* remaining too, and
+    would already have been found first (dividing out other primes never
+    reintroduces a factor of q). So re-testing candidates below where the
+    last factor was found is provably wasted work, not just unlikely to
+    pay off.
+
+    The escalation bound (start cheap, grow x100, cap at isqrt(remaining))
+    also carries over rather than resetting per factor, only ever clamped
+    down when a shrunken remaining's own isqrt is smaller than where the
+    bound already was. The stop condition is a direct bound >= true_bound
+    check -- not a scaled proxy for it -- since reaching that is the only
+    thing that actually proves the remaining is prime.
     """
     remaining = target
     prime_factors = []
+    while remaining % 2 == 0:
+        prime_factors.append(2)
+        remaining //= 2
+
+    n = 1
+    bound = 100
     while remaining > 1:
-        factor = find_one_factor(remaining)
-        if factor is None:
+        true_bound = math.isqrt(remaining)
+        if bound > true_bound:
+            bound = true_bound
+        found = None
+        while True:
+            while n < bound:
+                n += 2
+                if is_factor(n, remaining):
+                    found = n
+                    break
+            if found is not None:
+                break
+            if bound >= true_bound:
+                break  # scanned all the way to sqrt(remaining): remaining is prime
+            bound = min(bound * 100, true_bound)
+        if found is None:
             prime_factors.append(remaining)
             break
-        while remaining % factor == 0:
-            prime_factors.append(factor)
-            remaining //= factor
+        while remaining % found == 0:
+            prime_factors.append(found)
+            remaining //= found
 
     divisors = {1}
     for p in set(prime_factors):
