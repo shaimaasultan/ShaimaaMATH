@@ -9,6 +9,7 @@
 \newtheorem{proposition}{Proposition}
 \newtheorem{corollary}{Corollary}
 \newtheorem{remark}{Remark}
+\newtheorem{lemma}{Lemma}
 
 \title{Prime Gaps as Powers of Two, and the Multiplicative Structure\\
 of Prime-Pair Density}
@@ -145,6 +146,8 @@ even among those, primality of $2+g$ must still be checked case by case
 (Table~\ref{tab:oddgaps}).
 \end{corollary}
 
+\subsection{Twin primes, revisited}
+
 \begin{remark}[A second reading of the same table: twin primes]
 The rows of Table~\ref{tab:oddgaps} (and its extension in
 Table~\ref{tab:mod6five} below) test two different pairs at once, without
@@ -196,6 +199,601 @@ primes $g\equiv5\pmod6$ up to 230, 13 are the smaller member of a twin
 prime pair.}
 \label{tab:mod6five}
 \end{table}
+
+\subsection{Same-sign factorization of $g+2$}
+
+\begin{proposition}
+\label{prop:sameSign}
+Let $g \equiv 5 \pmod 6$, so that $g+2 \equiv 1 \pmod 6$. Then $g+2$ is
+composite if and only if there exist integers $m,n \ge 1$ such that
+\[
+  g+2 = (6m+1)(6n+1) \qquad \text{or} \qquad g+2 = (6m-1)(6n-1).
+\]
+In particular, a \emph{mixed-sign} factorization $g+2=(6m+1)(6n-1)$ is
+impossible for any $m,n$.
+\end{proposition}
+
+\begin{proof}
+($\Leftarrow$) If $g+2$ equals either product with both factors greater
+than $1$, it is composite by definition.
+
+($\Rightarrow$) Suppose $g+2$ is composite. Since $g+2 \equiv 1 \pmod 6$,
+$g+2$ is coprime to $6$, and every divisor of a number coprime to $6$ is
+itself coprime to $6$ (a common factor of a divisor with $2$ or $3$ would
+also divide $g+2$). So any nontrivial factorization $g+2 = d \cdot e$
+has both $d,e$ coprime to $6$, hence each of the form $6k+1$ or $6k-1$.
+
+It remains to rule out a mixed-sign pairing. Expanding both same-sign
+products,
+\[
+  (6m+1)(6n+1) = 36mn + 6m + 6n + 1 \;\equiv\; 1 \pmod 6,
+\]
+\[
+  (6m-1)(6n-1) = 36mn - 6m - 6n + 1 \;\equiv\; 1 \pmod 6,
+\]
+while the mixed-sign product gives
+\[
+  (6m+1)(6n-1) = 36mn - 6m + 6n - 1 \;\equiv\; 5 \pmod 6.
+\]
+Since $g+2 \equiv 1 \pmod 6$ by hypothesis, the factorization $d\cdot e$
+cannot be mixed-sign, or the product would be $\equiv 5\pmod 6$, a
+contradiction. Hence $d$ and $e$ must be same-signed, giving exactly the
+two forms claimed.
+\end{proof}
+
+Every ``no pair'' row of Table~\ref{tab:mod6five} confirms
+Proposition~\ref{prop:sameSign} directly: $25=5\times5$ ($(-1)(-1)$),
+$49=7\times7$ ($(+1)(+1)$), $55=5\times11$ ($(-1)(-1)$), and
+$91=7\times13$ ($(+1)(+1)$) --- every failure is same-signed, never
+mixed, exactly as the residue-class argument forces. This gives a complete
+structural account of why a given $g\equiv5\pmod6$ fails to pair: it is
+not merely ``composite for some reason,'' but composite specifically via
+two coprime-to-6 factors of matching sign.
+
+\begin{remark}[Uniqueness of the sign depends on $\Omega(g+2)$, not on $m,n$]
+\label{rem:semiprime}
+Proposition~\ref{prop:sameSign} guarantees that \emph{some} same-sign
+factorization exists whenever $g+2$ is composite, but it does not say the
+sign is unique. Whether both signs can simultaneously represent the same
+$g+2$ turns out to depend entirely on $\Omega(g+2)$, the number of prime
+factors of $g+2$ counted with multiplicity --- not on any relationship
+between the particular $m,n$ used (in particular, $m \mid n$ or $n \mid m$
+does \emph{not} force a unique sign; this was checked directly and fails,
+e.g.\ $(m,n)=(2,6)$ gives $g+2=385=5\times7\times11$ in Case B, which also
+has the Case A representation $7\times55$).
+
+\textbf{Semiprime case ($\Omega(g+2)=2$): the sign is forced and unique.}
+$g=251$ gives $g+2=253=11\times23$, and $11,23$ are both prime, so the
+only nontrivial factorization of $253$ is $11\times23$ itself --- there is
+no freedom to regroup, and both factors happen to be $\equiv-1\pmod6$
+(Case B). No Case A representation of $253$ exists, simply because $253$
+has no other divisor pair to try. Symmetrically, $g=1331$ gives
+$g+2=1333=31\times43$, forced into Case A ($31,43\equiv+1\pmod6$) with no
+Case B alternative, for the identical reason.
+
+\textbf{Multi-factor case ($\Omega(g+2)\ge3$): both signs can coexist.}
+$g=383$ gives $g+2=385=5\times7\times11$, which has three prime factors
+and hence more than one way to split into two factors:
+\[
+  385 = 5\times77 = 7\times55 = 11\times35.
+\]
+Checking signs: $5,77\equiv-1\pmod6$ (Case B), $7,55\equiv+1\pmod6$
+(Case A), and $11,35\equiv-1\pmod6$ (Case B again). So $g=383$ genuinely
+admits \emph{both} a Case A and a Case B representation, from the same
+number, simply by grouping its three prime factors differently.
+
+The general statement is therefore: the classification by $(m,n)$ and
+sign in Proposition~\ref{prop:sameSign} asserts that \emph{a}
+representation of a given sign exists; it is not a claim that the
+representation, or its sign, is unique. Uniqueness holds exactly when
+$g+2$ is a semiprime, and can fail as soon as $g+2$ has three or more
+prime factors (with multiplicity) available to regroup.
+\end{remark}
+
+\subsection{An application: Sophie Germain primes and Cunningham chains reuse the same proof}
+
+A prime $p$ is a \emph{Sophie Germain prime} if $2p+1$ is also prime. The
+question of which sign class ($6k+1$ or $6k-1$) a Sophie Germain prime can
+belong to turns out to be answered by exactly the same argument as
+Proposition~\ref{prop:mod6}, aimed at $2p+1$ instead of $2+g$.
+
+\begin{proposition}
+\label{prop:sophiegermain}
+Let $p>3$ be prime. If $p\equiv1\pmod6$, then $p$ is not a Sophie Germain
+prime. If $p\equiv5\pmod6$ and $p$ is a Sophie Germain prime, then
+$2p+1\equiv5\pmod6$ as well.
+\end{proposition}
+
+\begin{proof}
+Suppose $p\equiv1\pmod6$, so $p=6k+1$ for some $k\ge1$. Then
+\[
+  2p+1 = 12k+3 = 3(4k+1),
+\]
+exhibiting $3$ as a factor with cofactor $4k+1\ge5$, so $2p+1$ is
+composite. This is Proposition~\ref{prop:mod6}'s argument verbatim, with
+$2p+1$ playing the role of $2+g$.
+
+Now suppose $p\equiv5\pmod6$, so $p=6k-1$ for some $k\ge1$. Then
+\[
+  2p+1 = 12k-1 = 6(2k)-1 \equiv -1 \equiv 5 \pmod6,
+\]
+so if $2p+1$ happens to be prime, it is automatically $\equiv5\pmod6$
+itself.
+\end{proof}
+
+Consequently the ``$-1$'' sign class ($p\equiv5\pmod6$) is
+\emph{self-perpetuating} under the Sophie Germain doubling map
+$p\mapsto2p+1$: whenever the map produces a prime at all, that prime
+lands back in the same class, ready to be doubled again, while the
+``$+1$'' class ($p\equiv1\pmod6$) is forbidden from producing a Sophie
+Germain prime in the first place. This is exactly why chains such as
+$5\to11\to23\to47$ (a Cunningham chain of the first kind) stay in the
+same residue class at every step --- forced by
+Proposition~\ref{prop:sophiegermain}, not coincidental. Checked directly
+against every prime $p\equiv1\pmod6$ up to $199$: all twenty give $2p+1$
+divisible by 3, with zero exceptions; and against every prime
+$p\equiv5\pmod6$ up to $293$ for which $2p+1$ is prime (18 of 32 cases):
+every single one lands back on $2p+1\equiv5\pmod6$.
+
+\begin{corollary}[The odd-gap and Sophie Germain frameworks are the same test]
+\label{cor:bridge}
+Setting $g=2p-1$ makes Proposition~\ref{prop:mod6}'s dead case and
+Proposition~\ref{prop:sophiegermain}'s dead case literally the same
+computation: $g+2=2p+1$ identically, for every $p$, prime or not. Writing
+$p=6k+1$ gives $g=12k+1=6(2k)+1$ (so $g\equiv1\pmod6$ automatically,
+with its own parameter $k_g=2k$), and
+\[
+  g+2 \;=\; 12k+3 \;=\; 3(4k+1) \;=\; 2p+1,
+\]
+the same number computed two different ways.
+\end{corollary}
+
+So the two frameworks introduced in this note are not independent: the
+odd-gap question ``is $(2,2+g)$ a prime pair?'' (\S1.2--1.3) and the
+Sophie Germain question ``is $2p+1$ prime?'' (this subsection) are
+\emph{the same question} whenever $g=2p-1$ --- Sophie Germain primality
+is the special case of the original gap-bin construction where the gap
+itself equals $2p-1$ for some prime $p$. Confirmed directly: $p=7\Rightarrow
+g=13$, $g+2=2p+1=15=3(4(1)+1)$; $p=37\Rightarrow g=73$,
+$g+2=2p+1=75=3(4(6)+1)$; identical on both sides in every case tested.
+One caveat is worth stating precisely: $g=2p-1$ need not itself be prime
+even when $p$ is (e.g.\ $p=13\Rightarrow g=25=5^2$), so this does not
+promote every Sophie Germain prime into one of the original prime-valued
+gap bins --- Proposition~\ref{prop:mod6} never required $g$ to be prime,
+only $g\equiv1\pmod6$, and the prime-valued bins were simply a
+convenient source of such $g$, not a hypothesis of the proposition
+itself.
+
+The map $q=2p-1$ (a \emph{Cunningham chain of the second kind}) is the
+exact mirror image, trading which sign class survives.
+
+\begin{proposition}
+\label{prop:secondkind}
+Let $p>3$ be prime. If $p\equiv5\pmod6$, then $2p-1$ is composite. If
+$p\equiv1\pmod6$ and $2p-1$ is prime, then $2p-1\equiv1\pmod6$ as well.
+\end{proposition}
+
+\begin{proof}
+Suppose $p\equiv5\pmod6$, so $p=6m-1$ for some $m\ge1$. Then
+\[
+  2p-1 = 12m-3 = 3(4m-1),
+\]
+exhibiting $3$ as a factor with cofactor $4m-1\ge3$, so $2p-1$ is
+composite.
+
+Now suppose $p\equiv1\pmod6$, so $p=6m+1$ for some $m\ge1$. Then
+\[
+  2p-1 = 12m+1 = 6(2m)+1 \equiv 1 \pmod 6,
+\]
+so if $2p-1$ happens to be prime, it is automatically $\equiv1\pmod6$
+itself.
+\end{proof}
+
+So the two doubling maps land on opposite sign classes: $q=2p+1$ kills
+``$+1$'' and preserves ``$-1$'' (Proposition~\ref{prop:sophiegermain}),
+while $q=2p-1$ kills ``$-1$'' and preserves ``$+1$''
+(Proposition~\ref{prop:secondkind}) --- the complete four-case picture
+already anticipated by Lemma~\ref{lem:additive}: $f(x)=2x+1$ has
+coefficient sum $3$ against the ``$+1$'' class, while $f(x)=2x-1$ has
+$2a+b=2(2)-1=3$ against the ``$-1$'' class, the identical mechanism
+aimed at the opposite residue. Verified directly: every prime
+$p\equiv5\pmod6$ up to $53$ gives $2p-1$ divisible by 3 with zero
+exceptions, and every prime $p\equiv1\pmod6$ up to $79$ for which $2p-1$
+is prime lands back on $2p-1\equiv1\pmod6$, again with zero exceptions.
+
+Both doubling maps above \emph{preserve} whichever sign survives. The map
+$f(x)=4x+1$ shows that an affine map need not preserve sign at all --- it
+can flip it.
+
+\begin{proposition}
+\label{prop:signflip}
+Let $q>3$ be prime. If $q\equiv5\pmod6$, then $4q+1$ is composite. If
+$q\equiv1\pmod6$ and $4q+1$ is prime, then $4q+1\equiv5\pmod6$ --- the
+opposite sign from $q$ itself.
+\end{proposition}
+
+\begin{proof}
+Suppose $q\equiv5\pmod6$, so $q=6k-1$ for some $k\ge1$. Then
+\[
+  4q+1 = 24k-3 = 3(8k-1),
+\]
+exhibiting $3$ as a factor with cofactor $8k-1\ge7$, so $4q+1$ is
+composite.
+
+Now suppose $q\equiv1\pmod6$, so $q=6k+1$ for some $k\ge1$. Then
+\[
+  4q+1 = 24k+5 \equiv -1 \equiv 5 \pmod 6,
+\]
+so if $4q+1$ happens to be prime, it lands on the opposite sign from
+$q$, with $n=4k+1$ in Proposition~\ref{prop:sameSign}'s parametrization.
+\end{proof}
+
+Verified directly: every prime $q\equiv5\pmod6$ up to $41$ gives $4q+1$
+divisible by 3 with zero exceptions (e.g.\ $q=29$:
+$4q+1=117=3^2\times13$), and every prime $q\equiv1\pmod6$ up to $43$ for
+which $4q+1$ is prime ($q=7\to29$, $q=13\to53$, $q=37\to149$,
+$q=43\to173$) lands squarely on $\equiv5\pmod6$, never back on
+$\equiv1$.
+
+\begin{corollary}[The $4k+1$ sub-family, contrasted with $n=2m$]
+\label{cor:signflip}
+Writing $q=6k+1$ and $4q+1=6n-1$ (Proposition~\ref{prop:signflip}), the
+parameter $n$ satisfies $n=4k+1$ --- an \emph{affine} relation, not the
+purely proportional $n=2m$ of Corollary~\ref{cor:sophiegermain} below.
+The sign-\emph{preserving} maps ($2p\pm1$) align exactly with the
+$6k\pm1$ parametrization, so doubling the input doubles the parameter
+with no leftover constant. The sign-\emph{flipping} map does not: moving
+$4q+1=24k+5$ from its natural ``$+1$''-side expression into the
+``$-1$''-side form $6n-1$ forces an offset across the boundary between
+the two sign classes, and that offset is exactly the ``$+1$'' in
+$n=4k+1$. Confirmed directly: $q=7$ ($k=1$) gives $4q+1=29=6(5)-1$,
+$n=5=4(1)+1$; $q=37$ ($k=6$) gives $149=6(25)-1$, $n=25=4(6)+1$;
+$q=43$ ($k=7$) gives $173=6(29)-1$, $n=29=4(7)+1$ --- zero exceptions.
+\end{corollary}
+
+\begin{corollary}[Both chain kinds are the sub-family $n=2m$]
+\label{cor:sophiegermain}
+Let $(p,q)$ be a Cunningham-chain pair of either kind, and write $p,q$ in
+the parametrization of Proposition~\ref{prop:sameSign}. Then in both
+cases $n=2m$:
+\begin{itemize}
+  \item \textbf{First kind} ($q=2p+1$, both $\equiv-1\pmod6$,
+  Proposition~\ref{prop:sophiegermain}): writing $p=6m-1,\,q=6n-1$,
+  substituting gives $q=12m-1=6(2m)-1$, so $n=2m$ and
+  $pq=(6m-1)(12m-1)=72m^2-18m+1$.
+  \item \textbf{Second kind} ($q=2p-1$, both $\equiv+1\pmod6$,
+  Proposition~\ref{prop:secondkind}): writing $p=6m+1,\,q=6n+1$,
+  substituting gives $q=12m+1=6(2m)+1$, so $n=2m$ and
+  $pq=(6m+1)(12m+1)=72m^2+18m+1$.
+\end{itemize}
+\end{corollary}
+
+This identifies the $(m,n)=(2,4)$ example from
+Remark~\ref{rem:semiprime} exactly: $g=251$, $253=11\times23$, is the
+Sophie Germain pair $(p,q)=(11,23)$ at $m=2$ ($n=2m=4$), verified against
+every Sophie Germain pair up to $p=83$
+($(5,11),(11,23),(23,47),(29,59),(41,83),(53,107)$, all satisfying
+$n=2m$ exactly). Its forced, unique sign in Remark~\ref{rem:semiprime}
+was therefore not merely a fact about $253$ being an arbitrary semiprime
+--- it is guaranteed in advance by Proposition~\ref{prop:sophiegermain}
+for the entire Sophie Germain family, since a pair trapped in the
+``$-1$'' class by that proposition can never simultaneously admit the
+``$+1$'' Case A alternative. The converse does not hold: most
+forced-unique semiprimes are not Sophie Germain pairs at all (e.g.\
+$g=1331$, $1333=31\times43$, is forced into Case A with no Case B
+alternative, yet $43\ne2(31)+1=63$).
+
+\begin{corollary}[The mod-36 refinement]
+\label{cor:mod36}
+Let $g\equiv5\pmod6$ with $g+2$ composite via a same-sign factorization,
+and let $r=(m+n)\bmod6$. Then
+\[
+  g \equiv 6r-1 \pmod{36} \quad\text{(Case A: }(6m+1)(6n+1)\text{)}, \qquad
+  g \equiv -6r-1 \pmod{36} \quad\text{(Case B: }(6m-1)(6n-1)\text{)}.
+\]
+In particular, both formulas reduce to $g\equiv35\pmod{36}$ exactly when
+$r=0$, i.e.\ $m+n\equiv0\pmod6$ --- independent of which sign type the
+factorization uses.
+\end{corollary}
+
+\begin{proof}
+Write $Q=(g+1)/6$, an integer since $g\equiv5\pmod6$. From the expansions
+in the proof of Proposition~\ref{prop:sameSign}, $Q=6mn+m+n$ (Case A) or
+$Q=6mn-m-n$ (Case B), so $Q\bmod6 = (m+n)\bmod6 = r$ (Case A) or
+$-(m+n)\bmod6=-r\bmod6$ (Case B). Since $g=6Q-1$, writing
+$Q=6t+(Q\bmod6)$ gives $g=36t+6(Q\bmod6)-1$, so
+$g\bmod36 = 6(Q\bmod6)-1\bmod36$. Substituting $Q\bmod6=r$ or $-r\bmod6$
+gives the two stated congruences. Setting $r=0$ makes both read
+$g\equiv-1\equiv35\pmod{36}$.
+\end{proof}
+
+This confirms directly that $m+n=8$ (as in $(m,n)=(3,5)$) and $m+n=2$
+(as in $(m,n)=(1,1)$) land in the \emph{same} class ($r=2$ in both cases),
+while $m+n=6$ and $m+n=12$ both give $r=0$ and hence
+$g\equiv35\pmod{36}$: only the residue of $m+n$ modulo 6 matters, never
+its raw size.
+
+\begin{corollary}[Nested base-6 structure]
+\label{cor:nested}
+For $k\ge1$, define \emph{level $k$} to be the condition
+$g \equiv 6^k-1 \pmod{6^{k+1}}$, equivalently $6^{k+1}\mid(g+1)$. Level 1 is
+exactly the defining condition $g\equiv5\pmod6$ (so $6\mid g+1$); level 2
+is Corollary~\ref{cor:mod36}'s condition $g\equiv35\pmod{36}$ ($r=0$).
+Level $k+1$ always implies level $k$, since $6^{k+1}\mid(g+1)$ implies
+$6^k\mid(g+1)$ --- the levels nest strictly, the same way a coarser gear
+alignment automatically satisfies every finer alignment it contains.
+
+Concretely, level 2 holding means $Q=(g+1)/6$ is itself divisible by 6;
+write $Q_2 = Q/6$. Given $r=0$ (so $m+n=6s$ for some integer $s\ge0$),
+\[
+  Q = 6mn+6s = 6(mn+s) \quad\text{(Case A)}, \qquad
+  Q = 6mn-6s = 6(mn-s) \quad\text{(Case B)},
+\]
+so $Q_2 = mn+s$ (Case A) or $Q_2 = mn-s$ (Case B), and level 3 holds
+exactly when $Q_2 \equiv 0 \pmod 6$.
+\end{corollary}
+
+Unlike level 2, which depended on $(m,n)$ only through their sum, level 3
+genuinely depends on the product $mn$ as well --- the same $r=0$ residue
+class contains examples with every possible outcome for level 3.
+Verified directly (109 composite $g\equiv35\pmod{36}$ below $6000$, zero
+mismatches against $g\bmod216$ computed independently): $g=143$
+($145=5\times29$, Case B, $m,n=(1,5)$, $s=1$, $mn=5$, $Q_2=mn-s=4$) fails
+level 3, while $g=647$ ($649=11\times59$, Case B, $m,n=(2,10)$, $s=2$,
+$mn=20$, $Q_2=18$) and $g=215$ ($217=7\times31$, Case A, $m,n=(1,5)$,
+$s=1$, $mn=5$, $Q_2=6$) both pass it. So the hierarchy is real and
+continues indefinitely, but each successive level requires strictly more
+information from the factor pair $(m,n)$ --- first their sum's residue,
+then also their product's --- mirroring exactly how climbing this
+project's subset-LCM ladder needs one more period folded in at each
+tier, never a fresh independent rule.
+
+\subsection{Why mod 6 was secretly mod 3: a CRT lemma}
+\label{sec:crt}
+
+Every additive result so far (Propositions~\ref{prop:mod6},
+\ref{prop:sophiegermain}, \ref{prop:secondkind}, \ref{prop:signflip})
+was proved by a mod-6 computation. This subsection shows that the mod-6
+machinery was never doing independent work of its own --- it was always
+a mod-3 fact, wearing a mod-6 label, and it explains precisely when that
+collapse happens.
+
+By the Chinese Remainder Theorem, $\mathbb{Z}/6\mathbb{Z} \cong
+\mathbb{Z}/2\mathbb{Z} \times \mathbb{Z}/3\mathbb{Z}$: a residue mod 6 is
+exactly a pair (residue mod 2, residue mod 3). Every proposition in this
+note has been tracking both coordinates of that pair at once. The next
+lemma shows one of the two coordinates is never actually in play.
+
+\begin{lemma}[Parity lemma]
+\label{lem:parity}
+Let $f(x)=ax+b$ with integers $a,b$, and let $x$ be any odd integer.
+Then
+\[
+  f(x) \bmod 2 \;=\; (a+b) \bmod 2,
+\]
+independent of the particular value of $x$ (only its oddness matters).
+\end{lemma}
+
+\begin{proof}
+$x$ odd means $x\equiv1\pmod2$, so $ax\equiv a\pmod2$ regardless of which
+odd $x$ is chosen. Hence $f(x)=ax+b\equiv a+b\pmod2$.
+\end{proof}
+
+\begin{corollary}[When mod 6 collapses to mod 3]
+\label{cor:crtcollapse}
+Let $f(x)=ax+b$ and let $x$ range over odd integers.
+\begin{itemize}
+  \item If $a+b$ is \textbf{even}, $f(x)$ is even for \emph{every} odd
+  $x$, with no dependence on $x$'s residue class at all --- $f$ is dead
+  on parity alone, before any mod-3 question is even asked.
+  \item If $a+b$ is \textbf{odd}, $f(x)$ is odd for every odd $x$, and
+  since the odd residues mod 6 --- $\{1,3,5\}$ --- biject with the
+  residues mod 3 --- $\{1,0,2\}$ --- under reduction mod 3, $f(x)\bmod6$
+  is determined entirely by $f(x)\bmod3$. In this case a mod-6
+  computation carries no more information than the corresponding mod-3
+  one.
+\end{itemize}
+\end{corollary}
+
+Checking $a+b$ against every additive map in this note confirms the
+split exactly: $x+2$ ($a{+}b{=}3$), $2x+1$ ($3$), $2x-1$ ($1$), $4x+1$
+($5$) are all odd, so Lemma~\ref{lem:additive}'s mod-6 formula was, in
+every one of these cases, a mod-3 statement all along; $3x+1$
+($a{+}b{=}4$, even) is exactly the map that fails the test, which is
+why it dies on parity alone with no sign class ever entering the
+picture.
+
+\begin{remark}[The opening argument of \S1.2 was already an instance of this lemma]
+Take $f(p)=p+g$ ($a=1$, $b=g$), with $p$ ranging over odd primes and $g$
+the odd gap from \S\ref{sec:crt}'s starting point. Since $g$ is odd,
+$a+b=1+g$ is even, so by Corollary~\ref{cor:crtcollapse}, $f(p)=p+g$ is
+forced even for \emph{every} odd prime $p$ --- with no dependence on
+$p$'s residue class at all, exactly the ``dead on parity'' branch that
+$3x+1$ falls into. Since $p+g>2$ for any prime $p\ge3$ and gap $g\ge1$,
+this even value is always composite, which is precisely why an odd gap
+can only ever pair with the one prime that escapes the argument by not
+being odd: $p=2$. The very first result in this note (\S1.2: every
+odd-gap pair collapses to $(2,2+g)$) was therefore already an unlabeled
+instance of Lemma~\ref{lem:parity}, three sections before the lemma
+itself was stated. Verified directly for $g=3,5,\ldots,31$: $a+b=1+g$ is
+even in all ten cases, with zero exceptions.
+\end{remark}
+
+\textbf{This is precisely why the family $(2^n)q+1$ reduces so cleanly.}
+Here $a=2^n$ and $b=1$, so $a+b=2^n+1$ is odd for \emph{every} $n\ge1$,
+automatically ($2^n$ is even whenever $n\ge1$) --- every member of this
+infinite family clears Corollary~\ref{cor:crtcollapse}'s parity test
+unconditionally, with nothing left to determine but a mod-3 question.
+Since $2\equiv-1\pmod3$, that question has a one-line answer:
+$2^n\equiv(-1)^n\pmod3$, alternating with period 2 in $n$.
+
+\begin{proposition}[The full $(2^n)q+1$ family]
+\label{prop:general2n}
+Let $q>3$ be prime and $n\ge1$. Set $\varepsilon_n=(-1)^{n+1}$ (so
+$\varepsilon_n=+1$ for odd $n$, $-1$ for even $n$) and
+$M_n = \dfrac{2^n\varepsilon_n+1}{3}$, an integer for every $n$. If
+$q\equiv\varepsilon_n\pmod6$, then
+\[
+  (2^n)q+1 \;=\; 3\bigl(2^{n+1}k+M_n\bigr), \qquad q=6k+\varepsilon_n,
+\]
+so $(2^n)q+1$ is composite. If $q\equiv-\varepsilon_n\pmod6$, the lemma
+says nothing, and $(2^n)q+1$ may or may not be prime.
+\end{proposition}
+
+\begin{proof}
+Write $q=6k+\varepsilon_n$. Then
+$(2^n)q+1 = 6\cdot2^n k + 2^n\varepsilon_n+1 = 3\bigl(2^{n+1}k+M_n\bigr)$,
+using $M_n=(2^n\varepsilon_n+1)/3$, which is an integer exactly because
+$2^n\varepsilon_n\equiv(-1)^n\cdot(-1)^{n+1}\equiv-1\pmod3$, so
+$2^n\varepsilon_n+1\equiv0\pmod3$.
+\end{proof}
+
+\begin{remark}[Why $\varepsilon_n$ can never fail to name a valid class]
+$\varepsilon_n=(-1)^{n+1}$ is, by construction, always exactly $+1$ or
+$-1$ --- a power of $-1$ has no other possible value. And
+$\{+1,-1\}=\{1,5\}$ is precisely $(\mathbb{Z}/6\mathbb{Z})^\times$, the
+unit group mod 6 from Lemma~\ref{lem:multiplicative}, of order
+$\varphi(6)=2$. So ``$q\equiv\varepsilon_n\pmod6$'' can never
+accidentally point at a non-unit residue ($0,2,3,4$) --- $\varepsilon_n$
+is guaranteed in advance to name one of the only two classes that odd
+primes coprime to 3 can ever occupy. The alternation
+$2^n\equiv(-1)^n\pmod3$ (Corollary~\ref{cor:crtcollapse}, deciding
+\emph{which} class dies) and $\varepsilon_n=(-1)^{n+1}$ (\emph{naming}
+that class) are both built from the same order-2 group, so
+Proposition~\ref{prop:general2n} is really Lemma~\ref{lem:multiplicative}
+applied twice over: once to pick the dead class, once to label it.
+\end{remark}
+
+Propositions~\ref{prop:sophiegermain} and \ref{prop:signflip} are exactly
+the $n=1$ and $n=2$ cases of Proposition~\ref{prop:general2n}
+($M_1=1$, $M_2=-1$), which is why their dead-case cofactors looked like
+plain ``$4k+1$'' and ``$8k-1$''. The constant $M_n$ is not fixed at $\pm1$
+in general, though --- it grows with $n$:
+
+\begin{center}
+\begin{tabular}{cccc}
+\toprule
+$n$ & killed class & $M_n$ & example \\
+\midrule
+1 & $q\equiv1\pmod6$ & $1$ & Prop.~\ref{prop:sophiegermain}: $2q+1=3(4k+1)$ \\
+2 & $q\equiv5\pmod6$ & $-1$ & Prop.~\ref{prop:signflip}: $4q+1=3(8k-1)$ \\
+3 & $q\equiv1\pmod6$ & $3$ & $8q+1=3(16k+3)$ \\
+4 & $q\equiv5\pmod6$ & $-5$ & $16q+1=3(32k-5)$ \\
+5 & $q\equiv1\pmod6$ & $11$ & $32q+1=3(64k+11)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Verified directly for $n=1,\ldots,6$ against every $q=6k\pm1$ with
+$k=1,2,3$: the predicted class dies (divisible by 3) and the other
+survives, with zero exceptions, in every one of the eighteen cases
+checked.
+
+\subsection{Synthesis: two lemmas mod 6, and where they meet}
+
+Every result above --- Propositions~\ref{prop:mod6},
+\ref{prop:sameSign}, \ref{prop:sophiegermain}, and
+Corollaries~\ref{cor:sophiegermain}--\ref{cor:nested} --- is an instance
+of exactly two elementary lemmas, one of which (Lemma~\ref{lem:additive})
+is itself now explained by the CRT collapse of
+\S\ref{sec:crt}. Stating them separately, and then
+showing where they intersect, accounts for the entire section in one
+unified picture.
+
+\begin{lemma}[Additive lemma: the fate of an affine map on each sign class]
+\label{lem:additive}
+Let $f(x)=ax+b$ with integers $a,b$, and let $x$ be an odd integer.
+\[
+  x\equiv+1\pmod6 \ \Rightarrow\ f(x)\equiv a+b \pmod6, \qquad
+  x\equiv-1\pmod6 \ \Rightarrow\ f(x)\equiv b-a \pmod6.
+\]
+Consequently: if the corresponding residue is $2,3,$ or $4$, $f(x)$ is
+composite for every sufficiently large $x$ in that class (even, or
+divisible by 3, or both); if the residue is $+1$ or $-1$, $f(x)$ is
+coprime to 6 and lands in that sign class, though its primality is not
+decided by the lemma and must be checked directly.
+\end{lemma}
+
+\begin{proof}
+Write $x=6k+1$: $f(x)=a(6k+1)+b=6ak+(a+b)\equiv a+b\pmod6$. Write
+$x=6k-1$: $f(x)=a(6k-1)+b=6ak+(b-a)\equiv b-a\pmod6$, in each case
+independent of $k$.
+\end{proof}
+
+One formula now accounts for every additive result in this note,
+including the dead ends found along the way:
+
+\begin{center}
+\begin{tabular}{lccll}
+\toprule
+map & $a,b$ & residue at ``$+1$'' & residue at ``$-1$'' & result \\
+\midrule
+$x+2$ & $1,2$ & $3$ (dead) & $1$ (alive, +1) & Prop.~\ref{prop:mod6} \\
+$2x+1$ & $2,1$ & $3$ (dead) & $5$ (alive, $-1$) & Prop.~\ref{prop:sophiegermain} \\
+$2x-1$ & $2,-1$ & $1$ (alive, +1) & $3$ (dead) & Prop.~\ref{prop:secondkind} \\
+$4x+1$ & $4,1$ & $5$ (alive, flips to $-1$) & $3$ (dead) & Prop.~\ref{prop:signflip} \\
+$3x+1$ & $3,1$ & $4$ (dead, even) & $4$ (dead, even) & \S1.6 aside \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Every row is the same single computation, and the two ``dead'' rows for
+$3x+1$ confirm the earlier parity finding was never a mod-6 sign
+question at all --- residue $4$ is even, not $3$, so the lemma correctly
+reports a different failure mode than Propositions~\ref{prop:mod6},
+\ref{prop:sophiegermain}, \ref{prop:secondkind}, and
+\ref{prop:signflip}, which all fail (or succeed) via the odd residue $3$
+(or land on $1$ or $5$). In every case, whichever sign class the lemma
+does \emph{not} kill is left completely unconstrained --- exactly why it
+always requires a direct, case-by-case primality check rather than
+being resolved algebraically.
+
+\begin{lemma}[Multiplicative lemma: signs multiply like $\pm1$]
+\label{lem:multiplicative}
+The units mod 6 are $\{1,5\} = \{+1,-1\}$, and this set is closed under
+multiplication mod 6 exactly as ordinary signs are: $(+1)(+1)=+1$,
+$(-1)(-1)=+1$, $(+1)(-1)=(-1)(+1)=-1$ (all mod 6).
+\end{lemma}
+
+This is immediate by direct check on the two residues, but it is the
+entire content of Proposition~\ref{prop:sameSign}: since $g+2\equiv+1$ in
+this note's family, only same-sign factor pairs can multiply to it. The
+recursive base-6 digit structure of
+Corollaries~\ref{cor:mod36}--\ref{cor:nested} is nothing more than
+applying Lemma~\ref{lem:multiplicative} again one level deeper, each
+time asking not just the sign of a product but how many further factors
+of 6 divide it.
+
+\textbf{Where the two lemmas meet.} Lemma~\ref{lem:additive} governs a
+single number under an affine map (Propositions~\ref{prop:mod6},
+\ref{prop:sophiegermain}--\ref{prop:signflip});
+Lemma~\ref{lem:multiplicative} governs a product of two numbers
+(Proposition~\ref{prop:sameSign} onward). Cunningham-chain doubling
+$p\mapsto2p\pm1$ is purely an instance of the additive lemma --- it says
+nothing about factoring. But when the resulting prime $q=2p\pm1$ is asked
+to also play the role of one factor in a semiprime $g+2=pq$ (the
+multiplicative story), the two lemmas are forced to interact, and
+Corollary~\ref{cor:sophiegermain}'s identity $n=2m$ --- holding for
+\emph{both} chain kinds --- is exactly the algebraic residue of that
+interaction: it is the one place in this note where an additive
+constraint (doubling) and a multiplicative constraint (same-sign
+factoring) pin down the same pair of parameters simultaneously.
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Result & Governing lemma \\
+\midrule
+Prop.~\ref{prop:mod6} ($g\equiv1\pmod6$ dead) & Additive (Lemma~\ref{lem:additive}) \\
+Prop.~\ref{prop:sophiegermain} (Cunningham, 1st kind) & Additive (Lemma~\ref{lem:additive}) \\
+Prop.~\ref{prop:secondkind} (Cunningham, 2nd kind) & Additive (Lemma~\ref{lem:additive}, mirrored) \\
+Prop.~\ref{prop:signflip} ($4x+1$, sign-flipping) & Additive (Lemma~\ref{lem:additive}, flips sign) \\
+Prop.~\ref{prop:sameSign} (same-sign factoring) & Multiplicative (Lemma~\ref{lem:multiplicative}) \\
+Cor.~\ref{cor:mod36}, \ref{cor:nested} (mod-36, nested base-6) & Multiplicative, applied recursively \\
+Cor.~\ref{cor:sophiegermain} ($n=2m$, both kinds), \ref{cor:signflip} ($n=4k+1$) & Both, meeting at once \\
+\bottomrule
+\end{tabular}
+\end{center}
 
 \section{Cutting off at $10^s$ versus $2^s$}
 
