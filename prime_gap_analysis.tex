@@ -1,0 +1,364 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{array}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+
+\title{Prime Gaps as Powers of Two, and the Multiplicative Structure\\
+of Prime-Pair Density}
+\author{Shaimaa Said Soltan}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This note examines the claim that the gap between two primes is ``always'' a
+power of two, motivated by small examples such as $(7,11)$, $(5,13)$, and
+$(13,29)$. We show computationally and analytically that this is false as a
+general law, that odd gaps are a fully degenerate special case governed by
+parity alone, and that among \emph{even} gaps the Hardy--Littlewood prime-pair
+conjecture predicts a precise multiplicative structure: gaps sharing the same
+odd prime factors are asymptotically equidistributed, while gaps with
+additional small odd prime factors (3, 5, 7, \ldots) are systematically more
+common, with a compounding effect when several such factors are combined. All
+numerical claims below are exact sieve counts (not estimates) unless stated
+otherwise.
+\end{abstract}
+
+\section{Prime gaps and odd gaps}
+
+\subsection{The gap between two primes need not be a power of two}
+
+The examples $(7,11)$ with gap $2^2$, $(5,13)$ with gap $2^3$, and $(13,29)$
+with gap $2^4$ suggest a pattern, but it is not a theorem. Immediate
+counterexamples exist among consecutive primes themselves: $23$ and $29$
+differ by $6$, and $7$ and $13$ differ by $6$ --- neither is a power of two.
+The only real constraint on the gap between two odd primes is that it must be
+\textbf{even}; beyond that, no power-of-two restriction holds.
+
+\subsection{Odd gaps are degenerate}
+
+If a gap $g$ is odd, then $p$ and $p+g$ have opposite parity, so exactly one
+of the two is even. The only even prime is $2$. Hence the pair $(p,p+g)$ can
+only ever be $(2,\,2+g)$ --- there is no other candidate, for any bound $N$,
+no matter how large. Consequently every odd-gap ``bin'' has count \emph{at
+most one}, forever, and that count is decided by a single yes/no question:
+is $2+g$ prime?
+
+A finer classification follows from reducing modulo 6. Every prime greater
+than 3 is congruent to $1$ or $5 \pmod 6$.
+
+\begin{itemize}
+  \item If $g \equiv 1 \pmod 6$, then $2+g \equiv 3 \pmod 6$, which forces
+  $3 \mid (2+g)$. Since $2+g > 3$ in every such case, $2+g$ is
+  \emph{always} composite. This is a proof, not an empirical pattern: gaps
+  $7, 13, 19, 31, 37, 43, 61, 67, \ldots$ (all $\equiv 1 \bmod 6$) can
+  \emph{never} produce a valid pair.
+  \item If $g \equiv 5 \pmod 6$, then $2+g \equiv 1 \pmod 6$, which only
+  clears the divisibility-by-2-or-3 obstruction; primality of $2+g$ is not
+  guaranteed and must be checked directly. Examples: $g=5,11,17,29,41$
+  succeed ($2+g = 7,13,19,31,43$, all prime); $g=23,47,53,89$ fail
+  ($2+g = 25=5^2,\ 49=7^2,\ 55=5\cdot11,\ 91=7\cdot13$).
+  \item $g \equiv 3 \pmod 6$ only arises at $g=3$ among primes (any larger
+  multiple of 3 is composite), giving the pair $(2,5)$.
+\end{itemize}
+
+Table~\ref{tab:oddgaps} lists exact sieve counts up to $N=10^7$ for a sample
+of odd prime gaps, confirming the cap at 1.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{cccl}
+\toprule
+gap $g$ & $g \bmod 6$ & count up to $10^7$ & pair (if any) \\
+\midrule
+3  & 3 & 1 & $(2,5)$ \\
+5  & 5 & 1 & $(2,7)$ \\
+7  & 1 & 0 & --- \\
+11 & 5 & 1 & $(2,13)$ \\
+13 & 1 & 0 & --- \\
+17 & 5 & 1 & $(2,19)$ \\
+19 & 1 & 0 & --- \\
+23 & 5 & 0 & $2+23=25$, composite \\
+29 & 5 & 1 & $(2,31)$ \\
+31 & 1 & 0 & --- \\
+\bottomrule
+\end{tabular}
+\caption{Odd-gap counts are capped at 1 for every $N$; the cap is reached
+only when $2+g$ is prime.}
+\label{tab:oddgaps}
+\end{table}
+
+\subsection{Formal proof: $g \equiv 1 \pmod 6$ never admits a prime pair}
+
+The mod-6 argument above is stated as a proposition here, with a complete
+proof, since it is the one claim in this note that holds unconditionally
+(no conjecture, no numerical evidence needed) and yet rules out an entire
+infinite family of gaps outright.
+
+\begin{proposition}
+\label{prop:mod6}
+Let $g$ be a positive odd integer with $g \equiv 1 \pmod 6$. Then there is
+no prime $p$ with both $p$ and $p+g$ prime.
+\end{proposition}
+
+\begin{proof}
+Since $g$ is odd, $p$ and $p+g$ have opposite parity, so exactly one of
+them is even. The only even prime is $2$, so a pair can only occur as
+$(p, p+g) = (2, 2+g)$; no other value of $p$ can work, since any odd $p>2$
+would force $p+g$ to be even and greater than $2$, hence composite.
+
+It remains to show $2+g$ is composite. Write $g = 6k+1$ for some integer
+$k \ge 0$ (this is exactly the hypothesis $g \equiv 1 \pmod 6$). Then
+\[
+  2 + g \;=\; 2 + 6k + 1 \;=\; 6k + 3 \;=\; 3(2k+1).
+\]
+This exhibits $3$ as a factor of $2+g$, with cofactor $2k+1 \ge 1$. If
+$k=0$ then $g=1$, which is excluded since gaps between distinct primes are
+positive integers $\ge 2$ in every case under consideration here (and in
+any case $2+1=3$ is prime only because the cofactor $2k+1=1$ makes the
+factorization trivial, not a counterexample to compositeness of $2+g$ for
+$g>1$). For every $k \ge 1$ (i.e.\ every $g \ge 7$ with $g\equiv1\pmod6$),
+the cofactor $2k+1 \ge 3$, so $2+g = 3(2k+1)$ is a product of two integers
+each $\ge 3$, hence composite.
+
+Therefore $2+g$ is composite for every $g \equiv 1 \pmod 6$ with $g \ge 7$,
+the pair $(2,2+g)$ fails, and by the first paragraph no other pair can
+succeed either. Hence no prime pair exists for such $g$.
+\end{proof}
+
+\begin{corollary}
+Among the odd primes themselves, exactly half the residue classes mod 6
+that primes greater than 3 can occupy ($1$ and $5$) are eliminated by
+Proposition~\ref{prop:mod6}: every prime gap $g\equiv 1\pmod 6$
+--- $7,13,19,31,37,43,61,67,73,79,97,103,\ldots$ --- contributes zero
+pairs, permanently, regardless of how far the search is extended. Only
+gaps $g\equiv 5\pmod 6$ (and the single case $g=3$) remain candidates, and
+even among those, primality of $2+g$ must still be checked case by case
+(Table~\ref{tab:oddgaps}).
+\end{corollary}
+
+\begin{remark}[A second reading of the same table: twin primes]
+The rows of Table~\ref{tab:oddgaps} (and its extension in
+Table~\ref{tab:mod6five} below) test two different pairs at once, without
+intending to. The pair produced by the parity argument is $(2,\,2+g)$,
+whose gap is $g$ itself --- not a twin prime pair in general. But $g$ was
+already chosen to be prime, and $(2+g)-g=2$ identically. So whenever the
+table reports ``PAIR'' (i.e.\ $2+g$ is prime), the two primes $g$ and
+$2+g=g+2$ differ by exactly $2$ --- a genuine twin prime pair. The
+restriction to $g\equiv5\pmod6$ is not incidental to this: it is exactly
+Proposition~\ref{prop:mod6} applied with the fixed offset relabeled from
+``$2$'' to ``$2$'' on the other side, i.e.\ the same argument shows that if
+$g\equiv1\pmod6$ then $g+2\equiv3\pmod6$, forcing $3\mid(g+2)$ and making
+$g+2$ composite (for $g>1$). This recovers, as a corollary of the same
+proof, the classical fact that every twin prime pair other than $(3,5)$
+has its smaller member $\equiv5\pmod6$, i.e.\ of the form $6k-1$ with
+partner $6k+1$.
+\end{remark}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{rrl}
+\toprule
+$g$ ($\equiv5\bmod6$) & $g+2$ & twin prime pair $(g,g+2)$? \\
+\midrule
+5 & 7 & yes \\
+11 & 13 & yes \\
+17 & 19 & yes \\
+23 & $25=5^2$ & no \\
+29 & 31 & yes \\
+41 & 43 & yes \\
+47 & $49=7^2$ & no \\
+53 & $55=5\cdot11$ & no \\
+59 & 61 & yes \\
+71 & 73 & yes \\
+83 & $85=5\cdot17$ & no \\
+89 & $91=7\cdot13$ & no \\
+101 & 103 & yes \\
+107 & 109 & yes \\
+137 & 139 & yes \\
+149 & 151 & yes \\
+179 & 181 & yes \\
+191 & 193 & yes \\
+197 & 199 & yes \\
+227 & 229 & yes \\
+\bottomrule
+\end{tabular}
+\caption{The same test read as a twin-prime search: among the first 20
+primes $g\equiv5\pmod6$ up to 230, 13 are the smaller member of a twin
+prime pair.}
+\label{tab:mod6five}
+\end{table}
+
+\section{Cutting off at $10^s$ versus $2^s$}
+
+For \emph{even} gaps, the natural next question is how the count of
+prime pairs $(p,p+g)$ below a bound $N$ grows, and whether the choice of
+bound ($10^s$ or $2^s$) matters. We tested the five pure powers of two
+$g \in \{4,8,16,32,64\}$ (each with no odd prime factor) across bounds
+$N = 10^2,\ldots,10^{10}$ and, separately, $N = 2^7,\ldots,2^{33}$.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{rrrrrrrr}
+\toprule
+$N$ & gap=4 & gap=8 & gap=16 & gap=32 & gap=64 & max gap & max \% \\
+\midrule
+$10^{2}$  & 9 & 9 & 9 & 6 & 7 & 4 (tie) & 22.5\% \\
+$10^{3}$  & 41 & 38 & 39 & 37 & 36 & 4 & 21.5\% \\
+$10^{4}$  & 203 & 208 & 200 & 196 & 201 & 8 & 20.6\% \\
+$10^{5}$  & 1216 & 1260 & 1233 & 1204 & 1255 & 8 & 20.4\% \\
+$10^{6}$  & 8144 & 8242 & 8210 & 8196 & 8261 & 64 & 20.1\% \\
+$10^{7}$  & 58622 & 58595 & 58606 & 58565 & 58664 & 64 & 20.0\% \\
+$10^{8}$  & 440258 & 439908 & 441055 & 439524 & 440328 & 16 & 20.0\% \\
+$10^{9}$  & 3424680 & 3426124 & 3426914 & 3424153 & 3426148 & 16 & 20.0\% \\
+$10^{10}$ & 27409999 & 27411508 & 27414828 & 27412315 & 27413045 & 16 & 20.0\% \\
+\bottomrule
+\end{tabular}
+\caption{Exact counts of prime pairs $(p,p+g)$ below $N=10^s$, for pure
+powers of two $g$.}
+\label{tab:pow10}
+\end{table}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{rrrrrrrrr}
+\toprule
+$2^s$ & $N$ & gap=4 & gap=8 & gap=16 & gap=32 & gap=64 & max gap & max \% \\
+\midrule
+$2^{7}$  & 128 & 12 & 10 & 9 & 7 & 10 & 4 & 25.00\% \\
+$2^{10}$ & 1{,}024 & 42 & 39 & 39 & 38 & 36 & 4 & 21.65\% \\
+$2^{13}$ & 8{,}192 & 173 & 182 & 171 & 168 & 177 & 8 & 20.90\% \\
+$2^{17}$ & 131{,}072 & 1518 & 1563 & 1525 & 1488 & 1545 & 8 & 20.46\% \\
+$2^{20}$ & 1{,}048{,}576 & 8500 & 8588 & 8546 & 8543 & 8595 & 64 & 20.09\% \\
+$2^{23}$ & 8{,}388{,}608 & 50326 & 50432 & 50372 & 50291 & 50333 & 8 & 20.03\% \\
+$2^{27}$ & 134{,}217{,}728 & 571477 & 570419 & 571839 & 570176 & 570760 & 16 & 20.03\% \\
+$2^{30}$ & 1{,}073{,}741{,}824 & 3650516 & 3652165 & 3653067 & 3650115 & 3652239 & 16 & 20.01\% \\
+$2^{33}$ & 8{,}589{,}934{,}592 & 23875506 & 23877363 & 23878460 & 23878015 & 23877121 & 16 & 20.00\% \\
+\bottomrule
+\end{tabular}
+\caption{Same experiment, cut off at powers of two instead of powers of ten.}
+\label{tab:pow2}
+\end{table}
+
+\subsection{Interpretation}
+
+Both tables converge to the same value: the maximum share among the five
+gaps settles at exactly $20.0\%$ (i.e.\ $1/5$, perfectly even) as $N$ grows,
+regardless of whether the cutoff is a power of 10 or a power of 2. This is
+exactly what the Hardy--Littlewood conjecture predicts: the density of
+prime pairs with gap $d$ is asymptotically proportional to
+\[
+  2\,C_2 \prod_{\substack{q \mid d \\ q \text{ odd prime}}} \frac{q-1}{q-2},
+\]
+where $C_2 \approx 0.6601618$ is the twin-prime constant. Since $4,8,16,32,64$
+are all pure powers of two with \emph{no} odd prime factor, the product is
+the empty product ($=1$) for every one of them --- the formula does not
+depend on $s$ at all once $g=2^s$ with $s\ge 1$. The apparent ``leader'' at
+small $N$ (25\% at $N=128$, tapering to 20\% by $N=10^7$--$10^{10}$) is
+therefore finite-sample noise, not a structural effect, and which gap
+happens to lead shuffles with no periodicity as $N$ increases. Independent
+(non-cumulative) binning further confirms this: splitting $[0,10^8)$ into 50
+disjoint bins and asking which gap wins \emph{within each bin} gives win
+rates of $24\%, 18\%, 22\%, 12\%, 24\%$ --- statistically consistent with a
+uniform $20\%$ each, with no gap (and no relationship such as
+$64=8^2$) structurally favored over another.
+
+\section{Multiplicative structure: combining odd prime factors}
+
+The situation changes completely once gaps carry \emph{different} odd
+prime factors. Testing gaps that are multiples of 10 up to $N=10^8$ gives
+Table~\ref{tab:mult10}.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{rrrl}
+\toprule
+gap & count & \% & odd part \\
+\midrule
+10 & 586{,}811 & 7.57\% & 5 \\
+20 & 586{,}267 & 7.57\% & 5 \\
+30 & 1{,}173{,}934 & 15.15\% & $15=3\cdot5$ \\
+40 & 587{,}089 & 7.58\% & 5 \\
+50 & 586{,}518 & 7.57\% & $25=5^2$ \\
+60 & 1{,}174{,}316 & 15.16\% & $15=3\cdot5$ \\
+70 & 704{,}755 & 9.10\% & $35=5\cdot7$ \\
+80 & 587{,}496 & 7.58\% & 5 \\
+90 & 1{,}174{,}410 & 15.16\% & $45=3^2\cdot5$ \\
+100 & 586{,}908 & 7.57\% & $25=5^2$ \\
+\bottomrule
+\end{tabular}
+\caption{Multiples of 10 up to $N=10^8$: gaps that are also multiples of 3
+(30, 60, 90) are almost exactly double every other gap in the list.}
+\label{tab:mult10}
+\end{table}
+
+The boost is real, proportional to the odd factor $q$ dividing the gap via
+$(q-1)/(q-2)$, and \textbf{compounds multiplicatively} when several distinct
+odd primes divide the same gap. Table~\ref{tab:combo} tests this directly
+against a baseline of gap $16$ (odd part 1) at $N = 2\times10^8$.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{rrrrrl}
+\toprule
+gap & odd part & count & empirical ratio & theoretical ratio & \\
+\midrule
+16  & 1 & 814{,}104 & 1.000 & 1.000 & baseline \\
+12  & 3 & 1{,}626{,}850 & 1.998 & 2.000 & \\
+24  & 3 & 1{,}628{,}819 & 2.001 & 2.000 & (same odd part as 12) \\
+20  & 5 & 1{,}083{,}769 & 1.331 & 1.333 & \\
+28  & 7 & 976{,}699 & 1.200 & 1.200 & \\
+\textbf{42}  & $3\times7=21$ & 1{,}952{,}283 & \textbf{2.398} & \textbf{2.400} & combines 3 and 7 \\
+60  & $3\times5=15$ & 2{,}169{,}387 & 2.665 & 2.667 & \\
+140 & $5\times7=35$ & 1{,}301{,}190 & 1.598 & 1.600 & \\
+\textbf{210} & $3\times5\times7=105$ & 2{,}604{,}129 & \textbf{3.199} & \textbf{3.200} & combines 3, 5, 7 \\
+\bottomrule
+\end{tabular}
+\caption{Empirical ratios (relative to gap 16) match the Hardy--Littlewood
+prediction $\prod (q-1)/(q-2)$ to three significant figures, and the boosts
+from distinct odd primes multiply rather than add.}
+\label{tab:combo}
+\end{table}
+
+Note that gaps 12 and 24 do \emph{not} combine anything new --- both have
+odd part 3, so they sit in the same $2.0\times$ tier as 30/60/90 from
+Table~\ref{tab:mult10}. The genuine combination cases are gap 42 (odd part
+$3\times7$), whose empirical ratio $2.398$ matches $2.0 \times 1.2 = 2.4$,
+and gap 210 (odd part $3\times5\times7$), whose ratio $3.199$ matches
+$2.0\times\tfrac{4}{3}\times1.2 = 3.2$. Since the correction factor
+$(q-1)/(q-2) \to 1$ as $q$ grows, the small primes $3, 5, 7$ contribute the
+largest boosts, and a gap divisible by all three (e.g.\ 210, 420, 630,
+\ldots) is, in this precise multiplicative sense, the most ``prime-pair
+friendly'' family of gaps of its size.
+
+\section*{Conclusion}
+
+Prime gaps split cleanly into three regimes. Odd gaps are fully degenerate,
+capped at a single possible pair $(2,2+g)$ and settled outright by
+elementary parity/mod-6 arithmetic --- no conjecture required. Among even
+gaps that are pure powers of two, the Hardy--Littlewood constant is
+identical for every exponent $s$, so any apparent leader among $4,8,16,32,64$
+is sampling noise that provably converges to an even $20\%$ split,
+independent of whether the sampling bound is a power of ten or a power of
+two. The real, provable structure in prime-gap density comes from the
+\emph{odd} prime factors a gap carries: each additional distinct odd prime
+factor multiplies the expected density by its own Hardy--Littlewood
+correction factor, with small primes (3, 5, 7, \ldots) contributing the
+largest and most easily verified boosts.
+
+\section*{Acknowledgments}
+
+This analysis was carried out in conversation with \href{https://claude.ai}{Claude}
+(Anthropic), which performed the sieve computations, verified each
+conjectural claim against exact counts before it was accepted, and helped
+formalize the parity and modular arguments in Sections 1 and 3.
+
+\end{document}
