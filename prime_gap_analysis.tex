@@ -689,6 +689,154 @@ $k=1,2,3$: the predicted class dies (divisible by 3) and the other
 survives, with zero exceptions, in every one of the eighteen cases
 checked.
 
+\begin{proposition}[The mirror family $(2^n)q-1$]
+\label{prop:general2nminus}
+Let $q>3$ be prime and $n\ge1$. Set $\eta_n=(-1)^n$ (the opposite
+convention from $\varepsilon_n$: $\eta_n=-1$ for odd $n$, $+1$ for even
+$n$) and $N_n = \dfrac{2^n\eta_n-1}{3}$, an integer for every $n$. If
+$q\equiv\eta_n\pmod6$, then
+\[
+  (2^n)q-1 \;=\; 3\bigl(2^{n+1}k+N_n\bigr), \qquad q=6k+\eta_n,
+\]
+so $(2^n)q-1$ is composite. If $q\equiv-\eta_n\pmod6$, the lemma says
+nothing, and $(2^n)q-1$ may or may not be prime.
+\end{proposition}
+
+\begin{proof}
+Write $q=6k+\eta_n$. Then
+$(2^n)q-1 = 6\cdot2^n k + 2^n\eta_n-1 = 3\bigl(2^{n+1}k+N_n\bigr)$, using
+$N_n=(2^n\eta_n-1)/3$, which is an integer exactly because
+$2^n\eta_n\equiv(-1)^n\cdot(-1)^n\equiv1\pmod3$, so
+$2^n\eta_n-1\equiv0\pmod3$.
+\end{proof}
+
+Proposition~\ref{prop:secondkind} is exactly the $n=1$ case of
+Proposition~\ref{prop:general2nminus} ($N_1=-1$, matching
+$2q-1=3(4k-1)$), the same way Proposition~\ref{prop:general2n} recovered
+Propositions~\ref{prop:sophiegermain} and \ref{prop:signflip} at $n=1,2$.
+Together, Propositions~\ref{prop:general2n} and
+\ref{prop:general2nminus} account for the entire infinite grid of maps
+$(2^n)x\pm1$, not just the four small cases found by hand:
+
+\begin{center}
+\begin{tabular}{cccl}
+\toprule
+$n$ & $\eta_n$ & $N_n$ & result \\
+\midrule
+1 & $-1$ & $-1$ & Prop.~\ref{prop:secondkind}: $2q-1=3(4k-1)$ \\
+2 & $+1$ & $1$ & $4q-1=3(8k+1)$ \\
+3 & $-1$ & $-3$ & $8q-1=3(16k-3)$ \\
+4 & $+1$ & $5$ & $16q-1=3(32k+5)$ \\
+5 & $-1$ & $-11$ & $32q-1=3(64k-11)$ \\
+6 & $+1$ & $21$ & $64q-1=3(128k+21)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Verified directly against every prime $q=6k\pm1$ with $k=1,2,3$ for
+$n=1,\ldots,4$: zero exceptions, exactly mirroring
+Proposition~\ref{prop:general2n}. Note $\eta_n=-\varepsilon_n$ for every
+$n$: flipping the doubling map's constant from $+1$ to $-1$ flips which
+sign class dies at every level, the same relationship
+Proposition~\ref{prop:secondkind} already had to
+Proposition~\ref{prop:sophiegermain} at $n=1$.
+
+\begin{corollary}[The two cofactor families cancel: $M_n=-N_n$]
+\label{cor:cancel}
+For every $n\ge1$, $M_n=-N_n$.
+\end{corollary}
+
+\begin{proof}
+From the defining relations, $3M_n=2^n\varepsilon_n+1$ and
+$3N_n=2^n\eta_n-1$. Since $\eta_n=-\varepsilon_n$,
+$3N_n=-2^n\varepsilon_n-1=-(2^n\varepsilon_n+1)=-3M_n$, so $N_n=-M_n$.
+\end{proof}
+
+Equivalently, $3M_n-1=2^n\varepsilon_n$ and $3N_n+1=2^n\eta_n$, so
+\[
+  (3M_n-1)+(3N_n+1) \;=\; 2^n\varepsilon_n+2^n\eta_n \;=\; 2^n(\varepsilon_n+\eta_n) \;=\; 0,
+\]
+an exact cancellation, not a nontrivial combination --- confirmed
+against every $n=1,\ldots,7$ in the tables above ($M_n,N_n$ pairs
+$1,-1$; $-1,1$; $3,-3$; $-5,5$; $11,-11$; $-21,21$; $43,-43$).
+
+\begin{corollary}[Summing one instance from each family]
+\label{cor:sumtwo}
+Let $q_\varepsilon=6M+\varepsilon_n$ and $q_\eta=6N+\eta_n$ be primes
+from the $+1$ and $-1$ families respectively, with independent
+parameters $M,N$. Then
+\[
+  \bigl[(2^n)q_\varepsilon+1\bigr] + \bigl[(2^n)q_\eta-1\bigr]
+  \;=\; (2^n)q_\varepsilon+(2^n)q_\eta \;=\; 3\cdot2^{n+1}(M+N).
+\]
+\end{corollary}
+
+\begin{proof}
+$(2^n)q_\varepsilon+(2^n)q_\eta = 2^n(6M+\varepsilon_n)+2^n(6N+\eta_n)
+= 6\cdot2^n(M+N) + 2^n(\varepsilon_n+\eta_n) = 3\cdot2^{n+1}(M+N)+0$,
+using $\varepsilon_n+\eta_n=0$ from $\eta_n=-\varepsilon_n$.
+\end{proof}
+
+As in Corollary~\ref{cor:cancel}, the constant terms cancel exactly,
+leaving a clean multiple of $3\cdot2^{n+1}$ proportional only to
+$M+N$ --- both corollaries are the same cancellation, one stated at the
+level of the fixed constants $M_n,N_n$, the other at the level of two
+independently chosen primes.
+
+\begin{remark}[Where the $2^{n+1}$ actually comes from]
+The upgrade from $2^n$ to $2^{n+1}$ in Propositions~\ref{prop:general2n}
+and \ref{prop:general2nminus} is not produced by the mod-3 test --- it
+is pure arithmetic, from $q=6k+\varepsilon$ ($6=2\times3$):
+\[
+  (2^n)q = (2^n)(6k)+2^n\varepsilon = \underbrace{6\cdot2^n}_{=\,3\cdot2^{n+1}}k+2^n\varepsilon,
+\]
+so the lone factor of 2 inside ``$6$'' merges with the existing $2^n$
+regardless of whether $2^n\varepsilon+1$ is divisible by 3 at all. The
+mod-3 alternation $2^n\equiv(-1)^n\pmod3$
+(\S\ref{sec:crt}) decides \emph{which} class dies; the $2^{n+1}$ is
+simply the mod-2 coordinate of $q$'s CRT representation (the
+$\mathbb{Z}/2\mathbb{Z}$ half of $6=2\times3$) surfacing as bookkeeping
+in the bracket's coefficient, one power of 2 higher than where the map
+started --- two independent mechanisms stacking, not one causing the
+other.
+\end{remark}
+
+\begin{remark}[Lemma~\ref{lem:additive} already forces $\eta=-\varepsilon$, for any even $a$]
+\label{rem:generalcancel}
+Corollary~\ref{cor:cancel}'s cancellation is not special to $a=2^n$ ---
+it is Lemma~\ref{lem:additive} itself, applied to the pair $f(x)=ax+1$
+and $g(x)=ax-1$ for \emph{any} even $a$. If $f$ dies at
+$x\equiv\varepsilon\pmod6$ (with $\varepsilon\in\{+1,-1\}$ per
+Lemma~\ref{lem:additive}), then $a+\varepsilon\equiv3\pmod6$, i.e.\
+$a\equiv3-\varepsilon\pmod6$. Now evaluate $g(x)=ax-1$ at
+$x\equiv-\varepsilon\pmod6$: using Lemma~\ref{lem:additive}'s formula
+for the appropriate input class, this value is $-a\varepsilon-1$.
+Substituting $a\equiv3-\varepsilon\pmod6$,
+\[
+  -a\varepsilon-1 \;\equiv\; -(3-\varepsilon)\varepsilon-1
+  \;=\; -3\varepsilon+\varepsilon^2-1 \;\equiv\; -3\varepsilon \pmod6
+\]
+(using $\varepsilon^2=1$), and $-3\varepsilon\equiv3\pmod6$ for either
+$\varepsilon=+1$ (giving $-3\equiv3$) or $\varepsilon=-1$ (giving $3$),
+since $3$ times any odd number is $\equiv3\pmod6$. So $g$ always dies at
+exactly $-\varepsilon$. The additive lemma forces this mirroring
+\emph{before} any particular $a$ (let alone $a=2^n$) is chosen ---
+$\eta=-\varepsilon$ is a property of the map pair $ax\pm1$ itself.
+Verified directly for $a=2,4,8,10,14,16,20$: the dead class flips in
+every case, not just for powers of 2.
+
+At the same time, working the mod-3 question always costs the same
+``doubling'' traced in the previous remark, for any even $a$, not just
+$a=2^n$: writing $x=6k+\varepsilon$, $ax=6ak+a\varepsilon=3(2a)k+a\varepsilon$
+--- the bracket's coefficient is always \emph{twice} the map's own
+coefficient $a$, because $6=2\times3$ contributes its factor of 2
+regardless of what $a$ is. For $a=2^n$ specifically this doubling reads
+$2^n\mapsto2^{n+1}$, which is why it looked like an exponent shift; the
+underlying fact is simply $a\mapsto2a$, with mod 3 deciding the sign
+(which class dies) and this doubling being unconditional bookkeeping
+from the modulus 6 itself.
+\end{remark}
+
 \subsection{Synthesis: two lemmas mod 6, and where they meet}
 
 Every result above --- Propositions~\ref{prop:mod6},
@@ -898,6 +1046,77 @@ gap & count & \% & odd part \\
 \label{tab:mult10}
 \end{table}
 
+\begin{remark}[This is Lemma~\ref{lem:additive} again, counting survivors instead of proving one composite]
+\label{rem:densitybridge}
+Table~\ref{tab:mult10}'s $2\times$ boost is not a separate fact from
+Section~\ref{sec:crt}'s machinery --- it is Lemma~\ref{lem:additive},
+applied to the simplest possible map $f(x)=x+d$ ($a=1$, $b=d$, the gap
+itself), and used to \emph{count} surviving classes rather than to
+prove one specific number composite. For a gap $d$, checking
+$(a+b)\bmod6=(1+d)\bmod6$ and $(b-a)\bmod6=(d-1)\bmod6$ against
+divisibility by 3 tells us how many of the two residue classes $p$ can
+occupy are eliminated:
+\[
+  d\equiv0\pmod3 \ (\text{e.g.\ }30,60,90): \quad \text{\emph{zero}
+  classes eliminated --- both survive},
+\]
+\[
+  d\not\equiv0\pmod3 \ (\text{e.g.\ }10,20,40,50,70,80,100): \quad
+  \text{\emph{exactly one} class eliminated, always}.
+\]
+Two survivors versus one is exactly the $2$:$1$ ratio measured in
+Table~\ref{tab:mult10} ($15.15\%$ vs.\ $7.57\%$), and exactly the
+Hardy--Littlewood correction factor $(q-1)/(q-2)=(3-1)/(3-2)=2$ for
+$q=3$: ``$q-2$ survivors out of $q-1$ nonzero residues'' is the same
+elimination count Section~\ref{sec:crt} used throughout, now applied to
+an entire residue class of primes at once instead of one map evaluated
+at one number. Gap $70$ confirms it fits the same rule rather than
+breaking it: $70\equiv1\pmod3$ eliminates one class exactly like
+$10,20,40,50,80,100$, and its extra lift to $9.10\%$ comes entirely from
+its \emph{other} prime factor $7$, via the separate, independent
+$(7-1)/(7-2)=1.2$ correction.
+\end{remark}
+
+\begin{corollary}[The mod-3 survivor count generalizes to every prime factor]
+\label{cor:modqgeneral}
+Remark~\ref{rem:densitybridge}'s elimination count is not special to
+$q=3$. For \emph{any} odd prime $q$ and gap $d$, a prime $p\ne q$
+occupies one of the $q-1$ nonzero residues mod $q$. If $d\equiv0\pmod q$,
+$p$ and $p+d$ share the same residue mod $q$ always, so no residue is
+eliminated: all $q-1$ classes survive. If $d\not\equiv0\pmod q$, shifting
+by $d$ permutes the residues and sends exactly one of the $q-1$ nonzero
+classes to $0\bmod q$, eliminating it: $q-2$ survive. The ratio between
+these two counts is $(q-1)/(q-2)$ exactly, for every prime $q$, not just
+$q=3$ --- Table~\ref{tab:combo}'s $1.2$ (from $q=7$) and $\tfrac{10}{9}$
+(from $q=11$) are the identical elimination count run at a different
+modulus.
+\end{corollary}
+
+\begin{center}
+\begin{tabular}{crrrl}
+\toprule
+$q$ & $d$ & $d\bmod q$ & survivors out of $q-1$ & matches $(q-1)/(q-2)$? \\
+\midrule
+3  & 10   & 1 & $1/2$   & only when $d\equiv0$ (here: no) \\
+3  & 30, 210, 2310 & 0 & $2/2$ & yes, all three \\
+7  & 10, 30 & 3, 2 & $5/6$ & no \\
+7  & 210, 2310 & 0, 0 & $6/6$ & yes, both \\
+11 & 10, 30, 210 & 10, 8, 1 & $9/10$ & no \\
+11 & 2310 & 0 & $10/10$ & yes \\
+13 & 10, 30, 210, 2310 & 10, 4, 2, 9 & $11/12$ & none (13 divides none of them) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+So a ratio like $210$'s $2.4$ is not ``$2.0$ from mod 3, plus something
+else'' --- it is two independent survivor counts multiplied: the mod-3
+count moves from $\tfrac12$ (baseline) to $\tfrac22$ (all survive), and
+the mod-7 count moves from $\tfrac56$ to $\tfrac66$, giving
+$\frac{2/2}{1/2}\times\frac{6/6}{5/6}=2\times1.2=2.4$ exactly, matching
+Table~\ref{tab:combo} and confirming every Hardy--Littlewood factor used
+throughout this note is this same elimination count, run once per prime
+factor of the gap.
+
 The boost is real, proportional to the odd factor $q$ dividing the gap via
 $(q-1)/(q-2)$, and \textbf{compounds multiplicatively} when several distinct
 odd primes divide the same gap. Table~\ref{tab:combo} tests this directly
@@ -936,6 +1155,359 @@ $(q-1)/(q-2) \to 1$ as $q$ grows, the small primes $3, 5, 7$ contribute the
 largest boosts, and a gap divisible by all three (e.g.\ 210, 420, 630,
 \ldots) is, in this precise multiplicative sense, the most ``prime-pair
 friendly'' family of gaps of its size.
+
+\subsection{The multiples-of-10 family: baseline 5, and which primes dominate}
+
+Restricting to gaps that are multiples of 10 --- so every gap already
+carries the factor 5 --- isolates two structural facts cleanly.
+Table~\ref{tab:gap10family} extends Table~\ref{tab:mult10} up to gaps
+carrying three and four distinct odd prime factors, measured against
+gap $10$ itself (odd part $5$) as the baseline, at $N=2\times10^8$.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{rrrrrr}
+\toprule
+gap & odd part & \# distinct odd primes & count & empirical ratio & theoretical ratio \\
+\midrule
+10   & $5$              & 1 & 1{,}084{,}477 & 1.000 & 1.000 (baseline) \\
+30   & $3\times5$       & 2 & 2{,}169{,}076 & 2.000 & 2.000 \\
+70   & $5\times7$       & 2 & 1{,}301{,}965 & 1.201 & 1.200 \\
+\textbf{210}  & $3\times5\times7$   & \textbf{3} & 2{,}604{,}129 & \textbf{2.401} & 2.400 \\
+\textbf{330}  & $3\times5\times11$  & \textbf{3} & 2{,}410{,}505 & \textbf{2.223} & 2.222 \\
+\textbf{390}  & $3\times5\times13$  & \textbf{3} & 2{,}368{,}875 & \textbf{2.184} & 2.182 \\
+\textbf{770}  & $5\times7\times11$  & \textbf{3} & 1{,}447{,}493 & \textbf{1.335} & 1.333 \\
+\textbf{2310} & $3\times5\times7\times11$ & \textbf{4} & 2{,}893{,}955 & \textbf{2.669} & 2.667 \\
+\bottomrule
+\end{tabular}
+\caption{Multiples of 10, measured against gap $10$ (odd part $5$) as
+baseline, extended to three and four distinct odd prime factors. All
+ratios match the Hardy--Littlewood prediction to three decimal places.}
+\label{tab:gap10family}
+\end{table}
+
+\begin{corollary}[Every gap in the family shares a common floor]
+\label{cor:baseline5}
+For any set of gaps that are all multiples of $10$, gap $10$ itself
+(odd part $5$, correction $(5-1)/(5-2)=4/3$ relative to no odd factor
+at all) is a common factor of every member's density prediction, and
+is therefore the correct baseline for comparisons \emph{within} the
+family --- not the ``no odd factor'' baseline of
+Table~\ref{tab:combo}. Every ratio in Table~\ref{tab:gap10family} is
+exactly the product of $(q-1)/(q-2)$ over the gap's odd prime factors
+\emph{other than} 5, since the shared factor of 5 cancels out of the
+ratio by construction.
+\end{corollary}
+
+\begin{corollary}[Small primes dominate regardless of factor count]
+\label{cor:smallprimesdominate}
+Since $(q-1)/(q-2) \to 1$ monotonically as $q$ grows, a gap's ranking
+within Table~\ref{tab:gap10family} is governed by \emph{which} small
+primes it carries, not by how many total factors it has. Gap $770$
+($5\times7\times11$, three factors, ratio $1.335$) is beaten by gap
+$30$ ($3\times5$, only \emph{two} factors, ratio $2.000$) purely
+because $30$ carries $3$ and $770$ does not --- the single factor of
+$3$ ($(3-1)/(3-2)=2$) outweighs both of $770$'s extra factors $7$ and
+$11$ combined ($(7-1)/(7-2)\times(11-1)/(11-2)=1.2\times\tfrac{10}{9}
+\approx1.333$). Having more distinct odd prime factors is not, by
+itself, predictive of a larger boost; having \emph{small} ones is.
+\end{corollary}
+
+\begin{corollary}[The per-prime excess is real but multiplies, never adds]
+\label{cor:excessmultiplies}
+Let $B$ be the baseline count (gap $10$) and let $r_q=(q-1)/(q-2)$ be a
+prime's correction factor. The absolute excess count contributed by a
+single extra prime $q$ alone is $B(r_q-1)$ --- a real, meaningful
+number, computable directly by subtraction (e.g.\
+$1{,}301{,}965-1{,}084{,}477=217{,}488$ for $q=7$). But when two primes
+$q_1,q_2$ combine, the excess is
+\[
+  B(r_{q_1}r_{q_2}-1) \;\ne\; B(r_{q_1}-1)+B(r_{q_2}-1),
+\]
+since $r_{q_1}r_{q_2}-1 > (r_{q_1}-1)+(r_{q_2}-1)$ whenever
+$r_{q_1},r_{q_2}>1$ (expanding, the difference is exactly
+$B(r_{q_1}-1)(r_{q_2}-1)>0$). Concretely, for $q_1=3,q_2=7$: the naive
+sum of individual excesses is $1{,}084{,}599+217{,}488=1{,}302{,}087$,
+but the measured excess for gap $210$ is $1{,}519{,}652$ --- a mismatch
+of $217{,}565$, while the multiplicative prediction
+$B(r_3r_7-1)=1{,}518{,}268$ matches to within $0.09\%$. A per-prime
+excess in raw counts is therefore meaningful and directly measurable,
+but it composes correctly only by multiplying the ratios $r_q$
+together first and subtracting the baseline once at the end, never by
+adding excesses computed separately.
+\end{corollary}
+
+\begin{corollary}[Lower cap: exactly 1, achieved]
+\label{cor:lowercap}
+Within the multiples-of-10 family, the ratio (relative to gap $10$) is
+always $\ge1$, since every correction factor $(q-1)/(q-2)>1$ for prime
+$q\ge3$. The bound is achieved exactly, not just approached: gap $10$
+itself, carrying no odd prime factor beyond $5$, sits at ratio $1$ by
+construction.
+\end{corollary}
+
+\begin{corollary}[Upper cap for fixed $k$: the $k$-th primorial, unbounded as $k\to\infty$]
+\label{cor:uppercap}
+For a fixed number $k$ of extra distinct odd prime factors (beyond the
+built-in $5$), the maximum achievable ratio is
+$\prod_{i=1}^{k}(q_i-1)/(q_i-2)$, where $q_1<\cdots<q_k$ are the $k$
+smallest primes other than $5$ --- i.e.\ $3,7,11,13,17,\ldots$ This
+follows directly from Corollary~\ref{cor:smallprimesdominate}: since
+$(q-1)/(q-2)$ is strictly decreasing in $q$, a product of $k$ chosen
+factors is maximized by choosing the $k$ largest available individual
+factors, which means the $k$ smallest primes. The gaps achieving this
+maximum are exactly the primorials $10\times3=30$,
+$10\times3\times7=210$, $10\times3\times7\times11=2310$,
+$10\times3\times7\times11\times13=30030,\ldots$ --- the sequence
+Table~\ref{tab:gap10family} had already traced without naming it.
+\emph{No universal finite cap exists as $k\to\infty$}: since
+$\sum_{p}1/p$ diverges over all primes, $\prod(1+\frac{1}{q-2})$
+diverges too, so the maximum ratio grows without bound as more prime
+factors are allowed.
+\end{corollary}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{crrr}
+\toprule
+$k$ & primes added & gap ($k$-th primorial $\times10$) & max ratio \\
+\midrule
+1 & $3$ & $30$ & $2.000$ \\
+2 & $3,7$ & $210$ & $2.400$ \\
+3 & $3,7,11$ & $2{,}310$ & $2.667$ \\
+4 & $3,7,11,13$ & $30{,}030$ & $2.909$ (measured $2.908$) \\
+5 & $3,7,11,13,17$ & $510{,}510$ & $3.103$ \\
+6 & $3,7,11,13,17,19$ & $9{,}699{,}690$ & $3.286$ \\
+7 & $3,7,11,13,17,19,23$ & $223{,}092{,}870$ & $3.442$ \\
+\bottomrule
+\end{tabular}
+\caption{Upper cap for fixed $k$: achieved exactly at the $k$-th
+primorial-derived gap. Growing without bound as $k\to\infty$.}
+\label{tab:uppercap}
+\end{table}
+
+For a fixed $k$, however, using the \emph{largest} available primes
+instead of the smallest shows how little $k$ alone predicts: gap
+$10\times97\times101\times103=10{,}090{,}910$ ($k=3$, but with large
+primes) has theoretical ratio $\tfrac{96}{95}\cdot\tfrac{100}{99}
+\cdot\tfrac{102}{101}\approx1.031$ --- barely above the lower cap of
+$1$, versus $2.667$ for $k=3$ using the smallest primes. Measured
+directly (converging toward the theoretical value as $N$ grows, since a
+boost this small needs a larger sample to resolve from noise):
+$1.016$ at $N=2\times10^8$, $1.026$ at $N=10^9$, $1.029$ at
+$N=3\times10^9$. So for fixed $k$, the ratio ranges from just above the
+lower cap of $1$ (large primes) all the way to the $k$-th primorial's
+upper cap (small primes) --- $k$ alone caps nothing; \emph{which}
+primes does.
+
+\begin{remark}[Two conventions for ``count up to $N$,'' and which one this note uses]
+\label{rem:twoconventions}
+The count $\pi_2(N;d)=\#\{p:\ldots\}$ can be defined two ways, and they
+are not always the same:
+\begin{itemize}
+  \item[(a)] $p\le N$, with $p+d$ left unconstrained relative to $N$.
+  This is the convention every sieve in this note has used throughout.
+  \item[(b)] $p+d\le N$ (equivalently $p\le N-d$), which does impose a
+  hard ``the gap must fit inside $N$'' requirement.
+\end{itemize}
+For any gap already tested in this note, the two conventions are
+numerically indistinguishable: at $N=2\times10^8$, gap $d=210$ gives
+count $2{,}604{,}129$ under (a) versus $2{,}604{,}127$ under (b) --- a
+relative difference of $0.00000077$, since $d\ll N$ throughout. They
+diverge sharply only once $d$ becomes comparable to or exceeds $N$:
+for $d=223{,}092{,}870$ (the $k=7$ primorial gap from
+Table~\ref{tab:uppercap}) against $N=2\times10^8<d$, convention (a)
+gives a healthy count of $3{,}430{,}981$, while convention (b) gives
+exactly $0$, since $N-d<0$ leaves no valid range for $p$ at all ---
+verified directly. So ``the gap must fit inside $N$'' is correct under
+convention (b) and false under convention (a); both are legitimate
+definitions of the same-sounding quantity, they simply measure
+different things once $d$ is no longer small relative to $N$, and every
+measurement elsewhere in this note falls safely inside the regime where
+the choice does not matter.
+\end{remark}
+
+\subsection{Why every table in this note compares ratios, not raw probabilities}
+
+Every measurement above reported a count, or a ratio to a baseline
+gap's count --- never the raw probability $P(N)=\text{count}/N$ that a
+number near $N$ starts a valid pair. This was not just convenient; it
+is the numerically superior choice, and Table~\ref{tab:probability}
+shows why directly.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{rrrrr}
+\toprule
+$N$ & gap & $P=\text{count}/N$ & $P\cdot(\ln N)^2/2$ & ratio to gap 10 \\
+\midrule
+$10^6$      & 10   & $0.010934$ & $1.043$ & $1.000$ \\
+$10^6$      & 210  & $0.026178$ & $2.498$ & $2.394$ \\
+$10^6$      & 2310 & $0.029084$ & $2.776$ & $2.660$ \\
+$10^9$      & 10   & $0.004568$ & $0.981$ & $1.000$ \\
+$10^9$      & 210  & $0.010958$ & $2.353$ & $2.399$ \\
+$10^9$      & 2310 & $0.012178$ & $2.615$ & $2.666$ \\
+$3\times10^9$ & 10   & $0.004094$ & $0.975$ & $1.000$ \\
+$3\times10^9$ & 210  & $0.009824$ & $2.339$ & $2.400$ \\
+$3\times10^9$ & 2310 & $0.010916$ & $2.599$ & $2.666$ \\
+\bottomrule
+\end{tabular}
+\caption{Raw probability, $(\ln N)^2$-normalized probability, and
+ratio-to-baseline, for the same three gaps across three widely
+separated values of $N$.}
+\label{tab:probability}
+\end{table}
+
+\begin{remark}[Raw probability vanishes; the ratio does not]
+The Hardy--Littlewood prediction is
+$P(N)\sim\frac{2C_2\prod(q-1)/(q-2)}{(\ln N)^2}$, so the raw probability
+$P(N)$ itself tends to $0$ as $N\to\infty$ for any fixed gap --- visible
+directly in Table~\ref{tab:probability}'s third column, which falls
+monotonically at every $N$ tested ($0.0109\to0.0046\to0.0041$ for gap
+$10$ alone). A fixed gap becomes vanishingly unlikely to produce a
+pair as $N$ grows, exactly as expected from prime density thinning out
+like $1/\ln N$. But the \emph{ratio} between two gaps' counts is
+already accurate to three significant figures at $N=10^6$ and stays
+essentially exact from there on ($2.011,2.394,2.660$ at $N=10^6$
+tightening to $2.000,2.400,2.667$ by $N=3\times10^9$), because the
+$(\ln N)^2$ factor is identical in numerator and denominator and
+cancels exactly. This is the reason every table in this note measured
+ratios rather than raw densities: ratios isolate the pure combinatorial
+correction $\prod(q-1)/(q-2)$ and converge far faster than either the
+raw probability or its normalized form below.
+\end{remark}
+
+\begin{corollary}[The $(\ln N)^2$-normalized probability converges, but slowly]
+\label{cor:normalizedslow}
+Define $\widehat{P}(N)=P(N)\cdot(\ln N)^2/2$. By the Hardy--Littlewood
+conjecture, $\widehat{P}(N)\to C_2\prod(q-1)/(q-2)$ as $N\to\infty$ ---
+for gap $10$, the target is $C_2\times\tfrac43\approx0.880$. Measured
+directly, $\widehat{P}(N)$ for gap $10$ moves $1.043\to1.016\to
+0.996\to0.981\to0.975$ across $N=10^6,10^7,10^8,10^9,3\times10^9$:
+monotonically decreasing toward the target, but covering barely a
+sixth of the remaining gap ($1.043-0.880=0.163$ down to
+$0.975-0.880=0.095$) across three and a half orders of magnitude in
+$N$. This mirrors the well-known slow convergence of $N/\ln N$ toward
+$\pi(N)$ compared to the logarithmic integral $\mathrm{Li}(N)$: both
+$\widehat{P}(N)$ here and the ordinary prime-counting approximation
+share the same $\ln N$-scale error term, and both converge far more
+slowly than the ratio-based measurements in
+Table~\ref{tab:probability}'s final column, which are already accurate
+to three decimal places at $N=10^6$.
+\end{corollary}
+
+\begin{corollary}[The ratio's residual fluctuation is sampling noise, not a systematic bias]
+\label{cor:rationoise}
+Unlike $\widehat P(N)$ in Corollary~\ref{cor:normalizedslow}, the ratio
+of two gaps' counts carries no leftover $\ln N$-scale correction term
+to converge away --- what remains after the $(\ln N)^2$ factor cancels
+is ordinary statistical sampling noise. Treating each count as
+approximately Poisson-distributed, the ratio $c_{210}/c_{10}$ has
+predicted standard error $\text{ratio}\times\sqrt{1/c_{210}+1/c_{10}}$.
+Measured directly against gap $210$'s theoretical ratio $2.400$:
+
+\begin{center}
+\begin{tabular}{rrrrl}
+\toprule
+$N$ & ratio & diff from $2.400$ & predicted std.\ error & within $1\sigma$? \\
+\midrule
+$10^6$        & $2.3942$ & $-0.0058$ & $0.0273$ & yes \\
+$10^7$        & $2.4003$ & $+0.0003$ & $0.0102$ & yes \\
+$10^8$        & $2.4014$ & $+0.0014$ & $0.0037$ & yes \\
+$10^9$        & $2.3991$ & $-0.0009$ & $0.0013$ & yes \\
+$3\times10^9$ & $2.3997$ & $-0.0003$ & $0.0008$ & yes \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Every deviation sits inside its own predicted $1\sigma$ band, and the
+deviations do not move in one direction --- they sign-flip repeatedly
+($-0.0058\to+0.0003\to+0.0014\to-0.0009\to-0.0003$) rather than
+approaching $0$ monotonically the way $\widehat P(N)$ approached
+$0.880$ in Corollary~\ref{cor:normalizedslow}. That non-monotonicity is
+the signature of pure sampling noise rather than a real analytic
+correction term: a systematic bias shrinks in one direction; noise
+shrinks in expected magnitude while its sign stays unpredictable. So the
+ratio is not merely converging quickly --- it carries no residual
+structure left to converge \emph{away}, and is already equal to the
+theoretical value up to ordinary $1/\sqrt{N}$-scale sampling error at
+every $N$ tested, including the smallest.
+\end{corollary}
+
+\begin{remark}[The noise-only result is unconditional, not specific to $q=3,7$]
+\label{rem:noiseunconditional}
+Corollary~\ref{cor:rationoise} tested one particular ratio (gap $210$
+vs.\ gap $10$, isolating $q=3$ and $q=7$ together). Isolating each
+individual prime's correction factor $(q-1)/(q-2)$ on its own (gap
+$70,110,130$ against baseline gap $10$, for $q=7,11,13$ respectively)
+gives the identical result: every deviation, at every $N$ from $10^6$
+to $10^9$, sits inside its own predicted $1\sigma$ Poisson band, with
+no directional trend:
+
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+$N$ & $q=7$ diff & $q=11$ diff & $q=13$ diff \\
+\midrule
+$10^6$ & $+0.00084$ & $+0.00047$ & $-0.00201$ \\
+$10^7$ & $-0.00094$ & $-0.00247$ & $-0.00101$ \\
+$10^8$ & $+0.00099$ & $-0.00023$ & $-0.00069$ \\
+$10^9$ & $+0.00024$ & $-0.00023$ & $-0.00021$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+This is not a coincidence that happened to hold for the primes already
+tested --- it follows directly from the shape of the Hardy--Littlewood
+formula itself. The factor $(\ln N)^2$ in
+$P(N)\sim\frac{2C_2\prod_q(q-1)/(q-2)}{(\ln N)^2}$ depends only on $N$,
+never on which gap is being measured, so for \emph{any} two gaps
+$d_1,d_2$ the ratio $P_{d_1}(N)/P_{d_2}(N)$ cancels $(\ln N)^2$
+algebraically, unconditionally, before any question of convergence rate
+arises. What survives is $\prod_q(q-1)/(q-2)$ for $d_1$ divided by the
+same product for $d_2$ --- a pure constant, with only ordinary sampling
+fluctuation of the underlying counts left over. The systematic,
+Hardy--Littlewood-scale bias of Corollary~\ref{cor:normalizedslow}
+only ever appears when a probability is examined on its own, without a
+second gap to divide it by; any ratio between two gap densities
+removes it categorically, regardless of which primes, how many, or how
+they combine.
+\end{remark}
+
+\begin{remark}[Surviving into $d\gtrsim N$: the reference formula must be
+promoted, not the noise-only claim retracted]
+\label{rem:promotedreference}
+Remark~\ref{rem:noiseunconditional}'s cancellation was verified for
+$d\ll N$ throughout. Testing it at the $k=7$ primorial gap
+$d=223{,}092{,}870$ against $N=2\times10^8<d$ (convention (a) from
+Remark~\ref{rem:twoconventions}, so the count is still well-defined)
+initially looked like it broke down badly: measured count $3{,}430{,}981$
+against the naive same-scale prediction
+$2C_2\prod_q(q-1)/(q-2)\cdot N/(\ln N)^2=3{,}317{,}163$ sits roughly
+$80\sigma$ away from the Poisson band --- but this is not a real
+systematic bias in the count. It is the reference formula's own
+approximation error: $N/(\ln N)^2$ implicitly assumes $p$ and $p+d$
+share the same scale (both $\approx N$), which fails once $d\gtrsim N$,
+since $p+d$ then ranges up to $N+d\approx423$ million against $p$'s
+range up to $N=200$ million --- genuinely different densities
+($1/\ln(p)$ vs.\ $1/\ln(p+d)$), not accounted for by the flat $1/\ln N$
+approximation used twice.
+
+Replacing the reference formula with the properly scaled integral,
+\[
+  2C_2\prod_q\frac{q-1}{q-2}\int_2^N \frac{dt}{\ln t\cdot\ln(t+d)},
+\]
+gives $3{,}431{,}466$ --- matching the measured $3{,}430{,}981$ to
+within $-0.26\sigma$. The count was never biased; the flat-density
+formula was simply being asked a question outside the range where its
+own approximation holds. So the correct statement is not that the
+noise-only result needs a $d\ll N$ caveat added to its conclusion, but
+that its \emph{reference prediction} must be promoted from the flat
+$N/(\ln N)^2$ form to the scaled integral once $d$ is no longer
+negligible next to $N$ --- after which the ratio is, once again, pure
+sampling noise around the (correctly computed) theoretical value, exactly
+as Remark~\ref{rem:noiseunconditional} claims.
+\end{remark}
 
 \section*{Conclusion}
 
