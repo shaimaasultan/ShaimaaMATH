@@ -513,6 +513,43 @@ while $m+n=6$ and $m+n=12$ both give $r=0$ and hence
 $g\equiv35\pmod{36}$: only the residue of $m+n$ modulo 6 matters, never
 its raw size.
 
+\subsection{A note on terminology: gear promotion}
+\label{sec:gearpromotion}
+
+Two results below and in \S3 describe a coarser regime as
+\emph{promoted} from a finer one rather than replacing it. The term
+comes from this project's factoring tools (the segmented and Circle
+Factor scripts): once a genuine factor has been found and peeled off,
+the search pointer for the next factor never resets below where it was
+found, because any smaller factor of what remains would necessarily
+have divided the original number too, and would already have been
+found first. Nothing already established is discarded or re-checked
+--- the search only ever moves forward, onto strictly less work, never
+backward onto work already proven unnecessary.
+
+\begin{itemize}
+  \item[(i)] \textbf{Corollary~\ref{cor:nested}, below.} Level $k+1$ of
+  the base-6 hierarchy does not compete with level $k$ or reset it ---
+  it strictly implies level $k$ ($6^{k+1}\mid(g+1)\Rightarrow
+  6^k\mid(g+1)$), the same way a coarser gear alignment automatically
+  satisfies every finer alignment sitting inside it. Climbing to level
+  $k+1$ only ever adds one more digit of information (first the sum
+  $m+n$, then also the product $mn$) on top of what level $k$ already
+  established, never discarding it.
+  \item[(ii)] \textbf{Remark~\ref{rem:promotedreference}, \S3.} Once
+  $d\gtrsim N$, the reference prediction moves from the flat
+  $N/(\ln N)^2$ form to the scaled integral
+  $\int_2^N dt/(\ln t\cdot\ln(t+d))$ --- but this is a promotion, not a
+  replacement: the two agree asymptotically as $N\to\infty$ for any
+  fixed $d\ll N$ (verified directly: their ratio at $d=10$ moves
+  $1.192\to1.132\to1.101\to1.069\to1.052$ across
+  $N=10^6,10^8,10^{10},10^{14},10^{18}$, closing toward $1$ with
+  exactly the same slow $\ln N$-scale residual as
+  Corollary~\ref{cor:normalizedslow}'s $\widehat P(N)$). The scaled
+  integral is the general form; the flat formula is its $d\ll N$
+  special case, not a separate, competing approximation.
+\end{itemize}
+
 \begin{corollary}[Nested base-6 structure]
 \label{cor:nested}
 For $k\ge1$, define \emph{level $k$} to be the condition
@@ -1477,6 +1514,10 @@ they combine.
 \begin{remark}[Surviving into $d\gtrsim N$: the reference formula must be
 promoted, not the noise-only claim retracted]
 \label{rem:promotedreference}
+This is the second instance of gear promotion named in
+\S\ref{sec:gearpromotion}: the scaled integral below does not compete
+with or replace $N/(\ln N)^2$, it generalizes it, reducing to it
+asymptotically once $d\ll N$.
 Remark~\ref{rem:noiseunconditional}'s cancellation was verified for
 $d\ll N$ throughout. Testing it at the $k=7$ primorial gap
 $d=223{,}092{,}870$ against $N=2\times10^8<d$ (convention (a) from
