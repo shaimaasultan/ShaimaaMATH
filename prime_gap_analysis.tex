@@ -1659,18 +1659,72 @@ separate claims, and this note proves all three.
 
 \section*{Conclusion}
 
-Prime gaps split cleanly into three regimes. Odd gaps are fully degenerate,
-capped at a single possible pair $(2,2+g)$ and settled outright by
-elementary parity/mod-6 arithmetic --- no conjecture required. Among even
-gaps that are pure powers of two, the Hardy--Littlewood constant is
-identical for every exponent $s$, so any apparent leader among $4,8,16,32,64$
-is sampling noise that provably converges to an even $20\%$ split,
-independent of whether the sampling bound is a power of ten or a power of
-two. The real, provable structure in prime-gap density comes from the
-\emph{odd} prime factors a gap carries: each additional distinct odd prime
-factor multiplies the expected density by its own Hardy--Littlewood
-correction factor, with small primes (3, 5, 7, \ldots) contributing the
-largest and most easily verified boosts.
+This note began with a small, testable claim --- that gaps between
+primes are ``always'' a power of two --- and disproving it opened onto
+a much larger structure than the original question suggested.
+
+\textbf{Odd gaps are fully settled, unconditionally.} If $g$ is odd,
+parity alone forces every candidate pair to $(2,2+g)$
+(\S1.2), and Proposition~\ref{prop:mod6} proves outright, with no
+conjecture involved, that $g\equiv1\pmod6$ can never produce one:
+$2+g$ is forced divisible by $3$ by elementary algebra. Only
+$g\equiv5\pmod6$ survives to be checked case by case, and reading the
+same table as a twin-prime search recovers the classical
+$6k\pm1$ fact as a corollary of that same proof.
+
+\textbf{The same one-line mechanism turned out to generate an entire
+family of results.} Proposition~\ref{prop:sameSign} shows $g+2$, when
+composite, must factor into two coprime-to-6 numbers of \emph{matching}
+sign --- never mixed --- and that single fact, applied to the doubling
+maps $2p\pm1$ and the sign-flipping map $4q+1$
+(Propositions~\ref{prop:sophiegermain}--\ref{prop:signflip} and their
+mirror \ref{prop:general2nminus}), reproduces Sophie Germain primes and
+both kinds of Cunningham chain as special cases, unifies them under the
+identity $n=2m$ (Corollary~\ref{cor:sophiegermain}), and extends by CRT
+(\S\ref{sec:crt}) to the complete infinite family $(2^n)q\pm1$ --- all
+traceable to two elementary lemmas, additive and multiplicative
+(\S1.7), which are themselves just $\mathbb Z/6\mathbb Z\cong
+\mathbb Z/2\mathbb Z\times\mathbb Z/3\mathbb Z$ with the mod-2
+coordinate already fixed by parity.
+
+\textbf{On the density side, the same discipline of testing before
+trusting separated genuine structure from noise at every scale.} Among
+pure powers of two, the Hardy--Littlewood constant is identical for
+every exponent, so any apparent leader among $4,8,16,32,64$ is sampling
+noise that provably converges to an even $20\%$ split, regardless of
+whether the cutoff is a power of ten or of two. Real structure appears
+only through a gap's \emph{odd} prime factors: each contributes its own
+multiplicative $(q-1)/(q-2)$ correction (Corollary~\ref{cor:modqgeneral}
+identifies this as literally a mod-$q$ survivor count), small primes
+dominate regardless of how many factors a gap carries
+(Corollary~\ref{cor:smallprimesdominate}), and the family has an exact
+lower cap and an unbounded-but-precisely-characterized upper cap
+achieved at the primorials (Corollaries~\ref{cor:lowercap},
+\ref{cor:uppercap}). Pushed further, ratios between two gaps' densities
+cancel the entire Hardy--Littlewood $(\ln N)^2$ term algebraically,
+leaving nothing but ordinary $1/\sqrt N$ sampling noise
+(Corollary~\ref{cor:rationoise}) --- a result that at first appeared to
+fail once the gap exceeded $N$, but which survives intact once the
+reference prediction itself is promoted to the correctly scaled
+integral (Remark~\ref{rem:promotedreference}): the noise was never an
+approximation that broke down, only a formula being asked a question
+outside where it was valid.
+
+\textbf{The two threads meet at twin primes.} Cramér's heuristic model
+explains why the noise took the Poisson form measured throughout
+\S3, and the mod-6 sign propositions prove that the branch shift
+underlying a twin-prime pair ($g\equiv5\pmod6$ to $g+2\equiv1\pmod6$) is
+forced by algebra alone, contributing no dependency of its own
+(Remark~\ref{rem:shiftforced}) --- it is not that this note falls short
+of the twin prime conjecture, but that it proves precisely which part
+of the problem is settled (the structural alignment) and which part
+is not (whether the two independent primality events actually coincide
+infinitely often), a distinction the deterministic and probabilistic
+halves of this note make cleanly for the first time. As
+Remark~\ref{rem:threepieces} makes explicit, no single piece --- not
+the sign rules, not the counting convention, not the reference-formula
+promotion --- accounts for prime-gap density on its own; all three,
+together, do.
 
 \section*{Acknowledgments}
 
