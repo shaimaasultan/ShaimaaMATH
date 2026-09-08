@@ -1223,6 +1223,45 @@ ratios match the Hardy--Littlewood prediction to three decimal places.}
 \label{tab:gap10family}
 \end{table}
 
+\begin{proposition}[Gap 10 comes exclusively from the ``$1$'' branch]
+\label{prop:gap10branch}
+Let $p>3$ be prime. If $p\equiv5\pmod6$, then $p+10$ is composite. If
+$p\equiv1\pmod6$, $p+10$ may or may not be prime, but if it is, it is
+automatically $\equiv5\pmod6$.
+\end{proposition}
+
+\begin{proof}
+This is Lemma~\ref{lem:additive} applied to $f(x)=x+10$ ($a=1,b=10$).
+Writing $p=6k-1$: $p+10 = 6k+9 = 3(2k+3)$, exhibiting $3$ as a factor
+with cofactor $2k+3\ge5$ for $k\ge1$, so $p+10$ is composite. Writing
+$p=6k+1$: $p+10=6k+11=6(k+1)+5\equiv5\pmod6$, so if $p+10$ happens to
+be prime, it lands on the ``$-1$'' branch.
+\end{proof}
+
+This identifies gap $10$'s density count in
+Table~\ref{tab:gap10family} as an exact fact from \S1, not a separate
+empirical finding: every prime pair $(p,p+10)$ counted there has
+$p\equiv1\pmod6$ with a single exception, $p=3$ (neither branch,
+$3+10=13$ also prime). Verified directly at $N=2\times10^8$: of the
+$1{,}084{,}477$ pairs counted, $1{,}084{,}476$ have $p\equiv1\pmod6$
+and exactly $0$ have $p\equiv5\pmod6$ --- not merely rare, but forced
+to be impossible by Proposition~\ref{prop:gap10branch}. Note
+$f(x)=x+10$ has $a+b=11\equiv5\pmod6$, the identical residue as
+Proposition~\ref{prop:signflip}'s $4x+1$ ($a+b=5$) --- two structurally
+different maps sharing the same Lemma~\ref{lem:additive} outcome,
+which is why gap $10$ behaves as a sign-flipping family (alive only at
+``$+1$'', landing on ``$-1$'') rather than a sign-preserving one.
+
+\begin{corollary}[The $1\to5$ shift never reverses]
+\label{cor:oneway}
+For $x\equiv1\pmod6$, $x+10\equiv5\pmod6$ always (e.g.\
+$(7,17),(1,11),(19,29)$); but for $x\equiv5\pmod6$, $x+10\equiv3\pmod6$
+always, never back to $1$ (e.g.\ $23+10=33\equiv3\pmod6$, not $1$).
+The relationship is one-directional: every ``$1$''-branch number has a
+forced ``$5$''-branch partner at $+10$, but no ``$5$''-branch number
+has one in return.
+\end{corollary}
+
 \begin{corollary}[Every gap in the family shares a common floor]
 \label{cor:baseline5}
 For any set of gaps that are all multiples of $10$, gap $10$ itself
@@ -1650,6 +1689,76 @@ $g+2$ prime --- for Cramér's model to govern. The mod-6 machinery of
 randomness is even allowed to operate; Cramér's model and its noise
 describe what happens \emph{once} it is confined there.
 \end{remark}
+
+\subsection{A byproduct of $N_n$: a family of Collatz ``fast lane'' numbers}
+\label{sec:collatz}
+
+\S\ref{sec:crt} and \S3.3 distinguish this note's static, independent
+distributional results from Collatz's dynamic, dependent iteration on
+purpose --- the two are different kinds of mathematical object. That
+distinction survives intact, but one specific number this note
+produces as a byproduct turns out to coincide exactly with a known
+special class of Collatz starting values, and it is worth recording
+precisely.
+
+\begin{proposition}[$N_n$ is always odd, and satisfies $3N_n+1=2^n\eta_n$]
+\label{prop:Ncollatz}
+For $N_n=(2^n\eta_n-1)/3$ as in
+Proposition~\ref{prop:general2nminus}, $3N_n+1=2^n\eta_n$ and $N_n$ is
+odd for every $n\ge1$.
+\end{proposition}
+
+\begin{proof}
+$3N_n+1 = (2^n\eta_n-1)+1=2^n\eta_n$ directly from the definition of
+$N_n$. For oddness: $2^n\eta_n$ is even ($2^n$ is even for $n\ge1$, and
+$\eta_n=\pm1$ does not change that), so $2^n\eta_n-1$ is odd. Since
+$N_n$ is an integer (Proposition~\ref{prop:general2nminus}) and
+$3N_n = 2^n\eta_n - 1$ is odd, $N_n$ must itself be odd --- an odd
+number divided by the odd number $3$ can only yield an odd quotient,
+since odd $\times$ even is always even.
+\end{proof}
+
+\begin{corollary}[For even $n$, $N_n$ reaches a power of 2 in exactly
+one Collatz odd-step]
+\label{cor:collatzfastlane}
+For even $n=2k$, $\eta_n=+1$ (Proposition~\ref{prop:general2nminus}),
+so $N_n=(4^k-1)/3$ --- the base-4 repunit $1,5,21,85,341,\ldots$ --- and
+Proposition~\ref{prop:Ncollatz} reads $3N_n+1=2^n$ exactly: applying
+the Collatz odd-step \emph{once} to $N_n$ lands precisely on the power
+of 2 whose repeated halving is forced, unconditionally, straight to
+$1$, with no further branching possible. Verified directly by running
+the actual trajectories:
+\begin{center}
+\begin{tabular}{crl}
+\toprule
+$n$ & $N_n$ & Collatz trajectory of $N_n$ \\
+\midrule
+2  & $1$   & $1$ \\
+4  & $5$   & $5\to16\to8\to4\to2\to1$ \\
+6  & $21$  & $21\to64\to32\to16\to8\to4\to2\to1$ \\
+8  & $85$  & $85\to256\to128\to64\to32\to16\to8\to4\to2\to1$ \\
+10 & $341$ & $341\to1024\to512\to256\to128\to64\to32\to16\to8\to4\to2\to1$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{corollary}
+
+For odd $n$, $\eta_n=-1$ and $N_n$ is negative
+($-1,-3,-11,-43,\ldots$), so $3N_n+1=-2^n$ --- outside the domain of
+the standard (positive-integer) Collatz map, though the identity still
+holds as pure arithmetic and would be meaningful in the extended
+negative-integer version of the conjecture, which is known to have its
+own short cycles distinct from $1\to4\to2\to1$.
+
+This is a genuine, checkable coincidence, not a deeper unification: it
+shows one specific constant this note manufactures as a side effect of
+Proposition~\ref{prop:general2nminus}'s proof happens to be a
+recognized Collatz seed, computed once via ordinary arithmetic, not a
+trajectory under iteration. It does not revisit the distinction drawn
+in \S3.3 and Remark~\ref{rem:shiftforced} between this note's static,
+independence-governed distributions and Collatz's dependent,
+iterative dynamics --- it is a concrete bridge sitting alongside that
+distinction, not an exception to it.
 
 \begin{remark}[Three pieces, combined: sign rules, the counting
 convention, and gear promotion give the complete, scale-robust account
