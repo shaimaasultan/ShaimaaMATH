@@ -1,0 +1,358 @@
+<meta charset="UTF-8">
+<title>Prime Gear</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+
+<style>
+  :root{
+    --bg:#EDEFEA;
+    --surface:#F8F8F3;
+    --ink:#26313A;
+    --ink-soft:#5B6670;
+    --line:#CBCEC2;
+    --brass:#B8863B;
+    --brass-soft:rgba(184,134,59,.14);
+    --rust:#B4502E;
+    --rust-soft:rgba(180,80,46,.13);
+    --verdigris:#4C7A6E;
+    --verdigris-soft:rgba(76,122,110,.14);
+    --steel:#5B7A99;
+    --amethyst:#7A5C8E;
+    --on-accent:#221703;
+    --shadow:rgba(38,49,58,.10);
+
+    --font-display:'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif;
+    --font-body:'IBM Plex Sans', system-ui, sans-serif;
+    --font-mono:'IBM Plex Mono', 'Courier New', monospace;
+  }
+
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#15191B; --surface:#1F2528; --ink:#E9E9DE; --ink-soft:#98A1A5; --line:#394045;
+      --brass:#DBA658; --brass-soft:rgba(219,166,88,.16);
+      --rust:#E38158; --rust-soft:rgba(227,129,88,.16);
+      --verdigris:#74B7A2; --verdigris-soft:rgba(116,183,162,.16);
+      --steel:#8FB2D6; --amethyst:#B092C4;
+      --on-accent:#1A1000;
+      --shadow:rgba(0,0,0,.4);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#15191B; --surface:#1F2528; --ink:#E9E9DE; --ink-soft:#98A1A5; --line:#394045;
+    --brass:#DBA658; --brass-soft:rgba(219,166,88,.16);
+    --rust:#E38158; --rust-soft:rgba(227,129,88,.16);
+    --verdigris:#74B7A2; --verdigris-soft:rgba(116,183,162,.16);
+    --steel:#8FB2D6; --amethyst:#B092C4;
+    --on-accent:#1A1000;
+    --shadow:rgba(0,0,0,.4);
+  }
+
+  *{ box-sizing:border-box; }
+  html{ background:var(--bg); }
+  body{ margin:0; background:var(--bg); color:var(--ink); font-family:var(--font-body); line-height:1.5; -webkit-font-smoothing:antialiased; }
+  .mono{ font-family:var(--font-mono); font-variant-numeric:tabular-nums; }
+
+  .page{ max-width:1080px; margin:0 auto; padding:3.2rem 1.5rem 5rem; }
+
+  .topbar{ display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1.6rem; }
+  .theme-toggle{ display:flex; border:1px solid var(--line); border-radius:2px; overflow:hidden; flex-shrink:0; }
+  .theme-btn{
+    font-family:var(--font-mono); font-size:.68rem; letter-spacing:.06em; text-transform:uppercase;
+    padding:.4em .75em; border:none; border-right:1px solid var(--line);
+    background:var(--surface); color:var(--ink-soft); cursor:pointer; transition:background .15s ease, color .15s ease;
+  }
+  .theme-btn:last-child{ border-right:none; }
+  .theme-btn:hover{ color:var(--ink); }
+  .theme-btn:focus-visible{ outline:2px solid var(--brass); outline-offset:-2px; }
+  .theme-btn.active{ background:var(--brass); color:var(--on-accent); }
+
+  .intro{ max-width:760px; margin:0 0 2.4rem; animation:rise .5s ease both; }
+  .eyebrow{ font-family:var(--font-mono); font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; color:var(--brass); margin:0 0 .8rem; }
+  .companion-note{ font-family:var(--font-mono); font-size:.72rem; letter-spacing:.02em; color:var(--ink-soft); margin:-.4rem 0 1.2rem; }
+  h1{ font-family:var(--font-display); font-weight:700; font-size:clamp(2.1rem, 4.6vw, 3rem); letter-spacing:-.01em; text-wrap:balance; margin:0 0 1rem; color:var(--ink); }
+  .lede{ font-size:1.05rem; color:var(--ink-soft); max-width:70ch; margin:0; }
+  .lede em{ font-style:normal; color:var(--ink); }
+  .lede .mono{ color:var(--ink); font-size:.95em; }
+
+  .rail{
+    display:flex; flex-wrap:wrap; align-items:center; gap:1rem 1.6rem;
+    padding:1.1rem 1.4rem; background:var(--surface); border:1px solid var(--line);
+    border-radius:3px; box-shadow:0 1px 2px var(--shadow); margin:2rem 0 1.6rem;
+  }
+  .rail.tight{ margin-top:-0.8rem; }
+  .field{ display:flex; align-items:center; gap:.5rem; }
+  .field label{ font-family:var(--font-mono); font-size:.78rem; color:var(--ink-soft); }
+  .field input[type="number"]{
+    font-family:var(--font-mono); font-size:.95rem; width:6em; padding:.4em .55em;
+    border:1px solid var(--line); background:var(--bg); color:var(--ink); border-radius:2px;
+  }
+  .field input:focus-visible{ outline:2px solid var(--brass); outline-offset:1px; }
+
+  .field input[type="range"]{ width:12em; }
+
+  .toggle-row{ display:flex; align-items:center; gap:.5em; font-family:var(--font-mono); font-size:.78rem; color:var(--ink-soft); }
+
+  .results{ display:grid; grid-template-columns:repeat(4, 1fr); gap:.9rem; margin-bottom:1.6rem; }
+  .stat-card{
+    background:var(--surface); border:1px solid var(--line); border-radius:3px;
+    box-shadow:0 1px 2px var(--shadow); padding:.85rem .8rem; text-align:center;
+  }
+  .stat-label{ font-family:var(--font-mono); font-size:.64rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); margin:0 0 .3rem; }
+  .stat-value{ font-size:1.25rem; font-weight:700; font-family:var(--font-display); color:var(--ink); }
+  .stat-value.rust{ color:var(--rust); }
+  .stat-value.verdigris{ color:var(--verdigris); }
+
+  .panel{
+    background:var(--surface); border:1px solid var(--line); border-radius:3px;
+    box-shadow:0 1px 2px var(--shadow); padding:1.2rem 1.3rem; margin-bottom:1.6rem;
+  }
+  .panel h2{ font-family:var(--font-display); font-size:1rem; font-weight:600; margin:0 0 .8rem; color:var(--ink); }
+  .panel p{ margin:0 0 .8rem; font-size:.9rem; color:var(--ink-soft); }
+  .panel p:last-child{ margin-bottom:0; }
+  .panel .mono{ color:var(--ink); }
+
+  .diagram-wrap{ display:flex; justify-content:center; margin-bottom:1rem; }
+  .diagram-wrap svg{ max-width:100%; height:auto; }
+
+  .legend{ display:flex; flex-wrap:wrap; gap:.9rem 1.4rem; justify-content:center; font-family:var(--font-mono); font-size:.76rem; color:var(--ink-soft); margin-top:-.4rem; }
+  .legend span{ display:inline-flex; align-items:center; gap:.4em; }
+  .legend i{ width:.7em; height:.7em; border-radius:50%; display:inline-block; }
+
+  table.gap-table{ width:100%; border-collapse:collapse; font-family:var(--font-mono); font-size:.85rem; }
+  table.gap-table th, table.gap-table td{ text-align:right; padding:.4em .6em; border-bottom:1px solid var(--line); }
+  table.gap-table th{ font-size:.66rem; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-soft); font-weight:600; text-align:right; }
+  table.gap-table td:first-child, table.gap-table th:first-child{ text-align:left; }
+  table.gap-table tr.plus td{ background:var(--verdigris-soft); color:var(--verdigris); font-weight:600; }
+  table.gap-table tr.minus td{ background:var(--amethyst); color:var(--surface); font-weight:600; }
+  table.gap-table tr.minus td.mono{ color:var(--surface); }
+  .scroll-x{ overflow-x:auto; }
+
+  @keyframes rise{ from{ opacity:0; transform:translateY(6px);} to{ opacity:1; transform:translateY(0);} }
+  @media (prefers-reduced-motion: reduce){ *, *::before, *::after{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; } }
+
+  .credit{ margin-top:3rem; padding-top:1.2rem; border-top:1px solid var(--line); font-family:var(--font-mono); font-size:.76rem; color:var(--ink-soft); text-align:center; }
+  .credit strong{ color:var(--ink); font-weight:600; }
+
+  @media (max-width:760px){ .results{ grid-template-columns:repeat(2,1fr); } }
+</style>
+
+<div class="page">
+
+  <div class="topbar">
+    <p class="eyebrow">Exact angles for exact gaps, on a gear of any size</p>
+    <div class="theme-toggle" role="group" aria-label="Theme">
+      <button type="button" class="theme-btn" data-theme-choice="system">Auto</button>
+      <button type="button" class="theme-btn" data-theme-choice="light">Light</button>
+      <button type="button" class="theme-btn" data-theme-choice="dark">Dark</button>
+    </div>
+  </div>
+
+  <header class="intro">
+    <h1>Prime Gear</h1>
+    <p class="companion-note">built from the non-imaginary/imaginary circle correspondence — <span class="mono">f(T,D) = e^(&minus;T&pi;i/D)</span></p>
+    <p class="lede">
+      Cut a circle into <span class="mono">D</span> teeth and every unit step in <span class="mono">T</span> turns the point by exactly
+      <span class="mono">&pi;/D</span> radians — never an approximation, for any <span class="mono">D</span> at all. Feed a prime straight
+      in as <span class="mono">T</span> and it lands at <span class="mono">&minus;p&middot;180&deg;/D</span> (mod 360&deg;). Points are
+      coloured by the same <span class="mono">&plusmn;1 (mod 6)</span> sign branch used throughout the prime-gap density work — every
+      prime &gt;3 is in exactly one of the two branches, permanently. Two consecutive primes' numeric gap
+      <span class="mono">&Delta; = p&#8322;&minus;p&#8321;</span> becomes an angular gap of exactly
+      <span class="mono">&Delta;&middot;180&deg;/D</span> &mdash; the same gap arithmetic from that paper, now read off a protractor
+      instead of a table.
+    </p>
+  </header>
+
+  <section class="rail" aria-label="Gear controls">
+    <div class="field">
+      <label for="teethInput">teeth D</label>
+      <input id="teethInput" type="range" min="2" max="72" value="12" />
+      <input id="teethNumber" type="number" min="2" max="100000" value="12" style="width:5em" />
+    </div>
+    <div class="field">
+      <label for="boundInput">primes up to</label>
+      <input id="boundInput" type="number" min="10" max="2000" value="120" />
+    </div>
+    <div class="toggle-row">
+      <input type="checkbox" id="wrapToggle" checked />
+      <label for="wrapToggle">reduce T mod 2D on the dial (else raw angle, still exact)</label>
+    </div>
+  </section>
+
+  <div class="panel">
+    <div class="diagram-wrap">
+      <svg id="gearSvg" viewBox="0 0 420 420" width="420" height="420" role="img" aria-hidden="true"></svg>
+    </div>
+    <div class="legend">
+      <span><i style="background:var(--verdigris)"></i>+1 branch (p &equiv; 1 mod 6)</span>
+      <span><i style="background:var(--amethyst)"></i>&minus;1 branch (p &equiv; 5 mod 6)</span>
+      <span><i style="background:var(--steel)"></i>2 or 3 (neither branch)</span>
+      <span><i style="background:var(--line)"></i>tooth mark (every 360&deg;/D)</span>
+    </div>
+  </div>
+
+  <section class="results" id="statCards" aria-label="Gear statistics"></section>
+
+  <div class="panel">
+    <h2>Angular gap between consecutive primes on this D-tooth gear</h2>
+    <p id="gapExplain"></p>
+    <div class="scroll-x">
+      <table class="gap-table" id="gapTable"></table>
+    </div>
+  </div>
+
+  <footer class="credit">Author: <strong>Shaimaa Said Soltan</strong> · Built with Claude</footer>
+
+</div>
+
+<script>
+(function(){
+  function gcd(a, b){ a = Math.abs(a); b = Math.abs(b); while (b){ var t = b; b = a % b; a = t; } return a; }
+
+  function sievePrimes(n){
+    var isC = new Uint8Array(n + 1);
+    var out = [];
+    for (var i = 2; i <= n; i++){
+      if (!isC[i]){
+        out.push(i);
+        for (var j = i * i; j <= n; j += i) isC[j] = 1;
+      }
+    }
+    return out;
+  }
+
+  var state = { D: 12, N: 120, wrap: true };
+
+  // angle in degrees for T on a D-tooth gear: theta = -(T * 180 / D), exact.
+  function angleDeg(T, D){
+    return -(T * 180 / D);
+  }
+  function normDeg(a){
+    var m = a % 360;
+    if (m < 0) m += 360;
+    return m;
+  }
+
+  function render(){
+    var D = state.D, N = state.N, wrap = state.wrap;
+    var primes = sievePrimes(N);
+
+    // --- SVG: D teeth marks + prime points ---
+    var cx = 210, cy = 210, r = 160;
+    var svg = '';
+    for (var k = 0; k < D; k++){
+      var a = (k * 360 / D) * Math.PI / 180;
+      var x1 = cx + (r - 8) * Math.cos(a), y1 = cy + (r - 8) * Math.sin(a);
+      var x2 = cx + (r + 8) * Math.cos(a), y2 = cy + (r + 8) * Math.sin(a);
+      svg += '<line x1="' + x1.toFixed(2) + '" y1="' + y1.toFixed(2) + '" x2="' + x2.toFixed(2) + '" y2="' + y2.toFixed(2) + '" stroke="var(--line)" stroke-width="2"/>';
+    }
+    svg += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="var(--line)" stroke-width="1.5" opacity="0.55"/>';
+
+    function branchOf(p){
+      var m = p % 6;
+      if (m === 1) return 'plus';
+      if (m === 5) return 'minus';
+      return 'neither'; // only p = 2 or 3
+    }
+    function branchColor(b){
+      if (b === 'plus') return 'var(--verdigris)';
+      if (b === 'minus') return 'var(--amethyst)';
+      return 'var(--steel)';
+    }
+
+    var pts = primes.map(function(p){
+      var T = wrap ? (((p % (2 * D)) + 2 * D) % (2 * D)) : p;
+      var deg = normDeg(angleDeg(T, D));
+      var rad = deg * Math.PI / 180;
+      var branch = branchOf(p);
+      return { p: p, deg: normDeg(angleDeg(p, D)), branch: branch, x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+    });
+
+    pts.forEach(function(pt){
+      var color = branchColor(pt.branch);
+      svg += '<line x1="' + cx + '" y1="' + cy + '" x2="' + pt.x.toFixed(2) + '" y2="' + pt.y.toFixed(2) + '" stroke="' + color + '" stroke-width="1" opacity="0.35"/>';
+      svg += '<circle cx="' + pt.x.toFixed(2) + '" cy="' + pt.y.toFixed(2) + '" r="5" fill="' + color + '"/>';
+    });
+    svg += '<circle cx="' + cx + '" cy="' + cy + '" r="3" fill="var(--ink)"/>';
+    svg += '<text x="' + cx + '" y="' + (cy - r - 16) + '" text-anchor="middle" class="mono" font-size="12" fill="var(--ink-soft)">D=' + D + ' teeth, ' + primes.length + ' primes &le; ' + N + '</text>';
+    document.getElementById('gearSvg').innerHTML = svg;
+
+    // --- stats ---
+    var toothWidth = 360 / D;
+    var plusCount = pts.filter(function(pt){ return pt.branch === 'plus'; }).length;
+    var minusCount = pts.filter(function(pt){ return pt.branch === 'minus'; }).length;
+    document.getElementById('statCards').innerHTML =
+      '<div class="stat-card"><p class="stat-label">Tooth width, 360&deg;/D</p><p class="stat-value mono">' + toothWidth.toFixed(4) + '&deg;</p></div>' +
+      '<div class="stat-card"><p class="stat-label">Angle per unit T, &pi;/D</p><p class="stat-value mono">' + (180 / D).toFixed(4) + '&deg;</p></div>' +
+      '<div class="stat-card"><p class="stat-label">Primes &le; N</p><p class="stat-value mono">' + primes.length + '</p></div>' +
+      '<div class="stat-card"><p class="stat-label">+1 / &minus;1 branch split</p><p class="stat-value mono verdigris">' + plusCount + ' / ' + minusCount + '</p></div>';
+
+    // --- gap table ---
+    var branchLabel = { plus: '+1', minus: '−1', neither: '(2 or 3)' };
+    var rows = '';
+    for (var i = 1; i < primes.length; i++){
+      var p1 = primes[i - 1], p2 = primes[i];
+      var gap = p2 - p1;
+      var angGapDeg = gap * 180 / D;
+      var reducedDeg = normDeg(angGapDeg);
+      var g = gcd(gap, 2 * D);
+      var turnsNum = gap / g, turnsDen = (2 * D) / g;
+      var b2 = branchOf(p2);
+      var cls = b2 === 'plus' ? 'plus' : (b2 === 'minus' ? 'minus' : '');
+      rows += '<tr class="' + cls + '">' +
+        '<td>' + p1 + ' &rarr; ' + p2 + '</td>' +
+        '<td class="mono">' + gap + '</td>' +
+        '<td class="mono">' + gap + '&middot;180&deg;/' + D + '</td>' +
+        '<td class="mono">' + reducedDeg.toFixed(4) + '&deg;</td>' +
+        '<td class="mono">' + turnsNum + '/' + turnsDen + ' turn</td>' +
+        '<td class="mono">' + branchLabel[b2] + '</td>' +
+        '</tr>';
+    }
+    document.getElementById('gapExplain').innerHTML =
+      'Every row is exact: <span class="mono">&Delta;&middot;180&deg;/D</span> is a closed-form fraction of a half-turn, never a float ' +
+      'approximation, for any D from 2 up to as large as you like. Rows are coloured by <span class="mono">p&#8322;</span>\'s sign branch ' +
+      '(<span style="color:var(--verdigris)">green = +1</span>, <span style="color:var(--amethyst)">purple = &minus;1</span>) rather than by ' +
+      'where it lands on the gear: since <span class="mono">2D</span> is always even and every prime &gt;2 is odd, every such prime lands on ' +
+      'a tooth\'s <em>midpoint</em>, never the tooth itself &mdash; a provable parity fact, the same distinction is not worth colouring by.';
+    document.getElementById('gapTable').innerHTML =
+      '<thead><tr><th>prime pair</th><th>numeric gap &Delta;</th><th>exact angular gap</th><th>reduced (mod 360&deg;)</th><th>as a fraction of one turn</th><th>p&#8322; branch</th></tr></thead><tbody>' +
+      rows + '</tbody>';
+  }
+
+  function syncTeeth(v){
+    v = Math.max(2, Math.min(100000, Math.round(v)));
+    state.D = v;
+    document.getElementById('teethInput').value = Math.min(72, v);
+    document.getElementById('teethNumber').value = v;
+    render();
+  }
+
+  document.getElementById('teethInput').addEventListener('input', function(){ syncTeeth(parseInt(this.value, 10)); });
+  document.getElementById('teethNumber').addEventListener('input', function(){
+    var v = parseInt(this.value, 10);
+    if (!isNaN(v)) syncTeeth(v);
+  });
+  document.getElementById('boundInput').addEventListener('input', function(){
+    var v = parseInt(this.value, 10);
+    if (!isNaN(v) && v >= 10 && v <= 2000){ state.N = v; render(); }
+  });
+  document.getElementById('wrapToggle').addEventListener('change', function(){
+    state.wrap = this.checked;
+    render();
+  });
+
+  render();
+
+  var THEME_KEY = 'prime-gear-theme';
+  var themeBtns = document.querySelectorAll('.theme-btn');
+  function applyTheme(choice){
+    if (choice === 'light' || choice === 'dark'){ document.documentElement.setAttribute('data-theme', choice); }
+    else { document.documentElement.removeAttribute('data-theme'); choice = 'system'; }
+    themeBtns.forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-theme-choice') === choice); });
+    try { localStorage.setItem(THEME_KEY, choice); } catch(e){}
+  }
+  var savedTheme = 'system';
+  try { savedTheme = localStorage.getItem(THEME_KEY) || 'system'; } catch(e){}
+  applyTheme(savedTheme);
+  themeBtns.forEach(function(b){ b.addEventListener('click', function(){ applyTheme(b.getAttribute('data-theme-choice')); }); });
+})();
+</script>

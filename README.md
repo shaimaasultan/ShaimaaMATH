@@ -2,7 +2,7 @@
 
 A small family of interactive tools that grew out of a single GeoGebra experiment: what happens if you draw `x mod T` as a literal sawtooth — a "tooth" of width `T`, slope 1, resetting to zero — and then start asking real number-theory questions by *looking* at it instead of computing it?
 
-It turns out almost everything from trial division to the Chinese Remainder Theorem — and even the question of when `mod` itself can be undone, or why a number's own digits hint at what divides it — falls out of one fact: **every tooth has slope exactly 1, always.** That single constraint is the throughline for all eighteen tools below.
+It turns out almost everything from trial division to the Chinese Remainder Theorem — and even the question of when `mod` itself can be undone, or why a number's own digits hint at what divides it — falls out of one fact: **every tooth has slope exactly 1, always.** That single constraint is the throughline for all nineteen tools below.
 
 ## The tools
 
@@ -26,8 +26,9 @@ It turns out almost everything from trial division to the Chinese Remainder Theo
 | [`tools/bucket-split.html`](tools/bucket-split.html) | Every number splits into `Last(T,M) + Mod(T,M)` — see the bucket it rounds into, when that bucket is a clean repdigit, and exactly what's lost keeping only one half. |
 | [`tools/circle-fusion.html`](tools/circle-fusion.html) | Gear Fusion redrawn as rotation — each period is a point circling its own ring, and every gear lines up on the reference ray together exactly at multiples of `LCM(all T)`. |
 | [`tools/circle-factor.html`](tools/circle-factor.html) | The circle finally aimed at a real number — feed it `T=N/target` and it lands on the real axis exactly when `N` divides `target`, verified against direct division on every candidate. |
+| [`tools/prime-gear.html`](tools/prime-gear.html) | A `D`-tooth gear where every unit step turns the point by exactly `π/D` radians, for any `D` at all. Feed primes in directly and read their gaps off as exact angles — `Δ·180°/D` — coloured by the same `±1 mod 6` sign branch the prime-gap density work already proved is the only real structure there. |
 
-All eighteen tools live in [`tools/`](tools/) and are fully self-contained — open any of them directly in a browser, no build step, no server.
+All nineteen tools live in [`tools/`](tools/) and are fully self-contained — open any of them directly in a browser, no build step, no server.
 
 [`python/`](python/) has command-line ports of Factor Peel, Block Factor, and Circle Factor — no browser required, and each one pushes the same idea in a different direction:
 
